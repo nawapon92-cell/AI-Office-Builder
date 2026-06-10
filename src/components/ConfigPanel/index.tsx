@@ -11,6 +11,7 @@ import AnalyticsTab from './AnalyticsTab';
 import MemoryTab from './MemoryTab';
 import KnowledgeTab from './KnowledgeTab';
 import LogsTab from './LogsTab';
+import RunPanel from '../RunPanel';
 
 interface Props {
   agent: Agent;
@@ -19,6 +20,7 @@ interface Props {
 }
 
 const TABS = [
+  { id: 'run', label: 'Run', emoji: '▶' },
   { id: 'overview', label: 'Overview', emoji: '📊' },
   { id: 'model', label: 'Model', emoji: '🧠' },
   { id: 'prompt', label: 'Prompt', emoji: '✍️' },
@@ -31,7 +33,7 @@ const TABS = [
 ];
 
 export default function ConfigPanel({ agent, agents, onUpdate }: Props) {
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState('run');
 
   const availableAgents = agents.filter(a => a.id !== agent.id);
 
@@ -141,6 +143,7 @@ export default function ConfigPanel({ agent, agents, onUpdate }: Props) {
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.15 }}
           >
+            {activeTab === 'run' && <RunPanel agent={agent} onStatusChange={onUpdate} />}
             {activeTab === 'overview' && <OverviewTab agent={agent} />}
             {activeTab === 'model' && <ModelTab agent={agent} models={AI_MODELS} onUpdate={onUpdate} />}
             {activeTab === 'prompt' && <PromptTab agent={agent} onUpdate={onUpdate} />}
