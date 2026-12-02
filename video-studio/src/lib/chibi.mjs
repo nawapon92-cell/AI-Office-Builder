@@ -89,6 +89,10 @@ function hat(c) {
 function eyes(c, s) {
   const L = s.line, y = -206, dx = 32;
   switch (c.eyes) {
+    case 'closed':
+      return [-1, 1].map((k) => `<path d="M${k * dx - 11},${y} Q${k * dx},${y + 8} ${k * dx + 11},${y}" stroke="${L}" stroke-width="${s.faceLine + 0.5}" fill="none" stroke-linecap="round"/>`).join('');
+    case 'sad':
+      return [-1, 1].map((k) => `<ellipse cx="${k * dx}" cy="${y + 2}" rx="5.5" ry="7.5" fill="${L}"/><path d="M${k * dx - 12 * k},${y - 27} L${k * dx + 13 * k},${y - 18}" stroke="${L}" stroke-width="${s.faceLine}" stroke-linecap="round"/><path d="M${k * dx + 4 * k},${y + 14} q2,10 0,16" stroke="#8fc6ef" stroke-width="4" fill="none" stroke-linecap="round"/>`).join('');
     case 'wide':
       return [-1, 1].map((k) => `<circle cx="${k * dx}" cy="${y}" r="27" fill="#f6f2ea" stroke="${L}" stroke-width="${s.faceLine}"/><circle cx="${k * dx + k * 2}" cy="${y + 1}" r="3.6" fill="${L}"/>`).join('');
     case 'happy':
@@ -251,4 +255,18 @@ export function chibi(c, style = 'sticker') {
 
   const flip = c.flip ? -1 : 1;
   return `<g transform="translate(${c.x},${c.y}) scale(${(c.scale || 1) * flip},${c.scale || 1})">${defs}<g filter="url(#${id}f)">${parts.join('')}</g></g>`;
+}
+
+// Tall shadow figure (non-graphic): soft dark silhouette with two faint eyes.
+export function shadowFigure({ x = 0, y = 0, scale = 1, eyes = true, opacity = 0.9 } = {}) {
+  return `<g transform="translate(${x},${y}) scale(${scale})" opacity="${opacity}">
+    <defs><radialGradient id="sfE"><stop offset="0" stop-color="#fff6e0"/><stop offset="1" stop-color="#fff6e0" stop-opacity="0"/></radialGradient>
+    <linearGradient id="sfB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07070b"/><stop offset=".8" stop-color="#0b0b10" stop-opacity=".95"/><stop offset="1" stop-color="#0b0b10" stop-opacity="0"/></linearGradient>
+    <filter id="sfBlur" x="-30%" y="-10%" width="160%" height="120%"><feGaussianBlur stdDeviation="5"/></filter></defs>
+    <g filter="url(#sfBlur)">
+      <path d="M-34,-560 C-70,-560 -78,-500 -70,-470 C-120,-430 -120,-300 -110,-200 C-100,-100 -80,-20 -60,0 L60,0 C80,-20 100,-100 110,-200 C120,-300 120,-430 70,-470 C78,-500 70,-560 34,-560 Z" fill="url(#sfB)"/>
+      <path d="M-100,-420 C-150,-360 -160,-260 -150,-170 M100,-420 C150,-360 160,-260 150,-170" stroke="#08080c" stroke-width="16" fill="none" stroke-linecap="round"/>
+    </g>
+    ${eyes ? '<circle cx="-16" cy="-505" r="9" fill="url(#sfE)"/><circle cx="16" cy="-505" r="9" fill="url(#sfE)"/>' : ''}
+  </g>`;
 }
