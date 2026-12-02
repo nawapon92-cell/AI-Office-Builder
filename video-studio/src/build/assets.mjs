@@ -47,6 +47,25 @@ export function propSvg(p) {
         <path d="M-290,-110 L300,-110" stroke="#8a6f4a" stroke-width="10"/><rect x="270" y="-140" width="26" height="18" rx="4" fill="#ffe7a0"/>
         <circle cx="-180" cy="-40" r="46" fill="#26221f"/><circle cx="-180" cy="-40" r="18" fill="#8d8d86"/>
         <circle cx="190" cy="-40" r="46" fill="#26221f"/><circle cx="190" cy="-40" r="18" fill="#8d8d86"/></svg>`;
+    case 'tree': {
+      const bells = [[-170, -330], [-95, -420], [-20, -300], [60, -455], [130, -360], [200, -290]].map(([x, y], i) =>
+        `<path d="M${x},${y - 70} L${x},${y - 12}" stroke="#e8e2d0" stroke-width="2.5"/><path d="M${x - 16},${y - 14} L${x + 16},${y - 14} L${x + 22},${y + 30} L${x - 22},${y + 30} Z" fill="#7a5a3a" stroke="#3a2a1a" stroke-width="3" transform="rotate(${(i % 2 ? 6 : -5)} ${x} ${y - 14})"/>`).join('');
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${640 * 2}" height="${680 * 2}" viewBox="-320 -660 640 680">
+        <g stroke="#2e241e" stroke-linecap="round" fill="none">
+          <path d="M0,0 C-10,-120 12,-220 -6,-330" stroke-width="40"/>
+          <path d="M-6,-300 C-60,-360 -120,-380 -190,-410" stroke-width="18"/><path d="M-4,-330 C-40,-420 -90,-470 -110,-520" stroke-width="14"/>
+          <path d="M-6,-320 C40,-400 70,-480 70,-560" stroke-width="15"/><path d="M0,-280 C70,-320 150,-330 230,-370" stroke-width="16"/>
+          <path d="M-150,-395 C-170,-430 -200,-450 -230,-460 M200,-355 C230,-400 250,-430 280,-440 M60,-500 C90,-530 120,-560 120,-600" stroke-width="7"/>
+        </g>${bells}
+        <ellipse cx="0" cy="0" rx="120" ry="16" fill="#000" opacity=".25"/></svg>`;
+    }
+    case 'footprints': {
+      let f = ''; const pts = [];
+      for (let i = 0; i < 26; i++) { const a = (i / 13) * Math.PI * 2; pts.push([Math.cos(a) * (240 - i * 3), Math.sin(a) * (60 - i), a]); }
+      for (let i = 0; i < 8; i++) pts.push([260 + i * 70, 20 + (i % 2) * 22, 0]);
+      pts.forEach(([x, y, a], i) => { const r = ((a + Math.PI / 2) * 180) / Math.PI; f += `<g transform="translate(${x.toFixed(0)},${(y + (i % 2 ? 10 : -10)).toFixed(0)}) rotate(${r.toFixed(0)})"><ellipse rx="8" ry="15" fill="#3a2a22" opacity=".55"/><circle cx="-5" cy="-19" r="3" fill="#3a2a22" opacity=".5"/><circle cx="1" cy="-21" r="3" fill="#3a2a22" opacity=".5"/><circle cx="6" cy="-19" r="2.6" fill="#3a2a22" opacity=".5"/></g>`; });
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${1100 * 2}" height="${240 * 2}" viewBox="-300 -120 1100 240">${f}</svg>`;
+    }
     default: throw new Error('unknown prop ' + p.type);
   }
 }

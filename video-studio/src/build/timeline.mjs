@@ -1,9 +1,10 @@
 // Turns the script + voice clip durations into an absolute timeline (shots, subtitles, talk spans, audio cues).
-const LEAD = 0.35, GAP = 0.38, TAIL = 0.55, SUB_MAX = 42;
+const LEAD = 0.4, GAP = 0.45, TAIL = 0.75, SUB_MAX = 42;
 
 // Split a Thai line into subtitle chunks at spaces (Thai phrases are space-separated).
 export function chunkLine(text, max = SUB_MAX) {
-  const words = text.split(' ');
+  const words = [];
+  for (const w of text.split(' ')) { if ((w === 'ๆ' || w === 'ๆ...') && words.length) words[words.length - 1] += ' ' + w; else words.push(w); }
   const out = []; let cur = '';
   for (const w of words) {
     if (cur && (cur + ' ' + w).length > max) { out.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w;

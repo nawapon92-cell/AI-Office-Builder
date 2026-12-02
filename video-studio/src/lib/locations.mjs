@@ -80,16 +80,16 @@ function road() {
 
 // ---------------------------------------------------------------- grandma's stilt house at dusk / night
 function house({ time = 'dusk' } = {}) {
-  const night = time === 'night';
+  const night = time === 'night', day = time === 'day';
   const r = rng(7);
   let planks = '';
   for (let x = 0; x < 980; x += 46) planks += R(x, 40, 44, 340, ['#6b4e3d', '#735443', '#64483a'][Math.floor(r() * 3)]);
   const cloths = ['#c44b4b', '#e28a3c', '#7c4fa0', '#3f6bb0', '#c64f8a', '#4f9a6a'].map((c, i) => `<path d="M${120 + i * 130},96 l90,0 l-6,${90 + (i % 2) * 30} l-78,0 Z" fill="${c}" opacity=".85"/>`).join('');
-  const sky = night ? [[0, '#141629'], [0.6, '#272a45'], [1, '#3b3a55']] : [[0, '#4a4384'], [0.55, '#b56a9c'], [1, '#f0a27e']];
+  const sky = night ? [[0, '#141629'], [0.6, '#272a45'], [1, '#3b3a55']] : day ? [[0, '#8fb0cf'], [0.6, '#dfe3dc'], [1, '#f2e6cc']] : [[0, '#4a4384'], [0.55, '#b56a9c'], [1, '#f0a27e']];
   const far = `${grad('sky', sky)}${FULL('url(#sky)')}
-    ${night ? `<circle cx="1560" cy="200" r="48" fill="#f4f1e0"/><circle cx="1560" cy="200" r="160" fill="#cfd6ff" opacity=".2" filter="url(#b24)"/>` : `<circle cx="1560" cy="250" r="44" fill="#ffe1b8" opacity=".9"/>`}
-    <g filter="url(#b6)">${blobs(8, 40, [900, 2016], [290, 340], [20, 50], night ? '#1d2030' : '#5d4766')}</g>
-    ${grad('gr', night ? [[0, '#3a3440'], [1, '#2a2430']] : [[0, '#8e6a5c'], [1, '#6b4a40']])}${R(-96, 330, LW, 860, 'url(#gr)')}`;
+    ${night ? `<circle cx="1560" cy="200" r="48" fill="#f4f1e0"/><circle cx="1560" cy="200" r="160" fill="#cfd6ff" opacity=".2" filter="url(#b24)"/>` : day ? '' : `<circle cx="1560" cy="250" r="44" fill="#ffe1b8" opacity=".9"/>`}
+    <g filter="url(#b6)">${blobs(8, 40, [900, 2016], [290, 340], [20, 50], night ? '#1d2030' : day ? '#8a9a86' : '#5d4766')}</g>
+    ${grad('gr', night ? [[0, '#3a3440'], [1, '#2a2430']] : day ? [[0, '#b0927a'], [1, '#8e6e5a']] : [[0, '#8e6a5c'], [1, '#6b4a40']])}${R(-96, 330, LW, 860, 'url(#gr)')}`;
   const win = night ? `${R(560, 150, 150, 120, '#ffcf7a')}${R(560, 150, 150, 120, 'none', 'stroke="#3a2a22" stroke-width="8"')}<path d="M635,150 L635,270" stroke="#3a2a22" stroke-width="6"/>` : '';
   const mid = `<g filter="url(#b1)">
       ${planks}${R(0, 40, 980, 340, '#2a1a18', `opacity="${night ? 0.5 : 0.25}"`)}${win}
@@ -110,8 +110,8 @@ function house({ time = 'dusk' } = {}) {
   const fore = `<g filter="url(#b12)">${banana(-40, 1150, 620, night ? '#0f1712' : '#2e4430')}${banana(1990, 1180, 560, night ? '#0f1712' : '#2e4430')}</g>`;
   return {
     layers: [{ id: 'far', depth: 0.25, svg: far }, { id: 'mid', depth: 0.6, svg: mid }, { id: 'ground', depth: 0.9, svg: tufts }, 'ACTORS', { id: 'fore', depth: 1.3, svg: fore }],
-    tint: night ? { color: '#1a1c38', op: 0.42 } : { color: '#3a2550', op: 0.2 },
-    lights: night ? [{ x: 635, y: 210, r: 380, color: '#ffb25e', op: 0.5, flicker: 0.15 }] : [{ x: 1560, y: 250, r: 300, color: '#ffc98a', op: 0.4 }],
+    tint: night ? { color: '#1a1c38', op: 0.42 } : day ? { color: '#c9b8a0', op: 0.1 } : { color: '#3a2550', op: 0.2 },
+    lights: night ? [{ x: 635, y: 210, r: 380, color: '#ffb25e', op: 0.5, flicker: 0.15 }] : day ? [{ x: 1700, y: 80, r: 700, color: '#fff0d0', op: 0.35 }] : [{ x: 1560, y: 250, r: 300, color: '#ffc98a', op: 0.4 }],
     fx: night ? { dust: 30, fireflies: 18, fog: 0.35 } : { dust: 50, bokeh: 8 }, shadows: true,
   };
 }
@@ -189,6 +189,7 @@ export const LOCATIONS = {
   road_dusk: () => road(),
   house_dusk: () => house({ time: 'dusk' }),
   house_night: () => house({ time: 'night' }),
+  house_day: () => house({ time: 'day' }),
   interior: () => interior({ window: false }),
   interior_open: () => interior({ window: true }),
   yard_night: () => yard(),

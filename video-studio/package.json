@@ -1,10 +1,12 @@
 {
   "name": "video-studio",
   "version": "1.0.0",
-  "description": "",
+  "description": "Code-drawn chibi story videos with Thai voiceover, subtitles, SFX and music",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "make": "NODE_USE_ENV_PROXY=1 node src/make.mjs",
+    "stills": "node src/make.mjs ep01 --stills",
+    "styles": "node src/preview-styles.mjs"
   },
   "keywords": [],
   "author": "",
@@ -12,5 +14,6 @@
   "dependencies": {
     "@fontsource/kanit": "^5.3.0",
     "@fontsource/noto-sans-thai": "^5.3.0"
-  }
+  },
+  "type": "module"
 }

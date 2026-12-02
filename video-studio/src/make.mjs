@@ -63,6 +63,8 @@ console.log(`timeline: ${(tl.duration / 60).toFixed(2)} min`);
 const ts = (s) => { const ms = Math.round(s * 1000); const h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, ss = Math.floor(ms / 1000) % 60; return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(ss).padStart(2, '0')},${String(ms % 1000).padStart(3, '0')}`; };
 fs.writeFileSync(path.join(OUT, `${ep}.th.srt`), tl.subs.map((s, i) => `${i + 1}\n${ts(s.s)} --> ${ts(s.e)}\n${s.text}\n`).join('\n'));
 
+if (flag('plan')) process.exit(0);
+
 if (flag('stills')) {
   const times = tl.shots.map((s) => s.start + s.dur * 0.6);
   const files = await renderStills({ root: ROOT, ep, times, outDir: path.join(OUT, 'stills') });
