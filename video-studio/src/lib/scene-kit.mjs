@@ -29,6 +29,16 @@ export function globalDefs({ glowColor = '#ffb060' } = {}) {
     <filter id="blur1"><feGaussianBlur stdDeviation="1.5"/></filter>
     <filter id="blur3"><feGaussianBlur stdDeviation="3.5"/></filter>
     <filter id="blur6"><feGaussianBlur stdDeviation="7"/></filter>
+    <filter id="bloom" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feColorMatrix in="SourceGraphic" type="matrix" values="1.8 0 0 0 -1.05  0 1.8 0 0 -1.05  0 0 1.8 0 -1.05  0 0 0 1 0" result="bright"/>
+      <feGaussianBlur in="bright" stdDeviation="28" result="b1"/>
+      <feGaussianBlur in="bright" stdDeviation="7" result="b2"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="soft"/>
+      <feComponentTransfer in="soft" result="softA"><feFuncA type="linear" slope=".2"/></feComponentTransfer>
+      <feBlend in="SourceGraphic" in2="b1" mode="screen" result="s1"/>
+      <feBlend in="s1" in2="b2" mode="screen" result="s2"/>
+      <feBlend in="softA" in2="s2" mode="screen"/>
+    </filter>
     <filter id="blur12"><feGaussianBlur stdDeviation="14"/></filter>
   </defs>`;
 }
@@ -44,6 +54,15 @@ export function dust(seed, n, color = '#fff3d6', area = [0, 0, W, H]) {
     s += `<circle class="dust" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad.toFixed(1)}" fill="${color}" opacity="${(0.25 + r() * 0.6).toFixed(2)}"/>`;
   }
   return `<g filter="url(#blur1)">${s}</g>`;
+}
+
+export function bokeh(seed, n, color = '#ffd9a0', area = [0, 0, W, H], rMin = 14, rMax = 46) {
+  const r = rng(seed); let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = area[0] + r() * area[2], y = area[1] + r() * area[3], rad = rMin + r() * (rMax - rMin);
+    s += `<circle class="bokeh" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${rad.toFixed(0)}" fill="${color}" opacity="${(0.06 + r() * 0.14).toFixed(2)}"/>`;
+  }
+  return `<g filter="url(#blur3)" style="mix-blend-mode:screen">${s}</g>`;
 }
 
 export function rain(seed, n, angle = 12, color = '#dfe8ea', op = 0.32) {

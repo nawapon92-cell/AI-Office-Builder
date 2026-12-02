@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
 import { chibi } from './lib/chibi.mjs';
-import { W, H, rng, globalDefs, finishing, dust, rain, grass, glow, page } from './lib/scene-kit.mjs';
+import { W, H, rng, globalDefs, finishing, dust, rain, grass, glow, bokeh, page } from './lib/scene-kit.mjs';
 
 // ---------- A: Sticker paper — night field, candlelight ----------
 function styleA() {
@@ -17,20 +17,32 @@ function styleA() {
     { x: 1700, hair: 'swoop', hairColor: '#3e2a1e', eyes: 'smug', mouth: 'smile', outfit: 'hoodie', outfitColor: '#2f3a63', candle: 'R', armR: 'hold', lightFrom: 'left' },
   ].map((k) => chibi({ ...k, y, scale: sc, skin: '#e2b48c', pantsColor: '#2e3346' }, S));
 
+  // candle flame positions (hand-held candles): local flame y ≈ -98, hand x ≈ ±8
+  const flames = [[250 - 8 * sc, y - 98 * sc], [970 - 8 * sc, y - 98 * sc], [1700 + 8 * sc, y - 98 * sc]];
+  const sharp = [kids[1], kids[2], kids[3]], soft = [kids[0], kids[4]]; // focus on centre
   const svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
     ${globalDefs({ glowColor: '#ffb25e' })}
-    <defs><linearGradient id="skyA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2a34"/><stop offset="1" stop-color="#3b3830"/></linearGradient></defs>
-    <rect width="${W}" height="${H}" fill="url(#skyA)"/>
-    ${grass(11, 1400, { yBase: H, topMin: -40, topMax: 420, colors: ['#3a3a32', '#45433a', '#4e4a3e', '#323129'], wMin: 2, wMax: 4, filter: 'blur3', tips: { p: 0.25, color: '#7c7aa6' } })}
-    ${grass(12, 500, { yBase: H, topMin: 200, topMax: 560, colors: ['#57513f', '#625a47', '#4a4537'], wMin: 2, wMax: 4, filter: 'blur1' })}
-    <rect width="${W}" height="${H}" fill="#0d0f1a" opacity=".45"/>
-    ${kids.join('\n')}
-    <rect width="${W}" height="${H}" fill="#1a1830" opacity=".28" style="mix-blend-mode:multiply"/>
-    ${grass(13, 420, { yBase: H, topMin: 690, topMax: 800, colors: ['#5e5440', '#6a5e47', '#4f4736', '#77694f'], wMin: 3, wMax: 6, lean: 50 })}
-    ${grass(14, 160, { yBase: H + 40, topMin: 760, topMax: 960, colors: ['#5d5240', '#6c5f48'], wMin: 8, wMax: 16, lean: 90, filter: 'blur6' })}
-    ${[[250 - 1.55 * 70, 830 - 1.55 * 112], [970 - 1.55 * 70, 830 - 1.55 * 112], [1700 + 1.55 * 70, 830 - 1.55 * 112]].map(([x, yy]) => glow(x, yy, 420, '', 0.55) + glow(x, yy, 90, '', 0.9)).join('')}
-    ${dust(21, 70, '#fff1d0')}
-    ${finishing({ vignette: 0.9, grain: 0.08 })}
+    <defs>
+      <linearGradient id="skyA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#23232e"/><stop offset="1" stop-color="#3b3830"/></linearGradient>
+      <linearGradient id="hazeA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9b9a0" stop-opacity="0"/><stop offset=".55" stop-color="#c9b9a0" stop-opacity=".16"/><stop offset="1" stop-color="#c9b9a0" stop-opacity="0"/></linearGradient>
+    </defs>
+    <g filter="url(#bloom)">
+      <rect width="${W}" height="${H}" fill="url(#skyA)"/>
+      ${grass(11, 1400, { yBase: H, topMin: -40, topMax: 420, colors: ['#3a3a32', '#45433a', '#4e4a3e', '#323129'], wMin: 2, wMax: 5, filter: 'blur12', tips: { p: 0.25, color: '#7c7aa6' } })}
+      ${grass(12, 600, { yBase: H, topMin: 200, topMax: 560, colors: ['#57513f', '#625a47', '#4a4537'], wMin: 2, wMax: 4, filter: 'blur6' })}
+      <rect width="${W}" height="${H}" fill="#0d0f1a" opacity=".42"/>
+      <rect y="300" width="${W}" height="520" fill="url(#hazeA)"/>
+      ${bokeh(22, 26, '#ffcf8a', [0, 80, W, 520], 10, 30)}
+      <g filter="url(#blur1)">${soft.join('\n')}</g>
+      ${sharp.join('\n')}
+      <rect width="${W}" height="${H}" fill="#1a1830" opacity=".38" style="mix-blend-mode:multiply"/>
+      ${flames.map(([x, yy]) => glow(x, yy, 420, '', 0.42) + glow(x, yy, 90, '', 0.7) + glow(x, yy, 22, '', 1)).join('')}
+      ${grass(13, 650, { yBase: H, topMin: 700, topMax: 790, colors: ['#5e5440', '#6a5e47', '#4f4736', '#77694f'], wMin: 3, wMax: 6, lean: 50, filter: 'blur1' })}
+      ${grass(14, 120, { yBase: H + 60, topMin: 740, topMax: 980, colors: ['#4a4134', '#5a4e3e'], wMin: 12, wMax: 24, lean: 110, filter: 'blur12' })}
+      ${dust(21, 60, '#fff1d0')}
+      ${bokeh(23, 12, '#ffe2b0', [0, 600, W, 480], 30, 70)}
+    </g>
+    ${finishing({ vignette: 0.95, grain: 0.07 })}
   </svg>`;
   return page({ svg, subtitle: 'คืนนั้น ทั้งห้าคนตกลงกันว่า จะไม่มีใครหันหลังกลับ' });
 }
