@@ -69,6 +69,14 @@ const TASK_SCRIPTS: Record<string, string[][]> = {
   ],
 };
 
+const TASK_SUGGESTIONS: Record<string, string[]> = {
+  'Research Analyst': ['Research AI market trends', 'Compare top 3 competitors', 'Summarize latest news'],
+  'Content Creator': ['Write a blog post', 'Draft 5 social captions', 'Write a newsletter'],
+  'Sales Representative': ['Email my hottest leads', 'Follow up last week\'s demos', 'Update the pipeline'],
+  'Customer Support': ['Answer open tickets', 'Summarize today\'s complaints', 'Draft FAQ answers'],
+  'default': ['Do your current task', 'Summarize what you did today', 'Prepare a status report'],
+};
+
 const LINE_COLORS: Record<string, string> = {
   system: '#6b7280',
   thinking: '#a855f7',
@@ -92,6 +100,9 @@ export default function RunPanel({ agent, onStatusChange }: Props) {
   const [lines, setLines] = useState<OutputLine[]>([]);
   const [progress, setProgress] = useState(0);
   const [done, setDone] = useState(false);
+  const [taskText, setTaskText] = useState('');
+  const stopRef = useRef(false);
+  const suggestions = TASK_SUGGESTIONS[agent.role] || TASK_SUGGESTIONS['default'];
   const outputRef = useRef<HTMLDivElement>(null);
   const lineId = useRef(0);
 
@@ -111,15 +122,18 @@ export default function RunPanel({ agent, onStatusChange }: Props) {
     setDone(false);
     setLines([]);
     setProgress(0);
+    stopRef.current = false;
 
-    onStatusChange({ ...agent, status: 'working', progress: 0 });
+    const task = taskText.trim() || agent.task;
+    onStatusChange({ ...agent, status: 'working', progress: 0, task });
 
-    const script = getScript();
+    const script: string[][] = [['system', `Task: ${task}`], ...getScript()];
     const totalSteps = script.length;
 
     for (let i = 0; i < script.length; i++) {
       const [type, text] = script[i];
       await new Promise(r => setTimeout(r, 400 + Math.random() * 600));
+      if (stopRef.current) return;
 
       const now = new Date();
       const timestamp = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
@@ -133,15 +147,23 @@ export default function RunPanel({ agent, onStatusChange }: Props) {
 
       const pct = Math.round(((i + 1) / totalSteps) * 100);
       setProgress(pct);
-      onStatusChange({ ...agent, status: 'working', progress: pct });
+      onStatusChange({ ...agent, status: 'working', progress: pct, task });
     }
 
     setRunning(false);
     setDone(true);
-    onStatusChange({ ...agent, status: 'idle', progress: 100 });
+    setTaskText('');
+    onStatusChange({
+      ...agent,
+      status: 'idle',
+      progress: 100,
+      task: `Done: ${task}`,
+      tasksCompleted: agent.tasksCompleted + 1,
+    });
   };
 
   const handleStop = () => {
+    stopRef.current = true;
     setRunning(false);
     setLines(prev => [...prev, {
       id: lineId.current++,
@@ -154,6 +176,57 @@ export default function RunPanel({ agent, onStatusChange }: Props) {
 
   return (
     <div className="flex flex-col gap-3">
+      {/* Error banner with one-click fix */}
+      {agent.status === 'error' && !running && (
+        <div
+          className="rounded-xl p-3 text-xs flex items-center gap-2"
+          style={{ background: '#f8717118', border: '1px solid #f8717144', color: '#fca5a5' }}
+        >
+          <span className="text-base">⚠️</span>
+          <span className="flex-1">{agent.task}</span>
+          <button
+            onClick={handleRun}
+            className="px-2.5 py-1 rounded-lg font-semibold"
+            style={{ background: '#f8717133', color: '#fecaca' }}
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {/* Task input */}
+      <div>
+        <label htmlFor="task-input" className="text-xs text-gray-400 mb-1.5 block">
+          What should {agent.name.split(' ')[0]} do?
+        </label>
+        <textarea
+          id="task-input"
+          value={taskText}
+          onChange={e => setTaskText(e.target.value)}
+          onKeyDown={e => {
+            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleRun(); }
+          }}
+          disabled={running}
+          rows={2}
+          placeholder={`e.g. ${suggestions[0]} (or leave empty for: ${agent.task})`}
+          className="w-full px-3 py-2 rounded-xl text-sm text-white outline-none resize-none disabled:opacity-60 focus:ring-2"
+          style={{ background: '#252d45', border: '1px solid #2a3045', ['--tw-ring-color' as string]: agent.color + '88' }}
+        />
+        <div className="flex flex-wrap gap-1.5 mt-2">
+          {suggestions.map(sug => (
+            <button
+              key={sug}
+              onClick={() => setTaskText(sug)}
+              disabled={running}
+              className="text-xs px-2.5 py-1 rounded-full transition-colors hover:text-white disabled:opacity-50"
+              style={{ background: agent.color + '18', color: agent.color, border: `1px solid ${agent.color}33` }}
+            >
+              {sug}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* Run controls */}
       <div className="flex gap-2">
         <motion.button
@@ -178,7 +251,7 @@ export default function RunPanel({ agent, onStatusChange }: Props) {
           ) : (
             <>
               <span>▶</span>
-              <span>Run Agent</span>
+              <span>{taskText.trim() ? 'Run task' : 'Run current task'}</span>
             </>
           )}
         </motion.button>
@@ -312,7 +385,7 @@ export default function RunPanel({ agent, onStatusChange }: Props) {
           <div className="text-3xl mb-2">▶</div>
           <div className="text-sm text-gray-400 mb-1">Ready to run</div>
           <div className="text-xs text-gray-600">
-            Click "Run Agent" to execute {agent.name}'s current task
+            Type a task above (or pick a suggestion) and press Enter
           </div>
         </div>
       )}

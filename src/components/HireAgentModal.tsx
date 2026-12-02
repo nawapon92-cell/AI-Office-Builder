@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { Agent } from '../data/agents';
 
@@ -22,11 +22,21 @@ const ROLES = [
   { id: 'data', name: 'Data Analyst', emoji: '📊', color: '#14b8a6', dept: 'Analytics' },
 ];
 
+const FIRST_NAMES = ['Alex', 'Sam', 'Jamie', 'Taylor', 'Jordan', 'Robin', 'Casey', 'Kai', 'Noah', 'Mika'];
+const suggestName = (role: string) =>
+  `${FIRST_NAMES[Math.floor(Math.random() * FIRST_NAMES.length)]} ${role.split(' ')[0]}`;
+
 export default function HireAgentModal({ onClose, onHire }: Props) {
   const [step, setStep] = useState(1);
   const [selectedRole, setSelectedRole] = useState<typeof ROLES[0] | null>(null);
   const [name, setName] = useState('');
   const [hiring, setHiring] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
 
   const handleHire = async () => {
     if (!selectedRole || !name.trim()) return;
@@ -102,11 +112,11 @@ export default function HireAgentModal({ onClose, onHire }: Props) {
           <div className="p-5">
             {step === 1 ? (
               <>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-[60vh] overflow-y-auto">
                   {ROLES.map(role => (
                     <motion.button
                       key={role.id}
-                      onClick={() => { setSelectedRole(role); setStep(2); }}
+                      onClick={() => { setSelectedRole(role); setName(suggestName(role.name)); setStep(2); }}
                       whileHover={{ scale: 1.03, y: -2 }}
                       whileTap={{ scale: 0.97 }}
                       className="p-4 rounded-xl text-left transition-all"
@@ -144,13 +154,16 @@ export default function HireAgentModal({ onClose, onHire }: Props) {
 
                 {/* Name input */}
                 <div>
-                  <label className="text-xs text-gray-400 mb-1.5 block">Agent Name</label>
+                  <label className="text-xs text-gray-400 mb-1.5 block">
+                    Agent Name <span className="text-gray-600">(we picked one — change it if you like)</span>
+                  </label>
                   <input
                     type="text"
                     placeholder={`e.g. Alex ${selectedRole!.name.split(' ')[0]}`}
                     value={name}
                     onChange={e => setName(e.target.value)}
                     autoFocus
+                    onFocus={e => e.currentTarget.select()}
                     className="w-full px-4 py-3 rounded-xl text-white outline-none text-sm"
                     style={{ background: '#252d45', border: '1px solid #2a3045' }}
                     onKeyDown={e => e.key === 'Enter' && handleHire()}

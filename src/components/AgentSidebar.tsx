@@ -8,9 +8,18 @@ interface Props {
   agents: Agent[];
   selectedAgent: Agent | null;
   onSelectAgent: (agent: Agent) => void;
+  onDeployTemplate: (templateId: string) => void;
+  onHireAgent: () => void;
 }
 
 type FilterStatus = 'all' | 'working' | 'waiting' | 'idle' | 'error';
+
+const STATUS_LABELS: Record<string, { icon: string; label: string }> = {
+  working: { icon: '⚡', label: 'Working' },
+  waiting: { icon: '⏳', label: 'Waiting' },
+  idle: { icon: '💤', label: 'Idle' },
+  error: { icon: '⚠️', label: 'Needs attention' },
+};
 
 const STATUS_COLORS: Record<string, string> = {
   working: '#4ade80',
@@ -19,7 +28,7 @@ const STATUS_COLORS: Record<string, string> = {
   error: '#f87171',
 };
 
-export default function AgentSidebar({ agents, selectedAgent, onSelectAgent }: Props) {
+export default function AgentSidebar({ agents, selectedAgent, onSelectAgent, onDeployTemplate, onHireAgent }: Props) {
   const [filter, setFilter] = useState<FilterStatus>('all');
   const [view, setView] = useState<'agents' | 'workflows'>('agents');
   const [search, setSearch] = useState('');
@@ -67,7 +76,7 @@ export default function AgentSidebar({ agents, selectedAgent, onSelectAgent }: P
             {/* Search */}
             <input
               type="text"
-              placeholder="Search agents..."
+              placeholder="🔍 Search by name or role..."
               value={search}
               onChange={e => setSearch(e.target.value)}
               className="w-full px-3 py-2 rounded-lg text-xs text-white outline-none mb-2"
@@ -84,12 +93,14 @@ export default function AgentSidebar({ agents, selectedAgent, onSelectAgent }: P
                   color: filter === 'all' ? 'white' : '#6b7280',
                 }}
               >
-                All
+                All {agents.length}
               </button>
               {(Object.entries(counts) as [string, number][]).map(([status, count]) => (
                 <button
                   key={status}
-                  onClick={() => setFilter(status as FilterStatus)}
+                  title={`${STATUS_LABELS[status].label} (${count})`}
+                  aria-label={`Show ${STATUS_LABELS[status].label.toLowerCase()} agents (${count})`}
+                  onClick={() => setFilter(filter === status ? 'all' : status as FilterStatus)}
                   className="flex-1 text-xs py-1 rounded-md flex items-center justify-center gap-0.5 transition-all"
                   style={{
                     background: filter === status ? STATUS_COLORS[status] + '33' : '#252d45',
@@ -97,6 +108,7 @@ export default function AgentSidebar({ agents, selectedAgent, onSelectAgent }: P
                     border: filter === status ? `1px solid ${STATUS_COLORS[status]}55` : '1px solid transparent',
                   }}
                 >
+                  <span>{STATUS_LABELS[status].icon}</span>
                   <span>{count}</span>
                 </button>
               ))}
@@ -119,7 +131,14 @@ export default function AgentSidebar({ agents, selectedAgent, onSelectAgent }: P
             ))
           ) : (
             <div className="text-center py-8 text-xs text-gray-500">
-              No agents match the filter
+              <div className="mb-2">No agents match</div>
+              <button
+                onClick={() => { setFilter('all'); setSearch(''); }}
+                className="px-3 py-1 rounded-lg text-gray-300"
+                style={{ background: '#252d45' }}
+              >
+                Clear filters
+              </button>
             </div>
           )
         ) : (
@@ -153,23 +172,25 @@ export default function AgentSidebar({ agents, selectedAgent, onSelectAgent }: P
                   ))}
                 </div>
                 <button
+                  onClick={() => onDeployTemplate(wf.id)}
                   className="mt-2 w-full py-1.5 rounded-lg text-xs font-medium transition-all hover:opacity-90"
                   style={{ background: wf.color + '22', color: wf.color, border: `1px solid ${wf.color}44` }}
                 >
-                  Deploy Template
+                  Deploy — hire {wf.agents.length} agents
                 </button>
               </motion.div>
             ))}
 
             {/* Custom workflow */}
             <motion.div
+              onClick={onHireAgent}
               whileHover={{ scale: 1.01 }}
               className="rounded-xl p-4 text-center cursor-pointer"
               style={{ background: '#1e2436', border: '2px dashed #2a3045' }}
             >
               <div className="text-2xl mb-2">➕</div>
-              <div className="text-sm text-gray-400">Create Custom Workflow</div>
-              <div className="text-xs text-gray-600 mt-1">Build from scratch</div>
+              <div className="text-sm text-gray-400">Build your own</div>
+              <div className="text-xs text-gray-600 mt-1">Hire agents, then connect them in Setup → Hand off to</div>
             </motion.div>
           </div>
         )}

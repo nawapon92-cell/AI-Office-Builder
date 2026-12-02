@@ -222,13 +222,7 @@ export default function IsometricOffice({ agents, selectedAgent, onSelectAgent }
       });
 
       // Draw workflow connections
-      const connectionPairs = [
-        ['research-001', 'writer-001'],
-        ['writer-001', 'voice-001'],
-        ['voice-001', 'video-001'],
-        ['video-001', 'publisher-001'],
-        ['sales-001', 'support-001'],
-      ];
+      const connectionPairs = agents.flatMap(a => a.connectedTo.map(to => [a.id, to]));
 
       connectionPairs.forEach(([from, to]) => {
         const a1 = agents.find(a => a.id === from);

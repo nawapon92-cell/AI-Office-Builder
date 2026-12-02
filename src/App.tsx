@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { INITIAL_AGENTS } from './data/agents';
+import { INITIAL_AGENTS, WORKFLOW_TEMPLATES } from './data/agents';
 import type { Agent } from './data/agents';
 import TopBar from './components/TopBar';
 import AgentSidebar from './components/AgentSidebar';
@@ -24,11 +24,24 @@ function WorkflowView({
   selectedAgent: Agent | null;
   onSelectAgent: (a: Agent) => void;
 }) {
-  const chains = [
-    ['research-001', 'writer-001', 'voice-001', 'video-001', 'publisher-001'],
-    ['sales-001', 'support-001'],
-    ['finance-001'],
-  ];
+  // Build pipelines from the agents' real hand-off connections, so newly hired
+  // or deployed agents show up here automatically.
+  const targeted = new Set(agents.flatMap(a => a.connectedTo));
+  const seen = new Set<string>();
+  const chains: string[][] = [];
+  const walk = (start: Agent) => {
+    const chain: string[] = [];
+    let cur: Agent | undefined = start;
+    while (cur && !seen.has(cur.id)) {
+      seen.add(cur.id);
+      chain.push(cur.id);
+      const nextId: string | undefined = cur.connectedTo[0];
+      cur = nextId ? agents.find(a => a.id === nextId) : undefined;
+    }
+    if (chain.length) chains.push(chain);
+  };
+  agents.filter(a => !targeted.has(a.id)).forEach(walk);
+  agents.forEach(walk); // any cycles / leftovers
 
   return (
     <div className="w-full h-full overflow-auto p-8">
@@ -37,11 +50,14 @@ function WorkflowView({
           const chainAgents = chain
             .map(id => agents.find(a => a.id === id))
             .filter(Boolean) as Agent[];
-          const labels = ['YouTube Story Pipeline', 'Sales & Support Flow', 'Finance Operations'];
+          const first = chainAgents[0];
+          const label = chainAgents.length > 1
+            ? `${first.department} pipeline · ${chainAgents.length} steps`
+            : `${first.department} · works alone`;
           return (
             <div key={ci}>
               <div className="flex items-center gap-3 mb-5">
-                <div className="text-xs text-gray-500 uppercase tracking-widest">{labels[ci]}</div>
+                <div className="text-xs text-gray-500 uppercase tracking-widest">{label}</div>
                 <div className="flex-1 h-px" style={{ background: '#2a3045' }} />
               </div>
               <div className="flex items-center gap-0 flex-wrap">
@@ -50,7 +66,7 @@ function WorkflowView({
                     <motion.div
                       whileHover={{ y: -4, scale: 1.03 }}
                       onClick={() => onSelectAgent(agent)}
-                      className="cursor-pointer rounded-2xl p-4 w-32 text-center"
+                      className="cursor-pointer rounded-2xl p-3 w-28 text-center"
                       style={{
                         background: selectedAgent?.id === agent.id
                           ? agent.color + '22'
@@ -87,8 +103,8 @@ function WorkflowView({
                     </motion.div>
 
                     {i < chainAgents.length - 1 && (
-                      <div className="flex items-center mx-2">
-                        <svg width="44" height="20" viewBox="0 0 44 20">
+                      <div className="flex items-center mx-1">
+                        <svg width="36" height="20" viewBox="0 0 44 20">
                           <defs>
                             <marker
                               id={`arr-${ci}-${i}`}
@@ -125,39 +141,99 @@ function WorkflowView({
 
 function App() {
   const [agents, setAgents] = useState<Agent[]>(INITIAL_AGENTS);
-  const [selectedAgent, setSelectedAgent] = useState<Agent | null>(agents[0]);
+  // Track selection by id so background updates (e.g. a running task) never steal focus
+  const [selectedId, setSelectedId] = useState<string | null>(INITIAL_AGENTS[0]?.id ?? null);
+  const selectedAgent = agents.find(a => a.id === selectedId) ?? null;
+  const setSelectedAgent = (a: Agent) => setSelectedId(a.id);
   const [showHireModal, setShowHireModal] = useState(false);
   const [officeView, setOfficeView] = useState(true);
+  const [toast, setToast] = useState<string | null>(null);
+  const [showHelp, setShowHelp] = useState(() => {
+    try { return localStorage.getItem('aioffice.helpSeen') !== '1'; } catch { return true; }
+  });
+
+  const closeHelp = () => {
+    setShowHelp(false);
+    try { localStorage.setItem('aioffice.helpSeen', '1'); } catch { /* ignore */ }
+  };
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 3000);
+    return () => clearTimeout(t);
+  }, [toast]);
 
   const activeCount = agents.filter(a => a.status === 'working').length;
   const totalCost = agents.reduce((s, a) => s + a.costToday, 0);
 
   const handleUpdateAgent = (updated: Agent) => {
     setAgents(prev => prev.map(a => a.id === updated.id ? updated : a));
-    setSelectedAgent(updated);
   };
 
   const handleHireAgent = (newAgent: Agent) => {
     setAgents(prev => [...prev, newAgent]);
     setSelectedAgent(newAgent);
+    setToast(`🎉 ${newAgent.name} joined the office — give them a task in the Run tab`);
+  };
+
+  const handleDeployTemplate = (templateId: string) => {
+    const tpl = WORKFLOW_TEMPLATES.find(t => t.id === templateId);
+    if (!tpl) return;
+    const stamp = Date.now();
+    const ids = tpl.agents.map((_, i) => `${tpl.id}-${stamp}-${i}`);
+    const created: Agent[] = tpl.agents.map((role, i) => ({
+      id: ids[i],
+      name: role,
+      role,
+      emoji: i === 0 ? tpl.emoji : '🤖',
+      avatar: role.charAt(0).toUpperCase(),
+      status: 'idle',
+      task: 'Ready for first task',
+      progress: 0,
+      level: 1,
+      productivity: 75,
+      accuracy: 80,
+      costToday: 0,
+      tasksCompleted: 0,
+      department: tpl.name,
+      x: 140 + i * 120,
+      y: 380 + (i % 2) * 40,
+      color: tpl.color,
+      model: 'Claude Sonnet',
+      temperature: 0.5,
+      maxTokens: 4096,
+      memory: 'Session Memory',
+      tools: [],
+      prompt: `You are the ${role} in the "${tpl.name}" team. ${tpl.description}.`,
+      tokenUsage: 0,
+      connectedTo: i < ids.length - 1 ? [ids[i + 1]] : [],
+    }));
+    setAgents(prev => [...prev, ...created]);
+    setSelectedAgent(created[0]);
+    setOfficeView(false);
+    setToast(`✅ ${tpl.name} deployed — ${created.length} agents hired and connected`);
   };
 
   return (
     <div className="flex flex-col h-screen" style={{ background: '#0f1117' }}>
       <TopBar
-        agentCount={agents.length}
+        agents={agents}
         activeCount={activeCount}
         totalCost={totalCost}
         onHireAgent={() => setShowHireModal(true)}
+        onSelectAgent={setSelectedAgent}
+        onShowHelp={() => setShowHelp(true)}
       />
 
       <div className="flex flex-1 overflow-hidden">
         {/* Left: Agent list sidebar */}
-        <div className="w-64 flex-shrink-0 overflow-hidden">
+        <div className="w-72 flex-shrink-0 overflow-hidden">
           <AgentSidebar
             agents={agents}
             selectedAgent={selectedAgent}
             onSelectAgent={setSelectedAgent}
+            onDeployTemplate={handleDeployTemplate}
+            onHireAgent={() => setShowHireModal(true)}
           />
         </div>
 
@@ -192,7 +268,7 @@ function App() {
             </button>
             <div className="flex-1" />
             <span className="text-gray-600 hidden md:block">
-              Click employee to configure · Hover to preview
+              👆 Click any employee to give them a task
             </span>
           </div>
 
@@ -273,6 +349,78 @@ function App() {
           </AnimatePresence>
         </div>
       </div>
+
+      {/* Toast */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            role="status"
+            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-sm text-white shadow-2xl"
+            style={{ background: '#252d45', border: '1px solid #7c3aed66' }}
+          >
+            {toast}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Getting started guide */}
+      <AnimatePresence>
+        {showHelp && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+            style={{ background: 'rgba(0,0,0,0.65)', backdropFilter: 'blur(4px)' }}
+            onClick={e => { if (e.target === e.currentTarget) closeHelp(); }}
+          >
+            <motion.div
+              initial={{ scale: 0.95, y: 10 }}
+              animate={{ scale: 1, y: 0 }}
+              className="w-full max-w-md rounded-2xl p-6"
+              style={{ background: '#1a1f2e', border: '1px solid #2a3045' }}
+            >
+              <h2 className="text-lg font-bold text-white mb-1">Welcome to your AI Office 👋</h2>
+              <p className="text-sm text-gray-400 mb-5">Three steps is all it takes:</p>
+              <ol className="space-y-3 mb-6">
+                {[
+                  ['👆', 'Pick an employee', 'Click someone in the office or the list on the left.'],
+                  ['▶', 'Give them a task', 'Type what you want in the Run tab and press Enter.'],
+                  ['⚙️', 'Fine-tune (optional)', 'Change instructions, AI model or tools under Setup.'],
+                ].map(([icon, title, desc], i) => (
+                  <li key={title} className="flex gap-3 items-start">
+                    <div
+                      className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
+                      style={{ background: '#7c3aed33', color: '#c4b5fd' }}
+                    >
+                      {icon}
+                    </div>
+                    <div>
+                      <div className="text-sm font-semibold text-white">{i + 1}. {title}</div>
+                      <div className="text-xs text-gray-400">{desc}</div>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <p className="text-xs text-gray-500 mb-4">
+                Need more staff? Use <span className="text-purple-300">+ Hire Agent</span>, or deploy a ready-made team from the
+                <span className="text-gray-300"> Workflows</span> tab. The 🔔 shows who needs your attention.
+              </p>
+              <button
+                onClick={closeHelp}
+                autoFocus
+                className="w-full py-2.5 rounded-xl font-semibold text-sm text-white"
+                style={{ background: 'linear-gradient(135deg, #7c3aed, #a855f7)' }}
+              >
+                Got it, let's start
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {showHireModal && (
         <HireAgentModal
