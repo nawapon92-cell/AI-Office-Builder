@@ -25,7 +25,7 @@ export function mixAudio({ timeline, sfxFiles, ambFiles, musicFiles, out }) {
     filters.push(`[${i}]aresample=44100,aformat=channel_layouts=stereo,atrim=0:${len.toFixed(2)},asetpts=N/SR/TB,afade=t=in:d=1.2,afade=t=out:st=${Math.max(0, len - 1.5).toFixed(2)}:d=1.5,volume=${vol},adelay=${ms(m.at)}|${ms(m.at)}[${tag}${i}]`);
     bLabels.push(`[${tag}${i}]`);
   });
-  bed(timeline.amb, ambFiles, 0.35, 'a');
+  bed(timeline.amb, ambFiles, 0.175, 'a'); // ambience halved (was 0.35)
   bed(timeline.music, musicFiles, 0.30, 'm');
 
   const mixN = (labels, name) => {
