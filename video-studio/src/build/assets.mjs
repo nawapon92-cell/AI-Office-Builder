@@ -38,6 +38,14 @@ export function propSvg(p) {
       if (p.wave) s = s.replace('M100,-420 C150,-360 160,-260 150,-170', 'M100,-420 C150,-470 170,-560 160,-640');
       return `<svg xmlns="http://www.w3.org/2000/svg" width="${420 * 2}" height="${720 * 2}" viewBox="-210 -680 420 720">${s}</svg>`;
     }
+    case 'cat': // black cat sitting, two glowing eyes
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="380" viewBox="-120 -170 240 190">
+        <path d="M60,-10 C120,-10 130,-70 96,-80" stroke="#0b0b0f" stroke-width="14" fill="none" stroke-linecap="round"/>
+        <path d="M-50,0 C-62,-60 -40,-100 -10,-104 C20,-104 52,-70 50,0 Z" fill="#0b0b0f"/>
+        <path d="M-40,-118 L-46,-160 L-14,-132 Z M40,-118 L46,-160 L14,-132 Z" fill="#0b0b0f"/>
+        <ellipse cx="0" cy="-112" rx="44" ry="36" fill="#0b0b0f"/>
+        <ellipse cx="-16" cy="-116" rx="9" ry="7" fill="#e8f27a"/><ellipse cx="16" cy="-116" rx="9" ry="7" fill="#e8f27a"/>
+        <ellipse cx="-16" cy="-116" rx="2.5" ry="6" fill="#111"/><ellipse cx="16" cy="-116" rx="2.5" ry="6" fill="#111"/></svg>`;
     case 'candle':
       return `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="200" viewBox="-30 -50 60 100">${candle(0, 0)}</svg>`;
     case 'car':

@@ -1,6 +1,7 @@
 // Location generators. Each returns depth layers (rendered to transparent PNGs with a 5% margin
 // for camera moves), plus lighting/tint/particle defaults used by the canvas player.
 import { W, H, rng, grass, fontCss } from './scene-kit.mjs';
+import { chibi } from './chibi.mjs';
 
 export const MARGIN_X = 96, MARGIN_Y = 54; // layer PNG = (W+2*MX) x (H+2*MY)
 export const LW = W + 2 * MARGIN_X, LH = H + 2 * MARGIN_Y;
@@ -322,6 +323,118 @@ function glassDoor() { // from inside, looking out through the glass front befor
   };
 }
 
+
+// ================================================================ EP03: seven-night funeral at a village temple
+const TA = { hair: 'messy', hairColor: '#e4e0d8', eyes: 'happy', mouth: 'smile', outfit: 'polo', outfitColor: '#f1ede2', innerColor: '#c9c2b0', pantsColor: '#3a3a36', skin: '#d9a982' };
+function portrait(cx, cy, w = 150, h = 190) { // framed photo of grandpa with black ribbon
+  const id = 'pf' + cx;
+  return `<defs><clipPath id="${id}"><rect x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}"/></clipPath></defs>
+    <rect x="${cx - w / 2 - 16}" y="${cy - h / 2 - 16}" width="${w + 32}" height="${h + 32}" fill="#c9a24a" rx="6"/>
+    <rect x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}" fill="#8a8f96"/>
+    <g clip-path="url(#${id})">${chibi({ ...TA, x: cx, y: cy + h * 0.95, scale: h / 260 }, 'sticker')}</g>
+    <path d="M${cx - w / 2 - 16},${cy - h / 2 + 30} L${cx - w / 2 + 30},${cy - h / 2 - 16}" stroke="#111" stroke-width="18"/>
+    <path d="M${cx + w / 2 + 16},${cy - h / 2 + 30} L${cx + w / 2 - 30},${cy - h / 2 - 16}" stroke="#111" stroke-width="18"/>`;
+}
+function wreath(x, y, r, seed) { // funeral wreath on a stand
+  const q = rng(seed); const cols = ['#f4f1e6', '#f0c64a', '#e8e2f0', '#7fa0d8', '#f4f1e6'];
+  let f = '';
+  for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 2; f += `<circle cx="${(x + Math.cos(a) * r).toFixed(0)}" cy="${(y + Math.sin(a) * r).toFixed(0)}" r="${(r * 0.22 + q() * 8).toFixed(0)}" fill="${cols[Math.floor(q() * cols.length)]}"/>`; }
+  return `<path d="M${x - r * 0.6},${y + r * 3} L${x},${y} L${x + r * 0.6},${y + r * 3}" stroke="#3a2a22" stroke-width="6" fill="none"/>${f}
+    <rect x="${x - r * 0.55}" y="${y - r * 0.2}" width="${r * 1.1}" height="${r * 0.9}" fill="#f8f6ee"/><rect x="${x - r * 0.12}" y="${y + r * 0.5}" width="${r * 0.24}" height="${r * 1.2}" fill="#2a3a8a"/>`;
+}
+function flowerVase(x, y, s, seed) {
+  const q = rng(seed); let f = '';
+  for (let i = 0; i < 14; i++) f += `<circle cx="${(x + (q() - 0.5) * 90 * s).toFixed(0)}" cy="${(y - 60 * s - q() * 70 * s).toFixed(0)}" r="${(10 + q() * 8) * s}" fill="${['#f4f1e6', '#f0d04a', '#e8e6f6'][i % 3]}"/>`;
+  return `<path d="M${x - 24 * s},${y} L${x + 24 * s},${y} L${x + 30 * s},${y - 60 * s} L${x - 30 * s},${y - 60 * s} Z" fill="#c9a24a"/>${f}`;
+}
+function coffin(cx, y, w = 640) { // white coffin with gold trim on a gilded stand, photo on top-front
+  const h = 150, x = cx - w / 2;
+  return `<rect x="${x - 60}" y="${y + h}" width="${w + 120}" height="120" fill="#7a2a24"/>
+    ${Array.from({ length: 9 }, (_, i) => `<path d="M${x - 40 + i * ((w + 80) / 8)},${y + h + 20} l30,40 l-30,40 l-30,-40 Z" fill="#d9b04a" opacity=".85"/>`).join('')}
+    <rect x="${x - 60}" y="${y + h}" width="${w + 120}" height="14" fill="#e8c460"/>
+    <path d="M${x},${y + h} L${x + 20},${y} L${x + w - 20},${y} L${x + w},${y + h} Z" fill="#f2eee4"/>
+    <path d="M${x - 10},${y + 10} L${x + w + 10},${y + 10} L${x + w - 10},${y - 40} L${x + 10},${y - 40} Z" fill="#f8f4ea"/>
+    <path d="M${x},${y + h} L${x + 20},${y} L${x + w - 20},${y} L${x + w},${y + h}" stroke="#d9b04a" stroke-width="10" fill="none"/>
+    <path d="M${x + 10},${y - 40} L${x + w - 10},${y - 40}" stroke="#d9b04a" stroke-width="8"/>
+    ${Array.from({ length: 6 }, (_, i) => `<circle cx="${x + 70 + i * ((w - 140) / 5)}" cy="${y + h / 2}" r="22" fill="none" stroke="#d9b04a" stroke-width="6"/>`).join('')}`;
+}
+function templeRoof(x, y, w, color, dark) { // tiered Thai roof silhouette with chofa finials
+  let s = '';
+  for (let k = 0; k < 3; k++) { const ww = w - k * w * 0.22, yy = y - k * w * 0.12, xx = x + (w - ww) / 2;
+    s += `<path d="M${xx},${yy} L${xx + ww * 0.5},${yy - w * 0.2} L${xx + ww},${yy} Z" fill="${k ? color : dark}"/>`;
+    s += `<path d="M${xx + ww * 0.5},${yy - w * 0.2} q8,-30 -6,-46 M${xx},${yy} q-26,-6 -32,-32 M${xx + ww},${yy} q26,-6 32,-32" stroke="${dark}" stroke-width="8" fill="none" stroke-linecap="round"/>`; }
+  return s;
+}
+function sala({ dark = false } = {}) { // open-sided temple pavilion at night, coffin at the back
+  const q = rng(91);
+  const far = `${grad('sky', [[0, '#0b0c18'], [1, '#22233a']])}${FULL('url(#sky)')}
+    ${blobs(5, 50, [-96, 2016], [-54, 260], [1, 2], '#cfd6ff').replaceAll('<circle', '<circle opacity=".45"')}
+    <g filter="url(#b3)">${templeRoof(1320, 470, 520, '#232032', '#16141f')}${R(1380, 470, 400, 160, '#1a1824')}
+    ${blobs(9, 50, [-96, 1300], [380, 470], [30, 80], '#10131a')}${R(-96, 450, LW, 400, '#0e1016')}</g>
+    ${[180, 640].map((x) => `<circle cx="${x}" cy="500" r="5" fill="#ffd38a"/><circle cx="${x}" cy="500" r="40" fill="#ffb060" opacity=".25" filter="url(#b12)"/>`).join('')}`;
+  let tiles = '';
+  for (let i = 0; i < 16; i++) tiles += `<path d="M${960 + (i - 7.5) * 120},700 L${960 + (i - 7.5) * 300},1190" stroke="#8a7f70" stroke-width="2" opacity=".5"/>`;
+  const hall = `<g filter="url(#b1)">
+    ${R(-96, -54, LW, 150, '#3a2622')}${Array.from({ length: 9 }, (_, i) => R(-96 + i * 260, 60, 30, 60, '#2a1a16')).join('')}
+    ${R(-96, 90, LW, 18, '#c9a24a')}
+    ${[0, 1, 2].map((k) => R(300 + k * 560, 130, 300, 16, dark ? '#9aa0a8' : '#f4fff8', 'rx="6"')).join('')}
+    ${R(-96, 700, LW, 500, '#b3a48c')}${tiles}${[760, 840, 950, 1100].map((y) => `<path d="M-96,${y} L2016,${y}" stroke="#8a7f70" stroke-width="2" opacity=".5"/>`).join('')}
+    ${R(80, 560, 420, 150, '#c9a24a')}${R(80, 560, 420, 20, '#e8c460')}${[0, 1, 2].map((i) => R(120 + i * 130, 520, 100, 40, '#d97a3a', 'rx="10"')).join('')}
+    ${coffin(960, 470)}${portrait(960, 330)}
+    ${flowerVase(560, 620, 1.2, 3)}${flowerVase(1360, 620, 1.2, 4)}
+    ${wreath(1560, 380, 70, 11)}${wreath(1760, 400, 70, 12)}${wreath(1660, 300, 60, 13)}${wreath(330, 300, 60, 14)}
+    ${[-30, 640, 1280, 1950].map((x) => R(x, 100, 60, 620, '#e9e2d6') + R(x, 100, 60, 40, '#b23a2a') + R(x, 680, 60, 40, '#b23a2a')).join('')}
+    <path d="M420,860 L1500,860 L1640,1190 L280,1190 Z" fill="#c9a46a" opacity=".55"/>${Array.from({ length: 14 }, (_, i) => `<path d="M${420 + i * 83},860 L${280 + i * 105},1190" stroke="#8a6a3a" stroke-width="3" opacity=".45"/>`).join('')}
+  </g>`;
+  const fore = `<g filter="url(#b12)">${R(-96, -54, 170, 1260, '#1a1412')}${R(1846, -54, 170, 1260, '#1a1412')}${R(-96, -54, LW, 90, '#140f0d')}</g>`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'hall', depth: 0.62, svg: hall }, 'ACTORS', { id: 'fore', depth: 1.3, svg: fore }],
+    tint: dark ? { color: '#141a34', op: 0.62 } : { color: '#1e2236', op: 0.42 },
+    lights: dark ? [{ id: 'lamp', x: 960, y: 560, r: 420, color: '#ffb25e', op: 0.4, flicker: 0.3 }]
+      : [{ id: 'tube', x: 960, y: 100, r: 1000, color: '#eafff4', op: 0.12, flicker: 0.03 }, { id: 'lamp', x: 960, y: 560, r: 520, color: '#ffb25e', op: 0.38, flicker: 0.15 }],
+    fx: { dust: 30, fog: dark ? 0.3 : 0 }, shadows: true,
+  };
+}
+function coffinClose() { // close on the head of the coffin: portrait, incense bowl, oil lamp spot
+  const back = `${grad('bg', [[0, '#1a1214'], [1, '#2a1c18']])}${FULL('url(#bg)')}
+    <g transform="translate(960,620) scale(1.9) translate(-960,-470)">${coffin(960, 470)}</g>
+    ${portrait(960, 300, 230, 290)}
+    ${flowerVase(560, 760, 2, 5)}${flowerVase(1360, 760, 2, 6)}
+    ${R(-96, 860, LW, 340, '#3a2620')}${R(-96, 860, LW, 12, '#c9a24a')}
+    <path d="M1180,860 q0,-50 60,-50 q60,0 60,50 Z" fill="#9a8a6a"/>${[1210, 1240, 1270].map((x, i) => `<path d="M${x},812 L${x + (i - 1) * 6},700" stroke="#c94a3a" stroke-width="4"/><circle cx="${x + (i - 1) * 6}" cy="700" r="4" fill="#ffb060"/>`).join('')}`;
+  return {
+    layers: [{ id: 'back', depth: 0.7, svg: back }, 'ACTORS'],
+    tint: { color: '#1e1a2e', op: 0.45 },
+    lights: [{ id: 'lamp', x: 760, y: 720, r: 600, color: '#ffb25e', op: 0.4, flicker: 0.15 }, { x: 960, y: 300, r: 300, color: '#fff0d0', op: 0.12 }],
+    fx: { dust: 30, smoke: 0 }, shadows: false,
+  };
+}
+function templeDay({ time = 'day' } = {}) {
+  const dusk = time === 'dusk';
+  const far = `${grad('sky', dusk ? [[0, '#3d3a78'], [0.55, '#c47a8a'], [1, '#f2b27a']] : [[0, '#7fa6d0'], [0.7, '#d8e4e8'], [1, '#f2ead6']])}${FULL('url(#sky)')}
+    <g filter="url(#b3)">${blobs(12, 60, [-96, 2016], [470, 560], [30, 90], dusk ? '#3a2a40' : '#5a7a5a')}</g>`;
+  const mid = `<g filter="url(#b1)">
+    ${templeRoof(260, 380, 720, '#d9792e', '#2f6a4a')}${R(330, 380, 580, 260, '#f2ece0')}${[0, 1, 2, 3].map((i) => R(380 + i * 140, 440, 60, 120, '#3a2a1e', 'rx="30"')).join('')}${R(300, 640, 640, 30, '#e0d6c4')}
+    ${R(1500, 160, 60, 380, '#d8cfc0')}${R(1480, 140, 100, 30, '#c9a24a')}${R(1390, 520, 280, 140, '#e8e0d2')}${templeRoof(1370, 520, 320, '#c9a24a', '#8a6a3a')}
+    <path d="M1140,660 C1130,520 1160,420 1120,300" stroke="#4a3a2a" stroke-width="40" fill="none"/>
+    ${blobs(14, 40, [960, 1320], [160, 380], [50, 90], dusk ? '#2e3a2a' : '#4f7a3e')}</g>`;
+  const ground = `${grad('gr', dusk ? [[0, '#8a6a5a'], [1, '#6a4a40']] : [[0, '#e6d6b4'], [1, '#d2bf98']])}${R(-96, 660, LW, 540, 'url(#gr)')}`;
+  return {
+    layers: [{ id: 'far', depth: 0.25, svg: far }, { id: 'mid', depth: 0.6, svg: mid }, { id: 'ground', depth: 0.9, svg: ground }, 'ACTORS'],
+    tint: dusk ? { color: '#4a3060', op: 0.2 } : { color: '#f0dcc0', op: 0.08 },
+    lights: dusk ? [{ x: 1700, y: 400, r: 600, color: '#ffc47a', op: 0.35 }] : [{ x: 1700, y: 60, r: 800, color: '#fff0d0', op: 0.3 }],
+    fx: { dust: 50, bokeh: 8 }, shadows: true,
+  };
+}
+function phonePhoto() { // the sala as seen in a phone photo (landscape), with a phone bezel in front
+  const L = sala();
+  const bezel = `<path fill-rule="evenodd" d="M-96,-54 H2016 V1134 H-96 Z M300,110 H1620 A40,40 0 0 1 1660,150 V930 A40,40 0 0 1 1620,970 H300 A40,40 0 0 1 260,930 V150 A40,40 0 0 1 300,110 Z" fill="#050507"/>
+    <rect x="230" y="80" width="1460" height="920" rx="70" fill="none" stroke="#2a2a30" stroke-width="22"/>
+    <circle cx="1760" cy="540" r="34" fill="none" stroke="#bbb" stroke-width="6"/><circle cx="1760" cy="540" r="24" fill="#ddd"/>
+    <rect x="140" y="500" width="60" height="80" rx="10" fill="#333"/>`;
+  return { ...L, layers: [...L.layers, { id: 'bezel', depth: 1.0, svg: bezel }], fx: { dust: 0 } };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -345,4 +458,10 @@ export const LOCATIONS = {
   cctv_who: () => cctv({ who: true }),
   stock_door: () => stockDoor(),
   glass_door: () => glassDoor(),
+  sala: () => sala(),
+  sala_dark: () => sala({ dark: true }),
+  coffin: () => coffinClose(),
+  temple_day: () => templeDay({ time: 'day' }),
+  temple_dusk: () => templeDay({ time: 'dusk' }),
+  photo: () => phonePhoto(),
 };

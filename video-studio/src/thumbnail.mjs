@@ -10,6 +10,7 @@ const { CAST } = await import(`./episodes/${ep}/cast.mjs`);
 const man = JSON.parse(fs.readFileSync(`out/${ep}/manifest.json`, 'utf8'));
 const THUMB = {
   ep01: { loc: 'field_night', big: 'ห้ามขานรับ!', sub: 'ถ้าได้ยินใครเรียกชื่อ', tag: 'กฎข้อที่ ๑ ของหมู่บ้านนี้' },
+  ep03: { loc: 'sala_dark', big: 'ห้ามตามไป!', sub: 'ถ้าได้ยินเสียงตาเรียก', tag: 'กฎข้อที่ ๗ ของงานศพ' },
   ep02: { loc: 'counter_317', big: 'ห้ามทัก!', sub: 'ลูกค้าตอนตีสามสิบเจ็ด', tag: 'กฎข้อที่ ๑ ของกะดึก' },
 }[ep];
 const L = Object.fromEntries(man.layers[THUMB.loc].layers.filter((l) => l !== 'ACTORS').map((l) => [l.id, l.src]));
@@ -40,7 +41,24 @@ const ep02scene = () => {
 <svg class="l" viewBox="-96 -54 2112 1188" style="left:-96px;top:-54px"><defs><radialGradient id="e2"><stop offset="0" stop-color="#ff4a3a"/><stop offset="1" stop-color="#ff4a3a" stop-opacity="0"/></radialGradient></defs>${sh}<circle cx="${1700 - 16 * 1.45}" cy="${1150 - 505 * 1.45}" r="42" fill="url(#e2)"/><circle cx="${1700 + 16 * 1.45}" cy="${1150 - 505 * 1.45}" r="42" fill="url(#e2)"/></svg>
 <svg class="l" viewBox="-96 -54 2112 1188" style="left:-96px;top:-54px"><rect x="-96" y="-54" width="2112" height="1188" fill="url(#v)"/></svg>`;
 };
-const scene = ep === 'ep02' ? ep02scene() : `<img class="l" src="${b64(L.far)}" style="filter:brightness(.8)"><img class="l" src="${b64(L.mid)}">
+const ep03scene = () => {
+  const ton = chibi({ ...strip(CAST.ton), eyes: 'wide', mouth: 'flat', candle: 'R', armR: 'hold', x: 1000, y: 1180, scale: 2.7 }, 'sticker');
+  const sh = shadowFigure({ x: 1660, y: 1120, scale: 1.4, opacity: 0.97 });
+  return `<img class="l" src="${b64(L.far)}" style="filter:brightness(.6)"><img class="l" src="${b64(L.hall)}" style="filter:brightness(.42) saturate(.7)">
+<svg class="l" viewBox="-96 -54 2112 1188" style="left:-96px;top:-54px">
+  <defs><radialGradient id="g"><stop offset="0" stop-color="#ffb25e" stop-opacity=".95"/><stop offset=".35" stop-color="#ffb25e" stop-opacity=".35"/><stop offset="1" stop-color="#ffb25e" stop-opacity="0"/></radialGradient>
+  <radialGradient id="v" cx=".5" cy=".5" r=".75"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></radialGradient>
+  <radialGradient id="e"><stop offset="0" stop-color="#ff4a3a"/><stop offset="1" stop-color="#ff4a3a" stop-opacity="0"/></radialGradient></defs>
+  ${sh}<circle cx="${1660 - 16 * 1.4}" cy="${1120 - 505 * 1.4}" r="40" fill="url(#e)"/><circle cx="${1660 + 16 * 1.4}" cy="${1120 - 505 * 1.4}" r="40" fill="url(#e)"/>
+  ${ton}
+  <rect x="-96" y="-54" width="2112" height="1188" fill="#1a1830" opacity=".3" style="mix-blend-mode:multiply"/>
+  <circle cx="1022" cy="915" r="650" fill="url(#g)" style="mix-blend-mode:screen" opacity=".6"/>
+  <circle cx="1022" cy="915" r="150" fill="url(#g)" style="mix-blend-mode:screen"/>
+  <rect x="-96" y="-54" width="2112" height="1188" fill="url(#v)"/>
+</svg>
+<img class="l" src="${b64(L.fore)}" style="opacity:.8">`;
+};
+const scene = ep === 'ep03' ? ep03scene() : ep === 'ep02' ? ep02scene() : `<img class="l" src="${b64(L.far)}" style="filter:brightness(.8)"><img class="l" src="${b64(L.mid)}">
 <svg class="l" viewBox="-96 -54 2112 1188" style="left:-96px;top:-54px">
   <defs><radialGradient id="g"><stop offset="0" stop-color="#ffb25e" stop-opacity=".95"/><stop offset=".35" stop-color="#ffb25e" stop-opacity=".35"/><stop offset="1" stop-color="#ffb25e" stop-opacity="0"/></radialGradient>
   <radialGradient id="v" cx=".5" cy=".5" r=".75"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".8"/></radialGradient>

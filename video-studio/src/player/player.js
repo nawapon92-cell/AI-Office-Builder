@@ -1,7 +1,7 @@
 // Canvas player: draws frame T of the timeline. Used headless for rendering and in a browser for preview.
 const W = 1920, H = 1080, MX = 96, MY = 54;
 const SPR = { scale: 2.4, ox: 210, oy: 390 };          // actor sprite anchor (local units)
-const PROP_ANCHOR = { shadow: [210, 680, 2], car: [320, 280, 2], candle: [30, 50, 2], tree: [320, 660, 2], footprints: [300, 120, 2] };
+const PROP_ANCHOR = { cat: [120, 170, 2], shadow: [210, 680, 2], car: [320, 280, 2], candle: [30, 50, 2], tree: [320, 660, 2], footprints: [300, 120, 2] };
 const THAI_NUM = '๐๑๒๓๔๕๖๗๘๙';
 
 let TL, MAN, ASSET_BASE, cvs, ctx, small, sctx, prev, pctx;
@@ -86,7 +86,8 @@ function drawActor(a, i, t, T, u) {
   if (a.sprites.talk && talking(a.id, T) && Math.floor(T * 9 + i) % 2 === 0) key = 'talk';
   const im = img(a.sprites[key]); if (!im) return;
   const k = a.s / SPR.scale;
-  ctx.save(); ctx.translate(x, y); ctx.scale(a.flip ? -k : k, k * breathe);
+  ctx.save(); if (a.op != null) ctx.globalAlpha = a.op * (a.ghost ? 0.85 + 0.15 * noise(t * 0.9, i + 7) : 1);
+  ctx.translate(x, y - (a.float || 0) * a.s); ctx.scale(a.flip ? -k : k, k * breathe);
   ctx.drawImage(im, -SPR.ox * SPR.scale, -SPR.oy * SPR.scale);
   ctx.restore();
 }
@@ -164,7 +165,7 @@ function drawCards(shot, t) {
   }
   if (shot.rule) {
     const [n, text] = shot.rule;
-    textBlock([`กฎข้อที่ ${thai(n)}`], W / 2, 330, 84, '#5a2a1a', 600);
+    textBlock([typeof n === 'string' ? n : `กฎข้อที่ ${thai(n)}`], W / 2, 330, 84, '#5a2a1a', 600);
     ctx.fillStyle = '#7a4a2a'; ctx.fillRect(W / 2 - 120, 400, 240, 4);
     textBlock(text.split('\n'), W / 2, 590, 66, '#2e1c12', 600, 1.5);
   }
