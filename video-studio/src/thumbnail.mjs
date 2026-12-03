@@ -8,7 +8,11 @@ const ep = process.argv[2] || 'ep01';
 const root = path.resolve('.');
 const { CAST } = await import(`./episodes/${ep}/cast.mjs`);
 const man = JSON.parse(fs.readFileSync(`out/${ep}/manifest.json`, 'utf8'));
-const L = Object.fromEntries(man.layers.field_night.layers.filter((l) => l !== 'ACTORS').map((l) => [l.id, l.src]));
+const THUMB = {
+  ep01: { loc: 'field_night', big: 'ห้ามขานรับ!', sub: 'ถ้าได้ยินใครเรียกชื่อ', tag: 'กฎข้อที่ ๑ ของหมู่บ้านนี้' },
+  ep02: { loc: 'counter_317', big: 'ห้ามทัก!', sub: 'ลูกค้าตอนตีสามสิบเจ็ด', tag: 'กฎข้อที่ ๑ ของกะดึก' },
+}[ep];
+const L = Object.fromEntries(man.layers[THUMB.loc].layers.filter((l) => l !== 'ACTORS').map((l) => [l.id, l.src]));
 const b64 = (f) => 'data:image/png;base64,' + fs.readFileSync(path.join('out/assets', f)).toString('base64');
 const font = (w) => `@font-face{font-family:Kanit;font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(`node_modules/@fontsource/kanit/files/kanit-thai-${w}-normal.woff2`).toString('base64')}) format('woff2');unicode-range:U+0E01-0E5B;}
 @font-face{font-family:Kanit;font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(`node_modules/@fontsource/kanit/files/kanit-latin-${w}-normal.woff2`).toString('base64')}) format('woff2');}`;
@@ -17,15 +21,26 @@ const horror = `@font-face{font-family:Chonburi;src:url(data:font/woff2;base64,$
 @font-face{font-family:Chonburi;src:url(data:font/woff2;base64,${fs.readFileSync('node_modules/@fontsource/chonburi/files/chonburi-latin-400-normal.woff2').toString('base64')}) format('woff2');}`;
 
 const strip = (c) => { const { name, ...r } = c; return r; };
-const boss = chibi({ ...strip(CAST.boss), eyes: 'wide', mouth: 'o', candle: 'R', armR: 'hold', x: 1180, y: 1110, scale: 2.9 }, 'sticker');
-const shadow = shadowFigure({ x: 1740, y: 1010, scale: 1.3, opacity: 0.97 });
+const boss = ep !== 'ep01' ? '' : chibi({ ...strip(CAST.boss), eyes: 'wide', mouth: 'o', candle: 'R', armR: 'hold', x: 1180, y: 1110, scale: 2.9 }, 'sticker');
+const shadow = ep !== 'ep01' ? '' : shadowFigure({ x: 1740, y: 1010, scale: 1.3, opacity: 0.97 });
 
-const html = `<!doctype html><html><head><meta charset="utf-8"><style>${font(800)}${font(900)}${horror}
-html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
-.l{position:absolute;left:-96px;top:-54px;width:2112px;height:1188px}
-.tx{position:absolute;left:0;top:0;width:1920px;height:1080px}
-</style></head><body>
-<img class="l" src="${b64(L.far)}" style="filter:brightness(.8)"><img class="l" src="${b64(L.mid)}">
+const ep02scene = () => {
+  const oat = chibi({ ...strip(CAST.oat), eyes: 'closed', mouth: 'wavy', x: 1050, y: 1150, scale: 2.5 }, 'sticker');
+  const sh = shadowFigure({ x: 1700, y: 1150, scale: 1.45, opacity: 0.97 });
+  return `<img class="l" src="${b64(L.back)}" style="filter:brightness(.55) saturate(.8)">
+<svg class="l" viewBox="-96 -54 2112 1188" style="left:-96px;top:-54px">
+  <defs><radialGradient id="v" cx=".5" cy=".5" r=".75"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></radialGradient>
+  <radialGradient id="e"><stop offset="0" stop-color="#ff4a3a"/><stop offset="1" stop-color="#ff4a3a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="g"><stop offset="0" stop-color="#bfffe0" stop-opacity=".6"/><stop offset="1" stop-color="#bfffe0" stop-opacity="0"/></radialGradient></defs>
+  ${oat}
+  <rect x="-96" y="-54" width="2112" height="1188" fill="#24384a" opacity=".35" style="mix-blend-mode:multiply"/>
+  <circle cx="1050" cy="300" r="600" fill="url(#g)" style="mix-blend-mode:screen"/>
+</svg>
+<img class="l" src="${b64(L.counter)}" style="filter:brightness(.6);transform:translateY(160px)">
+<svg class="l" viewBox="-96 -54 2112 1188" style="left:-96px;top:-54px"><defs><radialGradient id="e2"><stop offset="0" stop-color="#ff4a3a"/><stop offset="1" stop-color="#ff4a3a" stop-opacity="0"/></radialGradient></defs>${sh}<circle cx="${1700 - 16 * 1.45}" cy="${1150 - 505 * 1.45}" r="42" fill="url(#e2)"/><circle cx="${1700 + 16 * 1.45}" cy="${1150 - 505 * 1.45}" r="42" fill="url(#e2)"/></svg>
+<svg class="l" viewBox="-96 -54 2112 1188" style="left:-96px;top:-54px"><rect x="-96" y="-54" width="2112" height="1188" fill="url(#v)"/></svg>`;
+};
+const scene = ep === 'ep02' ? ep02scene() : `<img class="l" src="${b64(L.far)}" style="filter:brightness(.8)"><img class="l" src="${b64(L.mid)}">
 <svg class="l" viewBox="-96 -54 2112 1188" style="left:-96px;top:-54px">
   <defs><radialGradient id="g"><stop offset="0" stop-color="#ffb25e" stop-opacity=".95"/><stop offset=".35" stop-color="#ffb25e" stop-opacity=".35"/><stop offset="1" stop-color="#ffb25e" stop-opacity="0"/></radialGradient>
   <radialGradient id="v" cx=".5" cy=".5" r=".75"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".8"/></radialGradient>
@@ -40,6 +55,14 @@ html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
 </svg>
 <img class="l" src="${b64(L.front)}" style="transform:translateY(120px)"><img class="l" src="${b64(L.fore)}" style="opacity:.8">
 <svg class="l" viewBox="-96 -54 2112 1188" style="left:-96px;top:-54px;pointer-events:none"><rect x="-96" y="-54" width="2112" height="1188" fill="url(#v)"/></svg>
+`;
+
+const html = `<!doctype html><html><head><meta charset="utf-8"><style>${font(800)}${font(900)}${horror}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+.l{position:absolute;left:-96px;top:-54px;width:2112px;height:1188px}
+.tx{position:absolute;left:0;top:0;width:1920px;height:1080px}
+</style></head><body>
+${scene}
 <svg class="tx" viewBox="0 0 1920 1080">
   <defs>
     <filter id="rough" x="-5%" y="-5%" width="110%" height="120%">
@@ -54,28 +77,29 @@ html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
   </defs>
   <!-- title: blood red, distressed, dripping -->
   <g id="title" style="filter:drop-shadow(0 8px 0 rgba(0,0,0,.7))">
-    <text x="70" y="215" font-family="Chonburi" font-size="190" fill="#ff1a10" opacity=".55" filter="url(#glowR)">ห้ามขานรับ!</text>
-    <text x="70" y="215" font-family="Chonburi" font-size="190" fill="none" stroke="#0a0303" stroke-width="26" stroke-linejoin="round" filter="url(#rough)">ห้ามขานรับ!</text>
+    <text x="70" y="215" font-family="Chonburi" font-size="190" fill="#ff1a10" opacity=".55" filter="url(#glowR)">${THUMB.big}</text>
+    <text x="70" y="215" font-family="Chonburi" font-size="190" fill="none" stroke="#0a0303" stroke-width="26" stroke-linejoin="round" filter="url(#rough)">${THUMB.big}</text>
     <g id="drips" filter="url(#rough)"></g>
-    <text id="tt" x="70" y="215" font-family="Chonburi" font-size="190" fill="url(#blood)" filter="url(#rough)">ห้ามขานรับ!</text>
+    <text id="tt" x="70" y="215" font-family="Chonburi" font-size="190" fill="url(#blood)" filter="url(#rough)">${THUMB.big}</text>
   </g>
   <!-- white line -->
-  <text x="84" y="420" font-family="Chonburi" font-size="92" fill="none" stroke="#0a0303" stroke-width="16" stroke-linejoin="round" filter="url(#rough)">ถ้าได้ยินใครเรียกชื่อ</text>
-  <text x="84" y="420" font-family="Chonburi" font-size="92" fill="#f4efe6" filter="url(#rough)">ถ้าได้ยินใครเรียกชื่อ</text>
+  <text x="84" y="420" font-family="Chonburi" font-size="92" fill="none" stroke="#0a0303" stroke-width="16" stroke-linejoin="round" filter="url(#rough)">${THUMB.sub}</text>
+  <text x="84" y="420" font-family="Chonburi" font-size="92" fill="#f4efe6" filter="url(#rough)">${THUMB.sub}</text>
   <!-- red tag with white text -->
   <g transform="rotate(-2 400 530)" filter="url(#rough)">
     <rect id="tagbg" x="78" y="462" width="760" height="104" rx="6" fill="#b30f0f" stroke="#0a0303" stroke-width="8"/>
-    <text id="tag" x="104" y="540" font-family="Chonburi" font-size="60" fill="#fff">กฎข้อที่ ๑ ของหมู่บ้านนี้</text>
+    <text id="tag" x="104" y="540" font-family="Chonburi" font-size="60" fill="#fff">${THUMB.tag}</text>
   </g>
 </svg>
 <script>
+const BIG = ${JSON.stringify(THUMB.big)};
 window.layoutDrips = () => {
   const t = document.getElementById('tt'), bb = t.getBBox();
   const tag = document.getElementById('tag').getBBox(); const bg = document.getElementById('tagbg');
   bg.setAttribute('width', tag.width + 52);
   // find the lowest inked pixel per column of the title (canvas copy of the same text)
   const c = document.createElement('canvas'); c.width = 1920; c.height = 400; const g = c.getContext('2d');
-  g.font = '190px Chonburi'; g.fillStyle = '#000'; g.fillText('ห้ามขานรับ!', 70, 215);
+  g.font = '190px Chonburi'; g.fillStyle = '#000'; g.fillText(BIG, 70, 215);
   const d = g.getImageData(0, 0, 1920, 400).data, low = [];
   for (let x = 0; x < 1920; x++) { let y = 0; for (let yy = 300; yy > 120; yy--) if (d[(yy * 1920 + x) * 4 + 3] > 200) { y = yy; break; } low[x] = y; }
   let seed = 11; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
