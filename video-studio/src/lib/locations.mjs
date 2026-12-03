@@ -1,6 +1,6 @@
 // Location generators. Each returns depth layers (rendered to transparent PNGs with a 5% margin
 // for camera moves), plus lighting/tint/particle defaults used by the canvas player.
-import { W, H, rng, grass } from './scene-kit.mjs';
+import { W, H, rng, grass, fontCss } from './scene-kit.mjs';
 
 export const MARGIN_X = 96, MARGIN_Y = 54; // layer PNG = (W+2*MX) x (H+2*MY)
 export const LW = W + 2 * MARGIN_X, LH = H + 2 * MARGIN_Y;
@@ -183,6 +183,145 @@ function black() {
   return { layers: [{ id: 'back', depth: 0.5, svg: FULL('#050507') }, 'ACTORS'], tint: { color: '#000', op: 0 }, lights: [], fx: { dust: 25 }, shadows: false };
 }
 
+
+// ================================================================ EP02: 24-hour convenience store
+const FONT = (() => { let c; return () => (c ??= `<style>${fontCss()}</style>`); })();
+const T = (x, y, size, fill, text, extra = '') => `<text x="${x}" y="${y}" font-family="Kanit" font-weight="600" font-size="${size}" fill="${fill}" ${extra}>${text}</text>`;
+const PRODUCT = ['#d94a3a', '#f0b43c', '#3c8ad9', '#4fb06a', '#e46aa0', '#f2e2c2', '#8a5ad0', '#f07a3a'];
+function shelfRow(seed, x, y, w, h, n) { // products sitting on one shelf board
+  const q = rng(seed); let s = ''; let cx = x + 6;
+  while (cx < x + w - 10) { const bw = 18 + q() * 30, bh = h * (0.55 + q() * 0.4); s += R(cx.toFixed(0), (y - bh).toFixed(0), bw.toFixed(0), bh.toFixed(0), PRODUCT[Math.floor(q() * PRODUCT.length)], 'rx="3"'); cx += bw + 4; }
+  return s + R(x, y, w, 8, '#9aa3a8');
+}
+function fridges(x0, n, y = 150, h = 560, w = 190, seed = 61) {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = x0 + i * (w + 10);
+    s += R(x, y, w, h, '#e9f6f4') + R(x, y, w, h, 'none', 'stroke="#6f7b80" stroke-width="10"');
+    for (let k = 1; k <= 4; k++) s += shelfRow(seed + i * 7 + k, x + 8, y + k * (h / 4.4), w - 16, h / 5.2);
+    s += R(x + w - 26, y + h * 0.35, 8, 120, '#5c666b', 'rx="4"');
+  }
+  return s;
+}
+function storeExt({ time = 'night' } = {}) {
+  const night = time === 'night';
+  const q = rng(71);
+  let city = '';
+  for (let i = 0; i < 16; i++) { const bx = -96 + i * 140 + q() * 40, bh = 240 + q() * 260, bw = 110 + q() * 60; city += R(bx.toFixed(0), (560 - bh).toFixed(0), bw.toFixed(0), bh.toFixed(0), night ? '#1a1d2c' : '#8c94a8');
+    for (let k = 0; k < 6; k++) if (q() < (night ? 0.25 : 0)) city += R((bx + 14 + (k % 3) * 30).toFixed(0), (580 - bh + 30 + Math.floor(k / 3) * 46).toFixed(0), 16, 22, '#ffd98a', 'opacity=".7"'); }
+  const far = `${grad('sky', night ? [[0, '#0b0d1c'], [1, '#262a44']] : [[0, '#7d8fb8'], [0.6, '#e8b8a8'], [1, '#f6d8b0']])}${FULL('url(#sky)')}
+    <g filter="url(#b3)">${city}</g>
+    <path d="M-96,160 Q480,230 960,180 T2016,200" stroke="#0a0a10" stroke-width="3" fill="none" opacity=".8"/><path d="M-96,190 Q480,260 960,210 T2016,230" stroke="#0a0a10" stroke-width="2" fill="none" opacity=".7"/>`;
+  const inside = `${R(420, 330, 1080, 420, night ? '#f2f8ec' : '#dfe8e0')}
+    ${[0, 1, 2, 3].map((k) => shelfRow(80 + k, 440, 420 + k * 95, 420, 60)).join('')}${[0, 1, 2, 3].map((k) => shelfRow(90 + k, 1060, 420 + k * 95, 420, 60)).join('')}
+    ${R(420, 330, 1080, 420, '#bfe6ff', 'opacity=".18"')}`;
+  const mid = `<g filter="url(#b1)">${FONT()}
+    ${R(330, 150, 1260, 620, '#d9d6cc')}${R(330, 150, 1260, 40, '#b8b4a8')}
+    ${R(330, 200, 1260, 110, '#2f8f5a')}${R(330, 300, 1260, 12, '#f0b43c')}
+    ${T(560, 285, 86, '#ffffff', 'สุขใจมาร์ท')}${T(1110, 285, 70, '#ffe48a', '24 ชม.')}
+    ${inside}
+    ${[420, 690, 960, 1230, 1500].map((x) => R(x - 8, 330, 16, 420, '#5c6670')).join('')}
+    ${R(840, 380, 240, 370, '#9fd0e8', 'opacity=".25"')}${R(840, 380, 240, 370, 'none', 'stroke="#4a545c" stroke-width="10"')}
+    ${R(1300, 520, 150, 60, '#e04a3a', 'rx="8"')}${T(1318, 562, 34, '#fff', 'ลดราคา')}
+    ${R(330, 750, 1260, 20, '#8c8a82')}</g>`;
+  const ground = `${grad('rd', night ? [[0, '#2a2c36'], [1, '#17181f']] : [[0, '#8c8a90'], [1, '#6a686e']])}${R(-96, 770, LW, 420, 'url(#rd)')}
+    ${R(-96, 770, LW, 60, night ? '#3c3e48' : '#a8a6a8')}
+    ${[200, 620, 1300, 1720].map((x) => `<path d="M${x},860 L${x - 60},1140" stroke="#e8e6dc" stroke-width="8" opacity=".35"/>`).join('')}
+    <ellipse cx="960" cy="880" rx="700" ry="60" fill="#e8fff0" opacity="${night ? 0.12 : 0.05}" filter="url(#b24)"/>`;
+  const fore = `<g filter="url(#b12)">${R(1760, -54, 46, 1250, '#15161c')}<path d="M1783,60 L1640,60" stroke="#15161c" stroke-width="20"/>${R(1590, 50, 80, 26, '#2a2c34', 'rx="8"')}
+    ${R(-96, 900, 260, 300, '#141518', 'rx="20"')}</g>`;
+  return {
+    layers: [{ id: 'far', depth: 0.25, svg: far }, { id: 'mid', depth: 0.6, svg: mid }, { id: 'ground', depth: 0.9, svg: ground }, 'ACTORS', { id: 'fore', depth: 1.3, svg: fore }],
+    tint: night ? { color: '#1a2038', op: 0.32 } : { color: '#e8c8b0', op: 0.1 },
+    lights: night ? [{ x: 960, y: 540, r: 760, color: '#e0fff0', op: 0.38, flicker: 0.04 }, { x: 1630, y: 80, r: 420, color: '#ffb060', op: 0.45 }] : [{ x: 1500, y: 120, r: 700, color: '#ffe0b8', op: 0.3 }],
+    fx: night ? { dust: 20, bokeh: 16 } : { dust: 40, bokeh: 8 }, shadows: true,
+  };
+}
+
+function storeIn() { // looking down aisle 4 toward the fridges
+  const back = `${R(-96, -54, LW, 260, '#e4e8e2')}${[0, 1, 2].map((k) => R(160 + k * 600, 10, 380, 22, '#ffffff', 'rx="8"')).join('')}
+    ${R(-96, 140, LW, 600, '#cfd6d2')}${fridges(60, 9, 160, 540, 190)}
+    ${grad('fl', [[0, '#d8dcd6'], [1, '#b9bfba']])}${R(-96, 740, LW, 460, 'url(#fl)')}
+    ${Array.from({ length: 12 }, (_, i) => `<path d="M${960 + (i - 5.5) * 60},740 L${960 + (i - 5.5) * 360},1190" stroke="#a6aca7" stroke-width="3"/>`).join('')}
+    ${[800, 880, 990, 1140].map((y) => `<path d="M-96,${y} L2016,${y}" stroke="#a6aca7" stroke-width="3"/>`).join('')}
+    ${R(870, 40, 180, 60, '#2f8f5a', 'rx="10"')}<text x="960" y="86" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="44" fill="#fff">4</text>`;
+  const side = (flip) => { let s = `<path d="M0,1190 L0,120 L330,300 L330,860 Z" fill="#8a949a"/>`;
+    for (let k = 0; k < 6; k++) { const y0 = 260 + k * 150; s += `<path d="M0,${y0 + 60} L330,${380 + k * 90} L330,${388 + k * 90} L0,${y0 + 72} Z" fill="#c4cacc"/>`; const q = rng(200 + k + (flip ? 50 : 0)); for (let j = 0; j < 9; j++) { const x = 10 + j * 34, yy = y0 + 58 - (x / 330) * (y0 + 60 - 380 - k * 90) * -1; s += R(x, (yy - 50 + j * 0).toFixed(0), 26, 46, PRODUCT[Math.floor(q() * 8)], 'rx="3"'); } }
+    return flip ? `<g transform="translate(1920,0) scale(-1,1)">${s}</g>` : s; };
+  const shelves = `<g filter="url(#b1)">${side(false)}${side(true)}</g>`;
+  return {
+    layers: [{ id: 'back', depth: 0.6, svg: back }, { id: 'shelves', depth: 0.95, svg: shelves }, 'ACTORS'],
+    tint: { color: '#34505c', op: 0.55 },
+    lights: [{ id: 'tube', x: 960, y: 40, r: 900, color: '#f0fff8', op: 0.1, flicker: 0.03 }, { id: 'fridge', x: 960, y: 420, r: 700, color: '#d8fff4', op: 0.12 }],
+    fx: { dust: 25 }, shadows: true,
+  };
+}
+
+function storeCounter({ clock = [3, 17] } = {}) { // customer-side view of the counter
+  const [hh, mm] = clock, ha = ((hh % 12) + mm / 60) * 30, ma = mm * 6;
+  const hand = (a, len, w) => `<path d="M1500,170 L${(1500 + Math.sin((a * Math.PI) / 180) * len).toFixed(1)},${(170 - Math.cos((a * Math.PI) / 180) * len).toFixed(1)}" stroke="#222" stroke-width="${w}" stroke-linecap="round"/>`;
+  const back = `${R(-96, -54, LW, 800, '#dde2dc')}${R(-96, -54, LW, 60, '#f4f6f2')}
+    ${[0, 1, 2, 3].map((k) => shelfRow(300 + k, 300, 300 + k * 110, 900, 70)).join('')}${R(290, 220, 920, 470, 'none', 'stroke="#8a949a" stroke-width="10"')}
+    <circle cx="1500" cy="170" r="70" fill="#fff" stroke="#444" stroke-width="8"/>${Array.from({ length: 12 }, (_, i) => { const a = (i * 30 * Math.PI) / 180; return `<circle cx="${(1500 + Math.sin(a) * 56).toFixed(1)}" cy="${(170 - Math.cos(a) * 56).toFixed(1)}" r="4" fill="#444"/>`; }).join('')}${hand(ha, 34, 8)}${hand(ma, 52, 5)}
+    ${R(1340, 300, 330, 400, '#232a30')}${R(1360, 320, 290, 360, '#0b1418')}${R(1360, 320, 290, 360, '#4fd0a0', 'opacity=".06"')}
+    ${R(-96, 740, LW, 460, '#b9bfba')}`;
+  const counter = `<g filter="url(#b1)">${R(-96, 800, LW, 30, '#e8ece6')}${R(-96, 830, LW, 380, '#2f8f5a')}${R(-96, 830, LW, 14, '#f0b43c')}
+    ${R(1150, 700, 260, 110, '#3a3f45', 'rx="10"')}${R(1170, 715, 220, 60, '#9fe0c0')}${R(1180, 640, 150, 70, '#2c3036', 'rx="6"')}${R(1190, 650, 130, 46, '#7fd0ff', 'opacity=".7"')}
+    ${R(380, 740, 180, 70, '#f2d24a', 'rx="8"')}${[0, 1, 2, 3, 4].map((i) => `<circle cx="${400 + i * 34}" cy="740" r="16" fill="${PRODUCT[i]}"/>`).join('')}</g>`;
+  return {
+    layers: [{ id: 'back', depth: 0.65, svg: back }, 'ACTORS', { id: 'counter', depth: 1.05, svg: counter }],
+    tint: { color: '#34505c', op: 0.55 },
+    lights: [{ id: 'tube', x: 760, y: -20, r: 1000, color: '#f0fff8', op: 0.12, flicker: 0.03 }, { x: 1505, y: 500, r: 260, color: '#6fe0b0', op: 0.18 }],
+    fx: { dust: 20 }, shadows: false,
+  };
+}
+
+function cctv({ who = false } = {}) { // 2x2 security monitor, pane 4 bottom-right
+  const pane = (x, y, i) => { const w = 700, h = 390; let s = R(x, y, w, h, '#0d1712');
+    s += `<path d="M${x + w * 0.2},${y + h} L${x + w * 0.42},${y + h * 0.3} L${x + w * 0.58},${y + h * 0.3} L${x + w * 0.8},${y + h}" fill="#1c2a22"/>`;
+    s += R(x + w * 0.42, y + h * 0.12, w * 0.16, h * 0.18, '#26382d') + R(x, y, w, h, 'none', 'stroke="#2a3a30" stroke-width="6"');
+    s += `<text x="${x + 20}" y="${y + 40}" font-family="monospace" font-size="28" fill="#cfe8d8">CAM ${i}</text><text x="${x + w - 190}" y="${y + 40}" font-family="monospace" font-size="28" fill="#cfe8d8">03:17:0${i}</text>`;
+    return s; };
+  const back = `${FULL('#050607')}${R(220, 90, 1480, 860, '#1a1d20', 'rx="30"')}${R(250, 120, 1420, 800, '#000')}
+    ${pane(250, 120, 1)}${pane(970, 120, 2)}${pane(250, 530, 3)}${pane(970, 530, 4)}
+    ${who ? `<g opacity=".85" filter="url(#b3)"><path d="M1305,830 C1290,790 1290,760 1300,740 C1285,720 1290,690 1320,686 C1350,690 1355,720 1340,740 C1350,760 1350,790 1335,830 Z" fill="#000"/></g>` : ''}
+    ${Array.from({ length: 70 }, (_, i) => `<path d="M250,${124 + i * 11.4} L1670,${124 + i * 11.4}" stroke="#000" stroke-width="3" opacity=".35"/>`).join('')}`;
+  return { layers: [{ id: 'back', depth: 0.7, svg: back }, 'ACTORS'], tint: { color: '#a8ffd0', op: 0.08 }, lights: [{ x: 960, y: 520, r: 900, color: '#7fffc0', op: 0.12, flicker: 0.12 }], fx: { dust: 10 }, shadows: false };
+}
+
+function stockDoor() {
+  const back = `${FONT()}${R(-96, -54, LW, 800, '#bfc6c2')}${R(-96, 740, LW, 460, '#9fa6a2')}
+    ${R(700, 160, 520, 600, '#7d868a')}${R(720, 180, 480, 580, '#8e979b')}${R(1120, 450, 40, 18, '#2a2c2e', 'rx="6"')}
+    ${R(860, 240, 200, 120, '#101418')}${R(860, 240, 200, 120, 'none', 'stroke="#5a6266" stroke-width="8"')}
+    ${R(820, 400, 280, 70, '#f4f2ea', 'rx="6"')}${T(842, 450, 40, '#c0392b', 'ห้องสต็อก')}
+    ${R(1300, 120, 160, 60, '#1f8a4c', 'rx="6"')}<text x="1380" y="162" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="34" fill="#fff">EXIT</text>
+    ${R(720, 752, 480, 10, '#fff3c0')}
+    ${[[260, 600], [360, 560], [300, 500]].map(([x, y]) => R(x, y, 150, 120, '#b98a5a') + `<path d="M${x},${y + 30} L${x + 150},${y + 30}" stroke="#8a6440" stroke-width="5"/>`).join('')}
+    ${R(1500, 560, 170, 170, '#b98a5a')}${R(1520, 430, 140, 130, '#c79a68')}`;
+  return {
+    layers: [{ id: 'back', depth: 0.7, svg: back }, 'ACTORS'],
+    tint: { color: '#20283a', op: 0.3 },
+    lights: [{ id: 'under', x: 960, y: 760, r: 300, color: '#fff0b0', op: 0.45, flicker: 0.35 }, { x: 1380, y: 150, r: 260, color: '#40ff90', op: 0.3 }],
+    fx: { dust: 25 }, shadows: true,
+  };
+}
+
+function glassDoor() { // from inside, looking out through the glass front before dawn
+  const far = `${grad('sky', [[0, '#121a36'], [1, '#3a4266']])}${FULL('url(#sky)')}
+    ${R(-96, 300, LW, 400, '#161a26')}${R(-96, 690, LW, 500, '#22242e')}${R(-96, 690, LW, 40, '#30323c')}
+    <circle cx="300" cy="200" r="14" fill="#ffd090"/><circle cx="300" cy="200" r="120" fill="#ffb060" opacity=".25" filter="url(#b24)"/>`;
+  const glass = `${R(-96, -54, LW, 180, '#d9d6cc')}${R(-96, 1000, LW, 200, '#9fa6a2')}
+    ${[120, 700, 1220, 1800].map((x) => R(x - 14, 120, 28, 880, '#4a545c')).join('')}
+    ${R(700, 560, 520, 18, '#6a747c')}
+    <g opacity=".22">${[[200, 140, 260], [820, 200, 300], [1400, 160, 280]].map(([x, y, l]) => `<path d="M${x},${y} l${l * 0.6},${l}" stroke="#ffffff" stroke-width="40"/>`).join('')}</g>
+    ${R(-96, 120, LW, 880, '#cfeaff', 'opacity=".07"')}
+    ${R(880, 420, 160, 60, '#f4f2ea', 'rx="8"')}<text x="960" y="462" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="34" fill="#2f8f5a">PUSH</text>`;
+  return {
+    layers: [{ id: 'far', depth: 0.6, svg: far }, 'ACTORS', { id: 'glass', depth: 1.0, svg: glass }],
+    tint: { color: '#1c2440', op: 0.3 }, lights: [{ x: 960, y: 0, r: 900, color: '#e8fff4', op: 0.22 }], fx: { dust: 15, fog: 0.3 }, shadows: false,
+  };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -195,4 +334,15 @@ export const LOCATIONS = {
   yard_night: () => yard(),
   card: () => card(),
   black: () => black(),
+  store_night: () => storeExt({ time: 'night' }),
+  store_dawn: () => storeExt({ time: 'dawn' }),
+  store_in: () => storeIn(),
+  counter: () => storeCounter({ clock: [11, 52] }),
+  counter_217: () => storeCounter({ clock: [2, 17] }),
+  counter_317: () => storeCounter({ clock: [3, 17] }),
+  counter_540: () => storeCounter({ clock: [5, 40] }),
+  cctv: () => cctv({ who: false }),
+  cctv_who: () => cctv({ who: true }),
+  stock_door: () => stockDoor(),
+  glass_door: () => glassDoor(),
 };

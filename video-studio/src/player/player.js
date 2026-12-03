@@ -169,7 +169,8 @@ function drawCards(shot, t) {
     textBlock(text.split('\n'), W / 2, 590, 66, '#2e1c12', 600, 1.5);
   }
   if (shot.endcard) {
-    textBlock(['กฎข้อไหน', 'ที่คุณคิดว่าทำตามยากที่สุด?'], W / 2, 450, 78, '#2e1c12', 600, 1.35);
+    const ec = TL.meta.endcard || ['กฎข้อไหน', 'ที่คุณคิดว่าทำตามยากที่สุด?'];
+    textBlock(ec, W / 2, 450, 78, '#2e1c12', 600, 1.35);
     textBlock(['คอมเมนต์บอกกันได้เลย'], W / 2, 690, 46, '#6a3a22', 400);
   }
   ctx.globalAlpha = 1;
@@ -234,6 +235,10 @@ function drawShot(shot, T) {
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
 
   L.layers.slice(actorsIdx + 1).forEach(drawLayer);
+  if (shot.blink) { // power flicker: n quick blackouts starting at blink.at
+    const k = (t - shot.blink.at) / 0.32, n = shot.blink.n || 3;
+    if (k >= 0 && k < n && (k % 1) < 0.5) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.82; ctx.fillStyle = '#04060a'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+  }
   particles({ ...L.fx, ...(shot.fx || {}) }, T);
   drawCards(shot, t);
 
