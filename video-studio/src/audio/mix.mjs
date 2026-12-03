@@ -2,6 +2,9 @@
 // Music and ambience duck automatically under the narration (sidechain compression).
 import { execFileSync } from 'node:child_process';
 
+// One-shot sound effects level (was 0.8; halved on viewer feedback that effects were too loud).
+export const SFX_GAIN = 0.4;
+
 export function mixAudio({ timeline, sfxFiles, ambFiles, musicFiles, out }) {
   const D = timeline.duration;
   const inputs = [], filters = [];
@@ -13,7 +16,7 @@ export function mixAudio({ timeline, sfxFiles, ambFiles, musicFiles, out }) {
   for (const v of timeline.voice) if (v.file) { const i = add(v.file); filters.push(`[${i}]aresample=44100,aformat=channel_layouts=stereo,adelay=${ms(v.at)}|${ms(v.at)}[v${i}]`); vLabels.push(`[v${i}]`); }
   // sfx bus
   const sLabels = [];
-  for (const s of timeline.sfx) { const f = sfxFiles[s.id]; if (!f) continue; const i = add(f); filters.push(`[${i}]aresample=44100,aformat=channel_layouts=stereo,volume=${(0.8 * s.vol).toFixed(2)},adelay=${ms(s.at)}|${ms(s.at)}[s${i}]`); sLabels.push(`[s${i}]`); }
+  for (const s of timeline.sfx) { const f = sfxFiles[s.id]; if (!f) continue; const i = add(f); filters.push(`[${i}]aresample=44100,aformat=channel_layouts=stereo,volume=${(SFX_GAIN * s.vol).toFixed(2)},adelay=${ms(s.at)}|${ms(s.at)}[s${i}]`); sLabels.push(`[s${i}]`); }
   // ambience + music beds (looped, faded at section edges)
   const bLabels = [];
   const bed = (list, files, vol, tag) => list.forEach((m) => {
