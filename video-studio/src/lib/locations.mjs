@@ -632,6 +632,129 @@ function watchClose() { // dawn light, Boss's wrist on the steering wheel, the w
   };
 }
 
+// ================================================================ EP05: the old girls' dorm on the mountain
+function pine(x, y, h, color) {
+  let s = R(x - h * 0.02, y - h * 0.25, h * 0.04, h * 0.25, color);
+  for (let k = 0; k < 4; k++) { const w = h * (0.32 - k * 0.06), yy = y - h * 0.18 - k * h * 0.2; s += `<path d="M${x - w},${yy} L${x},${yy - h * 0.32} L${x + w},${yy} Z" fill="${color}"/>`; }
+  return s;
+}
+function bunk(x, y, w, { top = 'blue', low = 'blue', made = true } = {}) { // metal bunk bed; y = floor line
+  const blanket = (c) => ({ blue: '#4a5a8a', pink: '#b86a7a', grey: '#8a8a90', none: '#c9c4b4' }[c]);
+  const mat = (yy, c) => `${R(x + 10, yy - 46, w - 20, 46, '#e8e2d2', 'rx="8"')}${c !== 'none' ? R(x + 70, yy - 52, w - 90, 40, blanket(c), 'rx="10"') + R(x + 16, yy - 62, 70, 26, '#f4f0e6', 'rx="10"') : ''}`;
+  return `${[x, x + w - 16].map((px) => R(px, y - 560, 16, 560, '#6a7078')).join('')}
+    ${mat(y - 120, low)}${R(x, y - 120, w, 14, '#6a7078')}
+    ${mat(y - 400, top)}${R(x, y - 400, w, 14, '#6a7078')}${R(x, y - 470, w, 10, '#6a7078')}
+    ${[0, 1, 2, 3].map((k) => R(x + w - 60, y - 390 + k * 70, 44, 8, '#6a7078')).join('')}`;
+}
+function dorm({ dark = false, sleeper = false, fog = false } = {}) {
+  const back = `${R(-96, -54, LW, 900, '#b9c9b4')}${R(-96, 520, LW, 330, '#7a8a76')}${R(-96, 516, LW, 10, '#5a6a56')}
+    ${R(-96, -54, LW, 60, '#9aa894')}${R(700, 10, 520, 18, dark ? '#8a9098' : '#f6fff8', 'rx="8"')}
+    ${R(640, 180, 380, 340, fog ? '#c9ccd4' : '#141a2c')}${fog ? `<g filter="url(#b12)">${blobs(55, 20, [640, 1020], [180, 520], [40, 90], '#e8eaf0')}</g>` : blobs(53, 25, [640, 1020], [180, 360], [1, 2], '#cfd6ff')}
+    ${fog ? '' : pine(760, 520, 260, '#0c1018') + pine(930, 520, 320, '#0c1018')}
+    ${R(626, 166, 408, 368, 'none', 'stroke="#e8e4d8" stroke-width="20"')}${[0, 1, 2, 3, 4].map((k) => R(690 + k * 70, 180, 8, 340, '#3a3a40')).join('')}<path d="M640,350 L1020,350" stroke="#e8e4d8" stroke-width="12"/>
+    ${R(1080, 230, 250, 620, '#8a5a3a')}${R(1080, 230, 250, 620, 'none', 'stroke="#5a3a24" stroke-width="12"')}<circle cx="1300" cy="560" r="12" fill="#d8c070"/>
+    ${R(1120, 300, 170, 220, '#f2ecd8')}${[0, 1, 2, 3, 4, 5, 6].map((k) => R(1136, 336 + k * 24, 110 - (k % 3) * 20, 6, '#6a5a4a')).join('')}${R(1150, 306, 110, 14, '#b23a2a')}
+    ${grad('fl', [[0, '#7a5a3e'], [1, '#5a3e2a']])}${R(-96, 850, LW, 350, 'url(#fl)')}${Array.from({ length: 10 }, (_, i) => `<path d="M-96,${870 + i * 34} L2016,${870 + i * 34}" stroke="#4a3220" stroke-width="2" opacity=".5"/>`).join('')}
+    ${bunk(100, 880, 480, { top: 'pink', low: 'blue' })}${bunk(1400, 880, 480, { top: 'none', low: sleeper ? 'grey' : 'none' })}
+    ${sleeper ? `<path d="M1440,770 Q1470,650 1620,660 Q1760,650 1860,700 L1860,770 Z" fill="#b4b4be"/><path d="M1500,700 Q1640,690 1840,720" stroke="#8a8a96" stroke-width="6" fill="none"/>
+      <ellipse cx="1452" cy="700" rx="44" ry="36" fill="#0b090b"/>
+      ${[0, 1, 2, 3, 4, 5, 6].map((k) => `<path d="M${1420 + k * 9},${712 + k * 2} C${1400 + k * 8},${790} ${1396 + k * 10},${880} ${1388 + k * 12},${960 - k * 6}" stroke="#0b090b" stroke-width="9" fill="none" stroke-linecap="round"/>`).join('')}
+      <path d="M1560,770 C1556,820 1552,860 1548,900" stroke="#e8e2dc" stroke-width="16" stroke-linecap="round"/><ellipse cx="1547" cy="908" rx="12" ry="16" fill="#e8e2dc"/>` : ''}`;
+  const lights = dark
+    ? [{ x: 830, y: 350, r: 600, color: fog ? '#d8dce8' : '#8aa0ff', op: 0.2 }]
+    : [{ id: 'lamp', x: 960, y: 20, r: 1100, color: '#f6fff4', op: 0.16, flicker: 0.03 }, { x: 830, y: 350, r: 400, color: '#8aa0ff', op: 0.1 }];
+  return {
+    layers: [{ id: 'back', depth: 0.7, svg: back }, 'ACTORS'],
+    tint: dark ? { color: '#101830', op: 0.6 } : { color: '#1e2a36', op: 0.3 },
+    lights, fx: { dust: dark ? 20 : 30, fog: fog ? 0.3 : 0 }, shadows: !dark,
+  };
+}
+function doorGap({ feet = false } = {}) { // low angle on the closed door, light leaking underneath
+  const back = `${R(-96, -54, LW, 1000, '#5a6a56')}${R(-96, -54, LW, 1000, '#000', 'opacity=".55"')}
+    ${R(560, -54, 800, 900, '#6a4228')}${R(560, -54, 800, 900, 'none', 'stroke="#3a2416" stroke-width="20"')}${R(640, 40, 640, 300, 'none', 'stroke="#4a2e1c" stroke-width="10"')}${R(640, 420, 640, 330, 'none', 'stroke="#4a2e1c" stroke-width="10"')}
+    <circle cx="1290" cy="460" r="22" fill="#a89050"/>
+    ${R(560, 840, 800, 16, '#fff6d8')}<rect x="560" y="836" width="800" height="24" fill="#fff0c0" opacity=".6" filter="url(#b6)"/>
+    ${feet ? R(780, 836, 110, 24, '#060404') + R(1010, 836, 110, 24, '#060404') : ''}
+    ${grad('fl', [[0, '#3a281a'], [1, '#1e140c']])}${R(-96, 856, LW, 340, 'url(#fl)')}
+    <path d="M560,860 L300,1190 L1620,1190 L1360,860 Z" fill="#fff0c0" opacity=".12" filter="url(#b12)"/>`;
+  return {
+    layers: [{ id: 'back', depth: 0.75, svg: back }, 'ACTORS'],
+    tint: { color: '#101830', op: 0.4 },
+    lights: [{ id: 'lamp', x: 960, y: 860, r: 700, color: '#fff0c0', op: 0.3, flicker: 0.08 }], fx: { dust: 25 }, shadows: false,
+  };
+}
+function corridor({ dark = false } = {}) {
+  let doors = '';
+  for (let k = 0; k < 5; k++) { const t = k / 5, xl = 60 + t * 640, xr = 1860 - t * 640, h = 620 * (1 - t * 0.75), top = 200 + t * 280, w = 110 * (1 - t * 0.7);
+    doors += `<path d="M${xl},${top} L${xl + w},${top + 20 * (1 - t)} L${xl + w},${top + h - 20 * (1 - t)} L${xl},${top + h} Z" fill="#6a4228"/><path d="M${xr},${top} L${xr - w},${top + 20 * (1 - t)} L${xr - w},${top + h - 20 * (1 - t)} L${xr},${top + h} Z" fill="#6a4228"/>`; }
+  const back = `${R(-96, -54, LW, 1250, '#9aa894')}
+    <path d="M-96,-54 L800,420 L1120,420 L2016,-54 Z" fill="#d8dccf"/>
+    <path d="M-96,1190 L800,640 L1120,640 L2016,1190 Z" fill="#6a5a46"/>
+    <path d="M-96,-54 L800,420 L800,640 L-96,1190 Z" fill="#a8b6a2"/><path d="M2016,-54 L1120,420 L1120,640 L2016,1190 Z" fill="#a0ae9a"/>
+    ${R(800, 420, 320, 220, dark ? '#05060a' : '#1a2234')}${R(880, 450, 160, 140, dark ? '#0a0c14' : '#2a3450')}
+    ${doors}
+    ${[0, 1, 2, 3].map((k) => { const t = k / 4, y = -20 + t * 400, w = 200 * (1 - t * 0.8); return R(960 - w / 2, y, w, 18 * (1 - t * 0.6), dark && k !== 2 ? '#7a8088' : '#f4fff6', 'rx="6"'); }).join('')}`;
+  return {
+    layers: [{ id: 'back', depth: 0.7, svg: back }, 'ACTORS'],
+    tint: dark ? { color: '#0c1228', op: 0.62 } : { color: '#1e2a36', op: 0.36 },
+    lights: dark ? [{ id: 'lamp', x: 960, y: 200, r: 500, color: '#e8fff0', op: 0.18, flicker: 0.4 }] : [{ id: 'lamp', x: 960, y: 100, r: 1000, color: '#f0fff4', op: 0.14, flicker: 0.05 }],
+    fx: { dust: 20, fog: dark ? 0.2 : 0 }, shadows: true,
+  };
+}
+function bathroom() { // sinks and a mirror on the left, a row of stalls on the right, the last door closed
+  let tiles = '';
+  for (let i = 0; i < 40; i++) tiles += `<path d="M${-96 + i * 54},-54 L${-96 + i * 54},1190" stroke="#8aa0a0" stroke-width="1.5" opacity=".35"/>`;
+  for (let j = 0; j < 24; j++) tiles += `<path d="M-96,${-54 + j * 54} L2016,${-54 + j * 54}" stroke="#8aa0a0" stroke-width="1.5" opacity=".35"/>`;
+  let stalls = '';
+  for (let k = 0; k < 4; k++) { const t = k / 4, x = 1820 - t * 640, w = 220 * (1 - t * 0.55), top = 160 + t * 200, h = 700 * (1 - t * 0.5); const shut = k === 3;
+    stalls += `<path d="M${x},${top} L${x - w},${top + 30 * (1 - t)} L${x - w},${top + h} L${x},${top + h + 20} Z" fill="${shut ? '#5a6a6a' : '#7a8a8a'}"/>${shut ? '' : `<path d="M${x - w},${top + 30 * (1 - t)} L${x - w - w * 0.5},${top + 50 * (1 - t)} L${x - w - w * 0.5},${top + h - 10} L${x - w},${top + h} Z" fill="#8a9a9a"/>`}`; }
+  const back = `${R(-96, -54, LW, 1250, '#c8d6d2')}${tiles}
+    ${R(-96, 860, LW, 340, '#9aaaa6')}
+    ${R(80, 200, 520, 300, '#2a3238')}${R(96, 216, 488, 268, '#5a6a74')}<path d="M140,240 L300,460 M260,230 L420,460" stroke="#fff" stroke-width="8" opacity=".12"/>
+    ${R(60, 560, 560, 60, '#e8eeec', 'rx="10"')}${[180, 460].map((x) => `<ellipse cx="${x}" cy="580" rx="90" ry="18" fill="#b8c4c2"/>`).join('')}${R(60, 620, 560, 240, '#8a9a96')}
+    ${stalls}${R(840, 60, 240, 16, '#f4fff6', 'rx="6"')}`;
+  return {
+    layers: [{ id: 'back', depth: 0.7, svg: back }, 'ACTORS'],
+    tint: { color: '#0e1a28', op: 0.5 },
+    lights: [{ id: 'lamp', x: 960, y: 70, r: 900, color: '#e8fff6', op: 0.16, flicker: 0.25 }], fx: { dust: 15 }, shadows: true,
+  };
+}
+function fogWindow({ who = false } = {}) { // close on the window when the mist comes in
+  const back = `${grad('fg', [[0, '#9aa0b0'], [1, '#c8ccd6']])}${FULL('url(#fg)')}
+    <g filter="url(#b12)">${blobs(57, 30, [-96, 2016], [-54, 1134], [60, 160], '#e4e6ee')}</g>
+    ${who ? `<g filter="url(#b6)" opacity=".85"><ellipse cx="960" cy="420" rx="120" ry="130" fill="#1a1a22"/><path d="M820,1134 L840,560 Q960,500 1080,560 L1100,1134 Z" fill="#1a1a22"/><path d="M840,330 C780,500 800,700 820,800 M1080,330 C1140,500 1120,700 1100,800" stroke="#1a1a22" stroke-width="50" fill="none"/></g>
+      <g opacity=".7">${[[-34, 0], [-14, -12], [6, -14], [26, -8], [40, 14]].map(([dx, dy]) => `<ellipse cx="${1180 + dx}" cy="${560 + dy - 60}" rx="9" ry="34" fill="#f4f6fa"/>`).join('')}<ellipse cx="1180" cy="580" rx="46" ry="54" fill="#f4f6fa"/></g>` : ''}`;
+  const frame = `<path fill-rule="evenodd" d="M-96,-54 H2016 V1134 H-96 Z M300,60 H1620 V1020 H300 Z" fill="#b9c9b4"/>${R(-96, -54, LW, 1200, '#000', 'opacity=".45"')}
+    ${R(280, 40, 1360, 1000, 'none', 'stroke="#e8e4d8" stroke-width="40"')}${[0, 1, 2, 3, 4, 5].map((k) => R(470 + k * 200, 60, 16, 960, '#2a2a30')).join('')}<path d="M300,540 L1620,540" stroke="#e8e4d8" stroke-width="30"/>
+    ${R(930, 500, 60, 80, '#a89050', 'rx="8"')}`;
+  return {
+    layers: [{ id: 'back', depth: 0.6, svg: back }, 'ACTORS', { id: 'frame', depth: 0.95, svg: frame }],
+    tint: { color: '#101830', op: 0.35 },
+    lights: [{ x: 960, y: 540, r: 900, color: '#d8dce8', op: 0.15 }], fx: { dust: 10, fog: 0.5 }, shadows: false,
+  };
+}
+function mountainSchool({ time = 'day' } = {}) {
+  const night = time === 'night';
+  const far = `${grad('sky', night ? [[0, '#05060f'], [1, '#1c2030']] : [[0, '#8fa6c0'], [1, '#dfe4e8']])}${FULL('url(#sky)')}
+    <path d="M-96,520 L200,300 L520,460 L860,240 L1240,440 L1560,280 L2016,480 L2016,700 L-96,700 Z" fill="${night ? '#10141e' : '#7a8a9a'}" filter="url(#b3)"/>
+    <path d="M-96,600 L300,420 L700,560 L1100,400 L1500,560 L2016,420 L2016,760 L-96,760 Z" fill="${night ? '#0c1018' : '#5a6e70'}" filter="url(#b3)"/>
+    <g filter="url(#b12)" opacity="${night ? 0.25 : 0.6}">${R(-96, 520, LW, 120, '#f0f2f6')}</g>`;
+  const mid = `<g filter="url(#b1)">${[-40, 120, 1720, 1880, 1560].map((x, i) => pine(x, 780, 420 + (i % 2) * 80, night ? '#06080c' : '#2a3a2e')).join('')}
+    ${R(500, 360, 920, 420, night ? '#3a2a20' : '#8a6040')}<path d="M460,370 L960,230 L1460,370 Z" fill="${night ? '#2a1c16' : '#6a3a2a'}"/>
+    ${R(500, 560, 920, 16, night ? '#24180f' : '#5a3a24')}
+    ${[0, 1].map((r) => [0, 1, 2, 3, 4, 5].map((c) => R(560 + c * 145, 400 + r * 200, 80, 110, night ? (r === 1 && c === 2 ? '#ffd48a' : '#0c0e14') : '#d8e0e8')).join('')).join('')}
+    ${R(870, 660, 180, 120, night ? '#140e0a' : '#4a2e1c')}${R(820, 300, 280, 50, '#efe8d8')}<text x="960" y="338" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="34" fill="#3a2a1e">หอพักหญิง</text></g>`;
+  const ground = `${grad('gr', night ? [[0, '#141a14'], [1, '#0c0e0c']] : [[0, '#7a8a5a'], [1, '#5a6a44']])}${R(-96, 780, LW, 420, 'url(#gr)')}
+    <path d="M880,780 L1040,780 L1300,1190 L620,1190 Z" fill="${night ? '#2a2620' : '#b8a888'}"/>`;
+  const fore = `<g filter="url(#b12)" opacity="${night ? 0.3 : 0.5}">${blobs(59, 16, [-96, 2016], [900, 1150], [80, 160], '#f0f2f6')}</g>`;
+  return {
+    layers: [{ id: 'far', depth: 0.25, svg: far }, { id: 'mid', depth: 0.6, svg: mid }, { id: 'ground', depth: 0.9, svg: ground }, 'ACTORS', { id: 'fore', depth: 1.3, svg: fore }],
+    tint: night ? { color: '#101830', op: 0.42 } : { color: '#d0d8e0', op: 0.1 },
+    lights: night ? [{ x: 1060, y: 655, r: 320, color: '#ffc070', op: 0.35, flicker: 0.1 }] : [{ x: 1500, y: 100, r: 900, color: '#fff6e0', op: 0.25 }],
+    fx: night ? { dust: 20, fog: 0.5 } : { dust: 30, fog: 0.6 }, shadows: !night,
+  };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -673,4 +796,18 @@ export const LOCATIONS = {
   lantern_shop: () => lanternShop(),
   mirror: () => carMirror(),
   watch: () => watchClose(),
+  school_day: () => mountainSchool({ time: 'day' }),
+  school_night: () => mountainSchool({ time: 'night' }),
+  dorm: () => dorm(),
+  dorm_dark: () => dorm({ dark: true }),
+  dorm_sleeper: () => dorm({ dark: true, sleeper: true }),
+  dorm_fog: () => dorm({ dark: true, fog: true }),
+  dorm_day: () => dorm({ sleeper: false }),
+  door_gap: () => doorGap(),
+  door_feet: () => doorGap({ feet: true }),
+  corridor: () => corridor(),
+  corridor_dark: () => corridor({ dark: true }),
+  bathroom: () => bathroom(),
+  window_fog: () => fogWindow(),
+  window_who: () => fogWindow({ who: true }),
 };
