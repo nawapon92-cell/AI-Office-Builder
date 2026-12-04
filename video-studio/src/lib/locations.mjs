@@ -435,6 +435,203 @@ function phonePhoto() { // the sala as seen in a phone photo (landscape), with a
   return { ...L, layers: [...L.layers, { id: 'bezel', depth: 1.0, svg: bezel }], fx: { dust: 0 } };
 }
 
+
+// ================================================================ EP04: the 3 a.m. dark-moon market
+function plantern(x, y, r = 30, color = '#c93a2a', lit = true, str = 60) { // hanging paper lantern
+  return `<path d="M${x},${y - r - str} L${x},${y - r}" stroke="#2a1a14" stroke-width="2.5"/>
+    ${lit ? `<circle cx="${x}" cy="${y}" r="${r * 2.6}" fill="#ff9a4a" opacity=".22" filter="url(#b12)"/>` : ''}
+    <ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 1.15}" fill="${lit ? color : '#3a2a28'}"/>
+    ${lit ? `<ellipse cx="${x}" cy="${y}" rx="${r * 0.55}" ry="${r * 0.8}" fill="#ffd28a" opacity=".55" filter="url(#b3)"/>` : ''}
+    ${[-0.5, 0, 0.5].map((k) => `<path d="M${x + k * r},${y - r * 1.1} Q${x + k * r * 1.5},${y} ${x + k * r},${y + r * 1.1}" stroke="#000" stroke-opacity=".25" stroke-width="2" fill="none"/>`).join('')}
+    <rect x="${x - r * 0.5}" y="${y - r * 1.25}" width="${r}" height="${r * 0.22}" fill="#2a1a14"/><rect x="${x - r * 0.5}" y="${y + r * 1.05}" width="${r}" height="${r * 0.22}" fill="#2a1a14"/>
+    <path d="M${x},${y + r * 1.27} L${x},${y + r * 1.9}" stroke="${lit ? '#e8b040' : '#4a3a2a'}" stroke-width="4"/>`;
+}
+const lanternLights = (pts, op = 0.32, r = 260) => pts.map(([x, y]) => ({ id: 'lamp', x, y, r, color: '#ff9a4a', op, flicker: 0.25 }));
+function rainTree(x, y, w, color) { // umbrella-shaped rain tree silhouette
+  return `<path d="M${x - w * 0.04},${y} C${x - w * 0.03},${y - w * 0.25} ${x - w * 0.1},${y - w * 0.35} ${x - w * 0.25},${y - w * 0.42} M${x},${y - w * 0.2} C${x + w * 0.05},${y - w * 0.3} ${x + w * 0.15},${y - w * 0.38} ${x + w * 0.3},${y - w * 0.42}" stroke="${color}" stroke-width="${w * 0.05}" fill="none"/>
+    ${R(x - w * 0.04, y - w * 0.3, w * 0.08, w * 0.3, color)}
+    ${blobs(Math.round(x), 26, [x - w * 0.5, x + w * 0.5], [y - w * 0.56, y - w * 0.4], [w * 0.05, w * 0.11], color)}`;
+}
+function stallBox(x, y, w, h, awn, seed, vendor = true) { // a market stall seen from the lane
+  const q = rng(seed);
+  let goods = '';
+  for (let i = 0; i < 6; i++) goods += R((x + 14 + i * (w - 28) / 6).toFixed(0), (y + h * 0.55 - 20 - q() * 20).toFixed(0), ((w - 40) / 7).toFixed(0), (20 + q() * 20).toFixed(0), ['#8a6a4a', '#b8a888', '#6a7a6a', '#a05a4a', '#d8d0b8'][Math.floor(q() * 5)], 'rx="4"');
+  return `${R(x, y, w, h, '#1a1416')}
+    ${vendor ? `<g opacity=".95"><ellipse cx="${x + w / 2}" cy="${y + h * 0.42}" rx="${w * 0.14}" ry="${h * 0.2}" fill="#0c0a0c"/><path d="M${x + w / 2 - w * 0.26},${y + h * 0.28} L${x + w / 2},${y + h * 0.1} L${x + w / 2 + w * 0.26},${y + h * 0.28} Z" fill="#6a5a3a"/></g>` : ''}
+    ${R(x - 10, y + h * 0.55, w + 20, h * 0.45, '#5a3e2c')}${R(x - 10, y + h * 0.55, w + 20, 10, '#7a5a3a')}${goods}
+    <path d="M${x - 20},${y} L${x + w + 20},${y} L${x + w + 40},${y + 46} L${x - 40},${y + 46} Z" fill="${awn}"/>
+    ${Array.from({ length: 6 }, (_, i) => `<path d="M${x - 40 + i * (w + 80) / 6},${y + 46} q${(w + 80) / 12},18 ${(w + 80) / 6},0" fill="${awn}"/>`).join('')}`;
+}
+function roadNight({ lanterns = false } = {}) {
+  const pts = [[420, 600], [520, 590], [610, 604], [700, 588], [800, 598], [880, 592]];
+  const far = `${grad('sky', [[0, '#05060f'], [1, '#1c1e30']])}${FULL('url(#sky)')}
+    ${blobs(7, 90, [-96, 2016], [-54, 420], [1, 2.2], '#cfd6ff').replaceAll('<circle', '<circle opacity=".5"')}
+    <g filter="url(#b3)">${blobs(17, 70, [-96, 2016], [520, 580], [20, 60], '#0b0c12')}${R(-96, 560, LW, 60, '#0b0c12')}</g>
+    ${lanterns ? pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="#ffc070"/><circle cx="${x}" cy="${y}" r="30" fill="#ff9a4a" opacity=".35" filter="url(#b12)"/>`).join('') : ''}`;
+  const mid = `<g filter="url(#b1)">${grad('fd', [[0, '#141612'], [1, '#22241c']])}${R(-96, 600, LW, 200, 'url(#fd)')}
+    ${rainTree(1450, 640, 900, '#07080b')}
+    ${grass(41, 900, { yBase: 800, topMin: 610, topMax: 690, colors: ['#1c1f18', '#262a20', '#151711'], wMin: 2, wMax: 3, xMin: -96, xMax: 2016, lean: 14 })}</g>`;
+  const ground = `${grad('rd', [[0, '#2a2620'], [1, '#141210']])}<path d="M760,760 L1160,760 L1700,1190 L220,1190 Z" fill="url(#rd)"/><path d="M760,760 L1160,760 L1700,1190 L220,1190 Z" fill="#8a7a5a" opacity=".35"/>
+    <path d="M960,770 L960,1190" stroke="#3a342a" stroke-width="30" opacity=".5" stroke-dasharray="1 0"/>
+    ${grass(42, 300, { yBase: 1190, topMin: 760, topMax: 1100, colors: ['#1a1c15', '#22251c'], wMin: 2, wMax: 4, xMin: -96, xMax: 400 })}${grass(43, 300, { yBase: 1190, topMin: 760, topMax: 1100, colors: ['#1a1c15', '#22251c'], wMin: 2, wMax: 4, xMin: 1520, xMax: 2016 })}`;
+  const fore = grass(44, 80, { yBase: H + 110, topMin: 880, topMax: 1020, colors: ['#0e0f0b', '#15160f'], wMin: 12, wMax: 22, lean: 100, xMin: -96, xMax: 2016, filter: 'blur12' });
+  return {
+    layers: [{ id: 'far', depth: 0.2, svg: far }, { id: 'mid', depth: 0.5, svg: mid }, { id: 'ground', depth: 0.9, svg: ground }, 'ACTORS', { id: 'fore', depth: 1.3, svg: fore }],
+    tint: { color: '#141a34', op: 0.22 },
+    lights: [{ x: 960, y: 980, r: 800, color: '#fff2c8', op: 0.26 }, { x: 1400, y: 300, r: 900, color: '#8a9aff', op: 0.12 }, ...(lanterns ? [{ x: 650, y: 595, r: 420, color: '#ff9a4a', op: 0.28, flicker: 0.2 }] : [])],
+    fx: { dust: 20, fireflies: 12 }, shadows: true,
+  };
+}
+function marketGate() {
+  const lane = [[700, 520, 14], [820, 500, 12], [1100, 500, 12], [1220, 520, 14]];
+  const far = `${grad('sky', [[0, '#05060f'], [1, '#1c1a2a']])}${FULL('url(#sky)')}
+    <g filter="url(#b3)">${rainTree(960, 520, 1100, '#08080c')}${R(-96, 500, LW, 200, '#0c0b10')}
+    ${[560, 760, 1160, 1360].map((x, i) => stallBox(x - 80, 440, 160, 110, i % 2 ? '#4a2a3a' : '#3a2a4a', 70 + i, false)).join('')}</g>
+    <g filter="url(#b1)">${lane.map(([x, y, r]) => plantern(x, y, r, '#c93a2a', true, 30)).join('')}</g>`;
+  const gate = `<g filter="url(#b1)">
+    ${R(-96, 700, LW, 500, '#2a2420')}<path d="M820,700 L1100,700 L1500,1190 L420,1190 Z" fill="#4a3c2e"/>
+    ${R(470, 150, 54, 640, '#8a7a4a')}${R(1396, 150, 54, 640, '#8a7a4a')}${[0, 1, 2, 3, 4, 5].map((k) => R(470, 200 + k * 100, 54, 8, '#5a4a2a') + R(1396, 200 + k * 100, 54, 8, '#5a4a2a')).join('')}
+    ${R(400, 150, 1120, 46, '#7a6a3e')}${R(400, 196, 1120, 10, '#4a3a22')}
+    <path d="M560,206 Q960,300 1360,206" stroke="#2a1a14" stroke-width="3" fill="none"/>
+    ${[640, 800, 960, 1120, 1280].map((x, i) => plantern(x, 300 - Math.abs(i - 2) * 22, 34, i === 2 ? '#e8d8b0' : '#c93a2a', true, 40)).join('')}
+    ${[[560, 760], [1360, 760]].map(([x, y]) => `<path d="M${x - 50},${y} L${x + 50},${y} L${x + 40},${y + 40} L${x - 40},${y + 40} Z" fill="#6a4a2a"/>${R(x - 4, y - 70, 8, 70, '#c94a3a')}`).join('')}
+  </g>`;
+  const fore = grass(45, 70, { yBase: H + 110, topMin: 880, topMax: 1020, colors: ['#0e0f0b', '#15160f'], wMin: 12, wMax: 22, lean: 100, xMin: -96, xMax: 2016, filter: 'blur12' });
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'gate', depth: 0.75, svg: gate }, 'ACTORS', { id: 'fore', depth: 1.3, svg: fore }],
+    tint: { color: '#1a1430', op: 0.4 },
+    lights: [...lanternLights([[640, 256], [800, 278], [960, 300], [1120, 278], [1280, 256]], 0.3, 280), { id: 'lamp', x: 960, y: 520, r: 500, color: '#ff8a3a', op: 0.2, flicker: 0.2 }],
+    fx: { dust: 30, fog: 0.4, fireflies: 8 }, shadows: true,
+  };
+}
+function market({ dark = false } = {}) { // the lane between two rows of stalls, lanterns strung overhead
+  const far = `${grad('sky', [[0, '#05060f'], [1, '#1a1826']])}${FULL('url(#sky)')}
+    <g filter="url(#b6)">${rainTree(960, 560, 900, '#07070a')}${R(-96, 520, LW, 300, '#0b0a0e')}</g>
+    <g filter="url(#b3)">${[700, 820, 1100, 1220].map((x, i) => stallBox(x - 60, 420, 120, 100, '#3a2434', 80 + i, true)).join('')}
+    ${[[760, 380], [960, 360], [1160, 380]].map(([x, y]) => plantern(x, y, 10, '#c93a2a', !dark, 20)).join('')}</g>`;
+  const L = [[220, 260], [560, 230], [960, 220], [1360, 230], [1700, 260]];
+  const stalls = `<g filter="url(#b1)">
+    ${R(-96, 640, LW, 560, '#2a2220')}<path d="M760,640 L1160,640 L1720,1190 L200,1190 Z" fill="#3e3226"/>
+    ${Array.from({ length: 8 }, (_, i) => `<path d="M${760 + i * 57},640 L${200 + i * 217},1190" stroke="#2a2018" stroke-width="2" opacity=".5"/>`).join('')}
+    ${stallBox(-60, 320, 420, 420, '#6a2a2a', 1)}${stallBox(380, 400, 300, 300, '#2e3a5a', 2)}
+    ${stallBox(1240, 400, 300, 300, '#5a4a2a', 3)}${stallBox(1560, 320, 420, 420, '#3a2a4a', 4)}
+    <path d="M-96,150 Q480,250 960,200 T2016,150" stroke="#1a1210" stroke-width="3" fill="none"/>
+    ${L.map(([x, y], i) => plantern(x, y + 20, 30, i === 2 ? '#e8d8b0' : '#c93a2a', !dark || i === 2, 50)).join('')}
+  </g>`;
+  const fore = `<g filter="url(#b12)">${R(-96, -54, 120, 1260, '#0c0a0a')}${R(1896, -54, 120, 1260, '#0c0a0a')}</g>`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'stalls', depth: 0.7, svg: stalls }, 'ACTORS', { id: 'fore', depth: 1.3, svg: fore }],
+    tint: dark ? { color: '#0e1228', op: 0.5 } : { color: '#1e1630', op: 0.26 },
+    lights: dark ? lanternLights([[960, 240]], 0.3, 360) : [...lanternLights(L.map(([x, y]) => [x, y + 20]), 0.26, 300), { x: 960, y: 900, r: 800, color: '#ff9a4a', op: 0.12 }],
+    fx: { dust: 30, fog: dark ? 0.5 : 0.25, bokeh: dark ? 0 : 10 }, shadows: true,
+  };
+}
+function stall({ kind = 'odd' } = {}) { // close on one stall from the customer side; the vendor stands between back and table
+  const q = rng(kind === 'odd' ? 101 : 102);
+  const back = `${grad('bg', [[0, '#120c10'], [1, '#22161a']])}${FULL('url(#bg)')}
+    ${R(-96, -54, LW, 160, kind === 'odd' ? '#5a2424' : '#2a3a5a')}${Array.from({ length: 12 }, (_, i) => `<path d="M${-96 + i * 180},106 q90,40 180,0" fill="${kind === 'odd' ? '#5a2424' : '#2a3a5a'}"/>`).join('')}
+    ${R(140, 200, 1640, 520, '#2a1e1c')}${R(140, 200, 1640, 520, '#000', 'opacity=".25"')}
+    ${plantern(300, 300, 46, '#c93a2a', true, 80)}${plantern(1620, 300, 46, '#c93a2a', true, 80)}`;
+  let goods = '';
+  if (kind === 'odd') { // stopped clocks, old photos, combs, jars
+    for (let i = 0; i < 5; i++) { const x = 260 + i * 330, y = 760; goods += `<circle cx="${x}" cy="${y}" r="52" fill="#d8ccb0" stroke="#6a4a2a" stroke-width="10"/><path d="M${x},${y} L${x},${y - 34} M${x},${y} L${x + 26},${y}" stroke="#2a1a14" stroke-width="6" stroke-linecap="round"/>`; }
+    for (let i = 0; i < 4; i++) { const x = 400 + i * 330, y = 880; goods += `<rect x="${x}" y="${y}" width="110" height="80" fill="#e8e0c8" transform="rotate(${(q() - 0.5) * 14} ${x + 55} ${y + 40})"/><rect x="${x + 10}" y="${y + 10}" width="90" height="60" fill="#6a6058" transform="rotate(${(q() - 0.5) * 14} ${x + 55} ${y + 40})"/>`; }
+  } else { // khanom krok pan with steam
+    goods = `<ellipse cx="960" cy="840" rx="330" ry="90" fill="#1a1a1c"/><ellipse cx="960" cy="830" rx="300" ry="76" fill="#2c2c30"/>
+      ${Array.from({ length: 14 }, (_, i) => { const a = (i / 14) * Math.PI * 2, x = 960 + Math.cos(a) * 200, y = 830 + Math.sin(a) * 46; return `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="34" ry="14" fill="#f2e6c8"/><ellipse cx="${x.toFixed(0)}" cy="${(y - 2).toFixed(0)}" rx="18" ry="7" fill="#e8c88a"/>`; }).join('')}
+      <ellipse cx="960" cy="830" rx="34" ry="14" fill="#f2e6c8"/>
+      <g filter="url(#b12)" opacity=".35">${[860, 960, 1060].map((x) => `<path d="M${x},780 C${x - 40},700 ${x + 40},640 ${x},560" stroke="#fff" stroke-width="30" fill="none"/>`).join('')}</g>
+      ${R(300, 860, 160, 70, '#7a5a3a', 'rx="8"')}${R(1460, 860, 160, 70, '#7a5a3a', 'rx="8"')}`;
+  }
+  const table = `<g>${R(-96, 720, LW, 500, '#5a3e2c')}${R(-96, 720, LW, 18, '#7a5a3a')}${R(-96, 1000, LW, 220, '#3a281c')}${goods}</g>`;
+  return {
+    layers: [{ id: 'back', depth: 0.6, svg: back }, 'ACTORS', { id: 'table', depth: 0.95, svg: table }],
+    tint: { color: '#1e1428', op: 0.3 },
+    lights: lanternLights([[300, 300], [1620, 300]], 0.36, 420),
+    fx: { dust: 30, smoke: kind === 'food' ? 1 : 0 }, shadows: false,
+  };
+}
+function darkStall() { // a stall with no lantern: just a black mouth in the lane
+  const L = market({ dark: true });
+  const hole = `<g filter="url(#b3)">${R(620, 260, 680, 560, '#2a1e1c')}${R(660, 330, 600, 500, '#000')}
+    <path d="M580,260 L1340,260 L1380,330 L540,330 Z" fill="#2a1a1a"/>${plantern(960, 420, 34, '#2a2222', false, 60)}
+    <ellipse cx="930" cy="610" rx="7" ry="4" fill="#d8e0ff" opacity=".0"/></g>`;
+  return { ...L, layers: [L.layers[0], L.layers[1], { id: 'hole', depth: 0.8, svg: hole }, 'ACTORS', L.layers[3]], lights: lanternLights([[300, 250]], 0.18, 300), fx: { dust: 20, fog: 0.6 } };
+}
+function bigTree() { // the huge rain tree at the heart of the market: ribbons, offerings, lanterns in branches
+  const far = `${grad('sky', [[0, '#05060f'], [1, '#1a1826']])}${FULL('url(#sky)')}
+    <g filter="url(#b6)">${[200, 1700].map((x, i) => stallBox(x - 120, 480, 240, 180, '#3a2434', 90 + i, true)).join('')}${R(-96, 600, LW, 300, '#0b0a0e')}</g>`;
+  const pts = [[520, 320], [760, 240], [1180, 250], [1420, 330], [960, 180]];
+  const tree = `<g filter="url(#b1)">
+    ${R(-96, 760, LW, 440, '#2a2220')}
+    <path d="M860,780 C880,560 820,420 640,300 M1060,780 C1040,560 1100,420 1300,300 M940,600 C930,400 960,260 980,120" stroke="#1e1612" stroke-width="70" fill="none" stroke-linecap="round"/>
+    <path d="M800,800 C840,600 860,500 900,420 L1020,420 C1060,500 1080,600 1120,800 Z" fill="#241a14"/>
+    ${blobs(301, 40, [-96, 2016], [-54, 200], [80, 160], '#0e100c')}
+    ${[[-0, '#d84a3a'], [24, '#e8c040'], [48, '#3a8a4a']].map(([dy, c]) => `<path d="M800,${640 + dy} Q960,${670 + dy} 1120,${640 + dy}" stroke="${c}" stroke-width="18" fill="none"/>`).join('')}
+    ${[[700, 800], [1220, 800]].map(([x, y]) => `<path d="M${x - 60},${y} L${x + 60},${y} L${x + 50},${y + 40} L${x - 50},${y + 40} Z" fill="#8a6a3a"/>${[-24, 0, 24].map((d) => `<path d="M${x + d},${y} L${x + d * 1.4},${y - 90}" stroke="#c94a3a" stroke-width="4"/>`).join('')}`).join('')}
+    ${[[820, 830], [1100, 830]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="40" ry="14" fill="#e8d8b0"/><path d="M${x - 30},${y} q30,-50 60,0" fill="#e8a040"/>`).join('')}
+    ${pts.map(([x, y]) => plantern(x, y, 26, '#c93a2a', true, 70)).join('')}
+  </g>`;
+  const fore = grass(46, 60, { yBase: H + 110, topMin: 900, topMax: 1030, colors: ['#0e0f0b', '#15160f'], wMin: 12, wMax: 22, lean: 100, xMin: -96, xMax: 2016, filter: 'blur12' });
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'tree', depth: 0.7, svg: tree }, 'ACTORS', { id: 'fore', depth: 1.3, svg: fore }],
+    tint: { color: '#141030', op: 0.4 },
+    lights: lanternLights(pts, 0.28, 280),
+    fx: { dust: 30, fog: 0.35, fireflies: 10 }, shadows: true,
+  };
+}
+function lanternShop() { // the last stall: walls of lanterns, an old man behind the counter
+  const q = rng(111); let wall = '';
+  const pts = [];
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 9; c++) { const x = 140 + c * 205 + (r % 2) * 60, y = 120 + r * 150; const lit = q() < 0.7; wall += plantern(x, y, 30 + q() * 10, ['#c93a2a', '#e8d8b0', '#d8902a', '#8a2a4a'][Math.floor(q() * 4)], lit, 30); if (lit && (c + r) % 3 === 0) pts.push([x, y]); }
+  const back = `${grad('bg', [[0, '#140c0e'], [1, '#2a1814']])}${FULL('url(#bg)')}<g filter="url(#b1)">${wall}</g>`;
+  const table = `${R(-96, 760, LW, 460, '#4a3020')}${R(-96, 760, LW, 18, '#6a4a2a')}${plantern(1500, 700, 40, '#e8d8b0', true, 0)}${R(300, 800, 260, 60, '#2a1a14', 'rx="8"')}`;
+  return {
+    layers: [{ id: 'back', depth: 0.6, svg: back }, 'ACTORS', { id: 'table', depth: 0.95, svg: table }],
+    tint: { color: '#20140a', op: 0.2 },
+    lights: [...lanternLights(pts, 0.2, 260), { id: 'lamp', x: 1500, y: 700, r: 500, color: '#ffcf8a', op: 0.35, flicker: 0.15 }],
+    fx: { dust: 40, bokeh: 12 }, shadows: false,
+  };
+}
+function carMirror() { // inside the car at night: windshield, dashboard, the rear-view mirror shows the market behind
+  const back = `${grad('sky', [[0, '#05060f'], [1, '#14161e']])}${FULL('url(#sky)')}
+    <path d="M760,620 L1160,620 L1700,1000 L220,1000 Z" fill="#2a2620"/><ellipse cx="960" cy="760" rx="600" ry="160" fill="#fff2c8" opacity=".16" filter="url(#b24)"/>
+    ${blobs(19, 40, [-96, 2016], [520, 640], [20, 60], '#07080b')}`;
+  const cabin = `<path fill-rule="evenodd" d="M-96,-54 H2016 V1134 H-96 Z M260,120 Q960,60 1660,120 L1820,760 Q960,720 100,760 Z" fill="#0c0c10"/>
+    ${R(-96, 760, LW, 440, '#16161c')}<path d="M100,760 Q960,700 1820,760 L1820,800 Q960,740 100,800 Z" fill="#202028"/>
+    <circle cx="560" cy="980" r="240" fill="none" stroke="#1e1e24" stroke-width="44"/><circle cx="560" cy="980" r="60" fill="#1e1e24"/>
+    ${R(1180, 820, 220, 60, '#0a1a12', 'rx="8"')}<text x="1290" y="864" text-anchor="middle" font-family="monospace" font-size="40" fill="#5aff9a">03:00</text>
+    ${R(950, 120, 20, 70, '#1a1a20')}
+    <g><rect x="700" y="180" width="520" height="150" rx="40" fill="#1a1a20"/>
+      <clipPath id="mclip"><rect x="720" y="196" width="480" height="118" rx="32"/></clipPath>
+      <g clip-path="url(#mclip)"><rect x="720" y="196" width="480" height="118" fill="#0a0a12"/>
+        ${[780, 840, 900, 960, 1020, 1080, 1140].map((x, i) => `<circle cx="${x}" cy="${262 + (i % 2) * 6}" r="16" fill="#ff9a4a" opacity=".35"/><circle cx="${x}" cy="${262 + (i % 2) * 6}" r="5" fill="#ffd28a"/>`).join('')}
+        <path d="M1010,312 L1010,250 Q1010,232 1022,232 Q1034,232 1034,250 L1034,312 Z" fill="#000"/><circle cx="1022" cy="228" r="13" fill="#000"/>
+        <path d="M1034,252 L1056,226" stroke="#000" stroke-width="8" stroke-linecap="round"/>
+      </g></g>`;
+  return {
+    layers: [{ id: 'back', depth: 0.5, svg: back }, 'ACTORS', { id: 'cabin', depth: 0.95, svg: cabin }],
+    tint: { color: '#0e1228', op: 0.3 },
+    lights: [{ x: 960, y: 255, r: 300, color: '#ff9a4a', op: 0.16, flicker: 0.2 }, { x: 1290, y: 850, r: 160, color: '#5aff9a', op: 0.12 }],
+    fx: { dust: 10 }, shadows: false,
+  };
+}
+function watchClose() { // dawn light, Boss's wrist on the steering wheel, the watch stopped at 3:00
+  const back = `${grad('sky', [[0, '#7d8fb8'], [0.6, '#e8b8a8'], [1, '#f6d8b0']])}${FULL('url(#sky)')}
+    <g filter="url(#b12)">${R(-96, 600, LW, 600, '#5a5048')}<circle cx="1500" cy="380" r="140" fill="#fff0d0" opacity=".7"/></g>
+    <path d="M-96,1134 C300,820 700,700 1100,700 C1500,700 1800,820 2016,1000 L2016,1134 Z" fill="#1c1c22"/>
+    <path d="M-96,860 C300,800 600,760 900,770 L1500,760 L1560,960 L-96,1100 Z" fill="#d9a982"/>
+    <rect x="900" y="660" width="140" height="300" rx="20" fill="#2a2a30"/>
+    <circle cx="970" cy="810" r="130" fill="#c9c0aa" stroke="#3a3a40" stroke-width="18"/><circle cx="970" cy="810" r="108" fill="#f2ecdc"/>
+    ${Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return `<path d="M${(970 + Math.sin(a) * 92).toFixed(0)},${(810 - Math.cos(a) * 92).toFixed(0)} L${(970 + Math.sin(a) * 102).toFixed(0)},${(810 - Math.cos(a) * 102).toFixed(0)}" stroke="#3a3a40" stroke-width="${i % 3 ? 3 : 7}"/>`; }).join('')}
+    <path d="M970,810 L970,725 M970,810 L1035,810" stroke="#1a1a20" stroke-width="9" stroke-linecap="round"/><circle cx="970" cy="810" r="9" fill="#1a1a20"/>
+    <path d="M970,812 L962,880" stroke="#c93a2a" stroke-width="3"/>`;
+  return {
+    layers: [{ id: 'back', depth: 0.7, svg: back }, 'ACTORS'],
+    tint: { color: '#e8c8b0', op: 0.08 }, lights: [{ x: 1500, y: 380, r: 800, color: '#ffe0b8', op: 0.3 }], fx: { dust: 40 }, shadows: false,
+  };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -464,4 +661,16 @@ export const LOCATIONS = {
   temple_day: () => templeDay({ time: 'day' }),
   temple_dusk: () => templeDay({ time: 'dusk' }),
   photo: () => phonePhoto(),
+  road_night: () => roadNight(),
+  road_lanterns: () => roadNight({ lanterns: true }),
+  gate: () => marketGate(),
+  market: () => market(),
+  market_dark: () => market({ dark: true }),
+  stall_odd: () => stall({ kind: 'odd' }),
+  stall_food: () => stall({ kind: 'food' }),
+  dark_stall: () => darkStall(),
+  big_tree: () => bigTree(),
+  lantern_shop: () => lanternShop(),
+  mirror: () => carMirror(),
+  watch: () => watchClose(),
 };

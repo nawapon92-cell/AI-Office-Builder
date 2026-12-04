@@ -1,7 +1,7 @@
 // Canvas player: draws frame T of the timeline. Used headless for rendering and in a browser for preview.
 const W = 1920, H = 1080, MX = 96, MY = 54;
 const SPR = { scale: 2.4, ox: 210, oy: 390 };          // actor sprite anchor (local units)
-const PROP_ANCHOR = { cat: [120, 170, 2], shadow: [210, 680, 2], car: [320, 280, 2], candle: [30, 50, 2], tree: [320, 660, 2], footprints: [300, 120, 2] };
+const PROP_ANCHOR = { cat: [120, 170, 2], shadow: [210, 680, 2], car: [320, 280, 2], candle: [30, 50, 2], lantern: [30, 50, 2], tree: [320, 660, 2], footprints: [300, 120, 2] };
 const THAI_NUM = '๐๑๒๓๔๕๖๗๘๙';
 
 let TL, MAN, ASSET_BASE, cvs, ctx, small, sctx, prev, pctx;
@@ -100,7 +100,7 @@ function candlePoints(shot, t, u) {
     let hx = c === 'L' ? -8 : 8; if (a.flip) hx = -hx;
     pts.push([x + hx * a.s, y - 98 * a.s, a.s]);
   });
-  shot.props.forEach((p) => { if (p.type === 'candle') pts.push([val(p.x, u), val(p.y, u) - 28 * (p.s || 1), (p.s || 1) * 0.9]); });
+  shot.props.forEach((p) => { if (p.type === 'candle' || p.type === 'lantern') pts.push([val(p.x, u), val(p.y, u) - 28 * (p.s || 1), (p.s || 1) * 0.9]); });
   return pts;
 }
 
@@ -202,7 +202,7 @@ function drawShot(shot, T) {
   for (const p of back) { setLayerTransform(cam, p.depth ?? 1); drawProp(p, t, u); }
   setLayerTransform(cam, 1);
   if (L.shadows) shot.actors.forEach((a, i) => { const { x, y } = actorPose(a, i, t, u); ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(x, y + 2, 78 * a.s, 13 * a.s, 0, 0, 6.283); ctx.fill(); });
-  shot.actors.forEach((a, i) => { setLayerTransform(cam, 1); drawActor(a, i, t, T, u); });
+  shot.actors.forEach((a, i) => { if (a.fg) return; setLayerTransform(cam, 1); drawActor(a, i, t, T, u); });
   for (const p of front) { setLayerTransform(cam, p.depth ?? 1); drawProp(p, t, u); }
 
   // lighting: tint, then additive lights
@@ -236,6 +236,7 @@ function drawShot(shot, T) {
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
 
   L.layers.slice(actorsIdx + 1).forEach(drawLayer);
+  shot.actors.forEach((a, i) => { if (!a.fg) return; setLayerTransform(cam, 1); drawActor(a, i, t, T, u); }); // customers in front of a stall table
   if (shot.blink) { // power flicker: n quick blackouts starting at blink.at
     const k = (t - shot.blink.at) / 0.32, n = shot.blink.n || 3;
     if (k >= 0 && k < n && (k % 1) < 0.5) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.82; ctx.fillStyle = '#04060a'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }

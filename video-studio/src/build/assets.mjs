@@ -48,6 +48,13 @@ export function propSvg(p) {
         <ellipse cx="-16" cy="-116" rx="2.5" ry="6" fill="#111"/><ellipse cx="16" cy="-116" rx="2.5" ry="6" fill="#111"/></svg>`;
     case 'candle':
       return `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="200" viewBox="-30 -50 60 100">${candle(0, 0)}</svg>`;
+    case 'lantern': // hand-held red paper lantern on a short bamboo stick; glow centre at local y -28
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="200" viewBox="-30 -50 60 100">
+        <path d="M0,-49 L0,-46" stroke="#3a2a1a" stroke-width="3"/><path d="M0,-49 L0,10" stroke="#8a6a3a" stroke-width="0"/>
+        <ellipse cx="0" cy="-28" rx="17" ry="19" fill="#d23a2a"/><ellipse cx="0" cy="-28" rx="9" ry="13" fill="#ffd28a" opacity=".6"/>
+        <path d="M-9,-46 Q-14,-28 -9,-10 M9,-46 Q14,-28 9,-10 M0,-47 L0,-9" stroke="#000" stroke-opacity=".25" stroke-width="1.5" fill="none"/>
+        <rect x="-9" y="-49" width="18" height="5" fill="#2a1a14"/><rect x="-9" y="-12" width="18" height="5" fill="#2a1a14"/>
+        <path d="M0,-7 L0,4" stroke="#e8b040" stroke-width="2.5"/></svg>`;
     case 'car':
       return `<svg xmlns="http://www.w3.org/2000/svg" width="${640 * 2}" height="${300 * 2}" viewBox="-320 -280 640 300">
         <path d="M-290,-40 L-290,-150 Q-290,-170 -270,-175 L-150,-180 L-90,-255 Q-80,-265 -60,-265 L150,-265 Q175,-265 190,-245 L250,-170 L285,-160 Q300,-155 300,-135 L300,-40 Z" fill="#c9b48a" stroke="#2c2724" stroke-width="7"/>
