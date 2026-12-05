@@ -2012,6 +2012,44 @@ function officeExt({ time = 'night' } = {}) { // office tower from the street; o
   };
 }
 
+
+// ---- EP28 Thai time-telling kit ----
+function drumTower({ time = 'day' } = {}) { // old town square with a tall wooden drum tower (drum above, gong below)
+  const night = time === 'night', dusk = time === 'dusk', dawn = time === 'dawn';
+  const sky = night ? [[0, '#070a18'], [1, '#1e2238']] : dusk ? [[0, '#3a2a5a'], [0.6, '#d0705a'], [1, '#f2b070']] : dawn ? [[0, '#5a6aa0'], [0.6, '#e8a8a0'], [1, '#f8d8b0']] : [[0, '#7fa6d0'], [1, '#f0e4cc']];
+  const far = `${grad('sky', sky)}${FULL('url(#sky)')}${night ? `<circle cx="1600" cy="160" r="50" fill="#f4f0d8"/>${Array.from({ length: 50 }, (_, i) => `<circle cx="${(i * 173) % 2000 - 40}" cy="${(i * 97) % 420}" r="${1 + (i % 3)}" fill="#fff" opacity=".7"/>`).join('')}` : ''}
+    <g filter="url(#b3)">${[200, 520, 1500, 1800].map((x, i) => palm(x, 600, 220 + (i % 2) * 40, night ? '#0a0c14' : '#4a5a3a')).join('')}
+    ${[[380, 600], [1640, 610]].map(([x, y]) => `<path d="M${x - 140},${y - 100} L${x},${y - 190} L${x + 140},${y - 100} Z" fill="${night ? '#14141e' : '#8a4a2a'}"/>${R(x - 120, y - 100, 240, 100, night ? '#1a1a24' : '#b8946a')}`).join('')}</g>`;
+  const wood = night ? '#2a1e18' : '#7a4a2a', wood2 = night ? '#1e1610' : '#5a3420';
+  const tower = `${R(-96, 600, LW, 600, night ? '#1a1c22' : dusk ? '#a87a5a' : '#c8b088')}
+    ${[780, 1140].map((x) => R(x - 14, 160, 28, 760, wood)).join('')}${R(740, 520, 440, 22, wood2)}${R(740, 160, 440, 22, wood2)}
+    <path d="M700,170 L960,40 L1220,170 Z" fill="${night ? '#2a1414' : '#a8402a'}"/><path d="M700,170 L960,40 L1220,170" stroke="#d9a531" stroke-width="6" fill="none"/>
+    <g transform="translate(960,350)"><rect x="-120" y="-110" width="240" height="220" rx="40" fill="${night ? '#5a2a1a' : '#a8402a'}"/><ellipse cx="0" cy="-110" rx="120" ry="30" fill="${night ? '#c8b088' : '#efe0c0'}"/><ellipse cx="0" cy="110" rx="120" ry="30" fill="${night ? '#4a1e14' : '#8a3020'}"/>${Array.from({ length: 10 }, (_, i) => `<circle cx="${-108 + i * 24}" cy="-96" r="4" fill="#d9a531"/>`).join('')}</g>
+    <g transform="translate(960,700)"><path d="M-110,-110 L110,-110" stroke="${wood2}" stroke-width="14"/><path d="M0,-110 L0,-70" stroke="#3a2a1a" stroke-width="6"/><circle r="80" cy="10" fill="#c8962e" stroke="#7a5a18" stroke-width="8"/><circle r="26" cy="10" fill="#e0b13a" stroke="#7a5a18" stroke-width="6"/></g>`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'tower', depth: 0.75, svg: tower }, 'ACTORS'],
+    tint: night ? { color: '#0a1428', op: 0.4 } : dusk ? { color: '#4a2a3a', op: 0.12 } : { color: '#f0e0c0', op: 0.05 },
+    lights: night ? [{ x: 960, y: 500, r: 600, color: '#ffb060', op: 0.18, flicker: 0.2 }] : [{ x: 1600, y: 150, r: 900, color: '#fff0d0', op: 0.22 }],
+    fx: { dust: 30 }, shadows: !night,
+  };
+}
+function clockDial({ hl = 'all' } = {}) { // 24-hour dial, coloured by the six-hour Thai periods; hl picks which period to light up
+  const P = [['ti', 1, 5, '#3a3a8a', 'ตี'], ['chao', 6, 11, '#e8a030', 'โมงเช้า'], ['bai', 13, 18, '#d86a3a', 'บ่าย / โมงเย็น'], ['thum', 19, 23, '#5a3a8a', 'ทุ่ม']];
+  const cx = 960, cy = 560, r1 = 420, r0 = 250;
+  const arc = (h0, h1, c, on) => { const a0 = ((h0 - 0.5) / 24) * 2 * Math.PI - Math.PI / 2, a1 = ((h1 + 0.5) / 24) * 2 * Math.PI - Math.PI / 2, lg = a1 - a0 > Math.PI ? 1 : 0;
+    const p = (r, a) => `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+    return `<path d="M${p(r0, a0)} L${p(r1, a0)} A${r1},${r1} 0 ${lg} 1 ${p(r1, a1)} L${p(r0, a1)} A${r0},${r0} 0 ${lg} 0 ${p(r0, a0)} Z" fill="${c}" opacity="${on ? 1 : 0.22}" stroke="#f6ecd2" stroke-width="6"/>`; };
+  const word = (h) => h === 0 ? 'เที่ยงคืน' : h === 12 ? 'เที่ยง' : h < 6 ? `ตี${h}` : h < 12 ? (h === 6 ? '6 โมงเช้า' : h === 7 ? '7 โมง' : `${h - 6} โมง`) : h < 16 ? `บ่าย${h === 13 ? 'โมง' : h - 12}` : h < 19 ? `${h - 12} โมงเย็น` : `${h - 18} ทุ่ม`;
+  const isOn = (h) => hl === 'all' || P.some(([k, a, b]) => k === hl && h >= a && h <= b) || (hl === 'noon' && (h === 12 || h === 0));
+  const bg = `${grad('bgc', [[0, '#2a2438'], [1, '#14121e']])}${FULL('url(#bgc)')}
+    <circle cx="${cx}" cy="${cy}" r="${r1 + 40}" fill="#f6ecd2"/>${P.map(([k, a, b, c]) => arc(a, b, c, hl === 'all' || hl === k)).join('')}${arc(0, 0, '#1a1a2a', isOn(0))}${arc(12, 12, '#e8c040', isOn(12))}
+    <circle cx="${cx}" cy="${cy}" r="${r0 - 10}" fill="#f6ecd2"/>${FONT()}
+    ${Array.from({ length: 24 }, (_, h) => { const a = (h / 24) * 2 * Math.PI - Math.PI / 2, rr = (r0 + r1) / 2; return `<text x="${(cx + rr * Math.cos(a)).toFixed(1)}" y="${(cy + rr * Math.sin(a) + 10).toFixed(1)}" font-family="Kanit" font-weight="700" font-size="${isOn(h) ? 26 : 22}" fill="#fff" opacity="${isOn(h) ? 1 : 0.55}" text-anchor="middle">${word(h)}</text>`; }).join('')}
+    ${Array.from({ length: 24 }, (_, h) => { const a = (h / 24) * 2 * Math.PI - Math.PI / 2; return `<text x="${(cx + (r1 + 22) * Math.cos(a)).toFixed(1)}" y="${(cy + (r1 + 22) * Math.sin(a) + 8).toFixed(1)}" font-family="Kanit" font-weight="600" font-size="20" fill="#5a4a3a" text-anchor="middle">${String(h).padStart(2, '0')}:00</text>`; }).join('')}
+    ${T(cx, cy - 20, 54, '#3a2a1e', 'นาฬิกาไทย', 'text-anchor="middle"')}${T(cx, cy + 40, 32, '#7a6a5a', '4 ช่วง ช่วงละ 6 ชั่วโมง', 'text-anchor="middle"')}`;
+  return { layers: [{ id: 'dial', depth: 1.0, svg: bg }, 'ACTORS'], tint: { color: '#000', op: 0 }, lights: [], fx: { dust: 10 }, shadows: false };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -2239,4 +2277,14 @@ export const LOCATIONS = {
   cc_desk_own: () => agentDesk({ screen: 'own' }),
   cc_desk_down: () => agentDesk({ screen: 'call', headset: 'down' }),
   cc_desk_log: () => agentDesk({ screen: 'log' }),
+  tower: () => drumTower(),
+  tower_dawn: () => drumTower({ time: 'dawn' }),
+  tower_dusk: () => drumTower({ time: 'dusk' }),
+  tower_night: () => drumTower({ time: 'night' }),
+  dial: () => clockDial(),
+  dial_chao: () => clockDial({ hl: 'chao' }),
+  dial_bai: () => clockDial({ hl: 'bai' }),
+  dial_thum: () => clockDial({ hl: 'thum' }),
+  dial_ti: () => clockDial({ hl: 'ti' }),
+  dial_noon: () => clockDial({ hl: 'noon' }),
 };
