@@ -86,6 +86,26 @@ export function propSvg(p) {
         <path d="M-70,0 C-80,-60 -40,-90 -46,-140 C-20,-110 -10,-90 -4,-60 C0,-110 20,-150 10,-196 C50,-150 70,-100 60,-60 C70,-80 76,-90 74,-110 C90,-70 86,-20 70,0 Z" fill="#e8602a"/>
         <path d="M-46,0 C-50,-40 -20,-60 -24,-96 C0,-70 6,-50 8,-30 C14,-60 30,-80 28,-110 C50,-80 56,-40 46,0 Z" fill="#f6b23a"/>
         <path d="M-20,0 C-20,-24 0,-36 -2,-56 C16,-40 22,-20 18,0 Z" fill="#fff0a8"/></svg>`;
+    case 'elephant': { // war elephant facing right, feet baseline y=0; rider sits at local (90,-220)
+      const g = p.gray || '#85818e', d = '#615d6a', cap = p.color || '#b8282a', gold = '#e0b13a';
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="860" viewBox="-320 -420 640 430">
+        <path d="M-236,-250 C-262,-210 -262,-160 -250,-118" stroke="${d}" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M-256,-130 l-10,26 l22,-6 Z" fill="#3a3a40"/>
+        <rect x="-170" y="-150" width="66" height="150" rx="22" fill="${d}"/><rect x="100" y="-150" width="66" height="150" rx="22" fill="${d}"/>
+        <ellipse cx="-30" cy="-205" rx="215" ry="132" fill="${g}"/>
+        <path d="M168,-250 C270,-250 268,-160 250,-110 C236,-70 244,-30 270,-14 C286,-6 296,-18 288,-28" stroke="${g}" stroke-width="58" fill="none" stroke-linecap="round"/>
+        <circle cx="160" cy="-262" r="104" fill="${g}"/>
+        <path d="M206,-176 C246,-150 286,-150 312,-176" stroke="#f4efe2" stroke-width="20" fill="none" stroke-linecap="round"/>
+        <path d="M110,-330 C40,-340 20,-260 40,-190 C60,-150 110,-150 130,-190 Z" fill="${d}"/>
+        <path d="M118,-356 Q190,-386 258,-336 L250,-312 Q190,-352 124,-330 Z" fill="${gold}" stroke="#8a6218" stroke-width="4"/><circle cx="190" cy="-360" r="12" fill="${cap}"/>
+        <path d="M196,-276 l22,-8" stroke="#2a2420" stroke-width="7" stroke-linecap="round"/><circle cx="208" cy="-264" r="9" fill="#2a2420"/>
+        <path d="M-180,-306 C-110,-338 -10,-340 40,-318 L30,-176 C-40,-166 -120,-166 -186,-178 Z" fill="${cap}"/>
+        <path d="M-180,-306 C-110,-338 -10,-340 40,-318 M30,-176 C-40,-166 -120,-166 -186,-178" stroke="${gold}" stroke-width="10" fill="none"/>
+        ${[-160, -110, -60, -10].map((x) => `<path d="M${x},-172 l12,26 l12,-26 Z" fill="${gold}"/>`).join('')}
+        <path d="M-120,-250 Q-50,-270 20,-250" stroke="${gold}" stroke-width="6" fill="none" opacity=".7"/>
+        <rect x="-110" y="-150" width="70" height="152" rx="22" fill="${g}"/><rect x="164" y="-160" width="70" height="162" rx="22" fill="${g}"/>
+        ${[-110, 164].map((x) => `<rect x="${x}" y="-34" width="70" height="12" fill="${gold}"/>`).join('')}
+        ${[-104, -84, -64, 170, 190, 210].map((x) => `<path d="M${x},2 a8,8 0 0 1 16,0" fill="#ece4d4"/>`).join('')}</svg>`;
+    }
     case 'banner': // war banner on a pole
       return `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="680" viewBox="-20 -330 180 340">
         <path d="M0,10 L0,-320" stroke="#5a3a1a" stroke-width="8" stroke-linecap="round"/><circle cx="0" cy="-322" r="8" fill="#d9a531"/>

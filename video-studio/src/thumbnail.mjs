@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
 import { chibi, shadowFigure } from './lib/chibi.mjs';
+import { propSvg } from './build/assets.mjs';
 
 const ep = process.argv[2] || 'ep01';
 const root = path.resolve('.');
@@ -14,6 +15,7 @@ const THUMB = {
   ep04: { loc: 'market', big: 'อย่าบอกชื่อ!', sub: 'ตลาดนัดตอนตีสาม', tag: 'กฎข้อที่ ๒ ของตลาดผี' },
   ep05: { loc: 'dorm_sleeper', big: 'ห้ามตอบว่าจำได้!', sub: 'ถ้ามีคนถามว่า จำเราได้ไหม', tag: 'กฎข้อที่ ๗ ของหอพัก' },
   ep06: { loc: 'ayutthaya_fire', big: 'กรุงแตก!', sub: 'ล้อมเมือง 14 เดือน', tag: 'เสียกรุงศรีอยุธยาครั้งที่ 2', style: 'history' },
+  ep07: { loc: 'battle_tree', big: 'ยุทธหัตถี!', sub: 'ชนช้างตัวต่อตัว', tag: 'ศึกหนองสาหร่าย ปี 2135', style: 'history' },
   ep02: { loc: 'counter_317', big: 'ห้ามทัก!', sub: 'ลูกค้าตอนตีสามสิบเจ็ด', tag: 'กฎข้อที่ ๑ ของกะดึก' },
 }[ep];
 const L = Object.fromEntries(man.layers[THUMB.loc].layers.filter((l) => l !== 'ACTORS').map((l) => [l.id, l.src]));
@@ -108,8 +110,26 @@ const ep06scene = () => {
   <rect x="-96" y="-54" width="2112" height="1188" fill="url(#v)"/>
 </svg>`;
 };
+const ep07scene = () => {
+  const C = (id, o) => chibi({ ...strip(CAST[id]), ...o }, 'sticker');
+  const ele = (x, y, k, color, flip) => `<g transform="translate(${x},${y}) scale(${flip ? -k : k},${k})">${propSvg({ type: 'elephant', color }).replace('width="1280" height="860"', 'x="-320" y="-420" width="640" height="430"')}</g>`;
+  const k = 1.35, y = 1160, xl = 860, xr = 1660;
+  return `<img class="l" src="${b64(L.far)}" style="filter:brightness(1.05) saturate(1.2)"><img class="l" src="${b64(L.ground)}" style="filter:saturate(1.2)">
+<svg class="l" viewBox="-96 -54 2112 1188" style="left:-96px;top:-54px">
+  <defs><radialGradient id="v" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient>
+  <radialGradient id="g"><stop offset="0" stop-color="#fff2c0" stop-opacity=".9"/><stop offset="1" stop-color="#fff2c0" stop-opacity="0"/></radialGradient></defs>
+  ${Array.from({ length: 5 }, (_, i) => C('bsol', { x: 1900 - i * 90, y: 900 + (i % 2) * 10, scale: 0.55, flip: true })).join('')}
+  ${Array.from({ length: 4 }, (_, i) => C('tsol', { x: 560 + i * 90, y: 900 + (i % 2) * 10, scale: 0.55 })).join('')}
+  <circle cx="1270" cy="760" r="300" fill="url(#g)" style="mix-blend-mode:screen"/>
+  ${C('naresuan', { x: xl + 75 * k, y: y - 215 * k, scale: 0.85 * k, eyes: 'fierce', mouth: 'shout', armR: 'wave' })}
+  ${C('swa', { x: xr - 75 * k, y: y - 215 * k, scale: 0.85 * k, flip: true, vein: true, eyes: 'angry', mouth: 'shout', armR: 'wave' })}
+  ${ele(xl, y, k, '#b8282a', false)}${ele(xr, y, k, '#2e6a4a', true)}
+  <g fill="#fff6d0" opacity=".9">${[[-60, 0], [-40, -50], [40, -40], [60, 10], [0, -70]].map(([dx, dy]) => `<path d="M${1265 + dx * 0.4},${760 + dy * 0.4} L${1265 + dx * 2.4},${760 + dy * 2.4} L${1265 + dx * 0.5 + 8},${760 + dy * 0.5} Z"/>`).join('')}</g>
+  <rect x="-96" y="-54" width="2112" height="1188" fill="url(#v)"/>
+</svg>`;
+};
 const HIST = THUMB.style === 'history';
-const scene = ep === 'ep06' ? ep06scene() : ep === 'ep05' ? ep05scene() : ep === 'ep04' ? ep04scene() : ep === 'ep03' ? ep03scene() : ep === 'ep02' ? ep02scene() : `<img class="l" src="${b64(L.far)}" style="filter:brightness(.8)"><img class="l" src="${b64(L.mid)}">
+const scene = ep === 'ep07' ? ep07scene() : ep === 'ep06' ? ep06scene() : ep === 'ep05' ? ep05scene() : ep === 'ep04' ? ep04scene() : ep === 'ep03' ? ep03scene() : ep === 'ep02' ? ep02scene() : `<img class="l" src="${b64(L.far)}" style="filter:brightness(.8)"><img class="l" src="${b64(L.mid)}">
 <svg class="l" viewBox="-96 -54 2112 1188" style="left:-96px;top:-54px">
   <defs><radialGradient id="g"><stop offset="0" stop-color="#ffb25e" stop-opacity=".95"/><stop offset=".35" stop-color="#ffb25e" stop-opacity=".35"/><stop offset="1" stop-color="#ffb25e" stop-opacity="0"/></radialGradient>
   <radialGradient id="v" cx=".5" cy=".5" r=".75"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".8"/></radialGradient>

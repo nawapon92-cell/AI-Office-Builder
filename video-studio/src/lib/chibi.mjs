@@ -106,6 +106,13 @@ function hat(c) {
       return `<path d="M-92,-226 C-96,-296 96,-296 92,-226 Q0,-246 -92,-226 Z" fill="${c.hatColor || '#efe9dc'}"/>
         <path d="M-88,-246 Q0,-270 88,-246 M-80,-268 Q0,-290 80,-268" stroke="#000" stroke-opacity=".15" stroke-width="5" fill="none"/>
         <path d="M70,-262 C110,-280 128,-262 118,-236 C108,-250 90,-252 74,-244 Z" fill="${c.hatColor || '#efe9dc'}" stroke="#000" stroke-opacity=".15" stroke-width="3"/>`;
+    case 'mala': { // Thai royal war hat: tall tiered crown with a wide tilted brim
+      const g = c.hatColor || '#e0b13a', d = '#8a6218';
+      return `<path d="M-128,-236 Q0,-276 128,-236 Q0,-252 -128,-236 Z" fill="${g}" stroke="${d}" stroke-width="5"/>
+        <path d="M-70,-250 C-72,-320 -30,-350 0,-400 C30,-350 72,-320 70,-250 Z" fill="${c.innerColor || '#7a2a22'}" stroke="${d}" stroke-width="4"/>
+        <path d="M-60,-282 Q0,-296 60,-282 M-44,-322 Q0,-334 44,-322" stroke="${g}" stroke-width="8" fill="none"/>
+        <path d="M-8,-396 L0,-440 L8,-396 Z" fill="${g}"/><circle cx="0" cy="-300" r="10" fill="${g}"/>`;
+    }
     case 'helmet_thai': // conical lacquered helmet
       return `<path d="M-96,-232 C-90,-310 -40,-330 0,-372 C40,-330 90,-310 96,-232 Q0,-256 -96,-232 Z" fill="${c.hatColor || '#5a2a22'}" stroke="#2a1410" stroke-width="3"/><path d="M-96,-234 Q0,-258 96,-234" stroke="#d9a531" stroke-width="7" fill="none"/>`;
     default: return '';
@@ -239,6 +246,7 @@ function weapon(kind, hx, hy, c) { // held in the right hand
     case 'spear': return `<path d="M${hx},${hy + 80} L${hx},${hy - 250}" stroke="#7a5a32" stroke-width="7" stroke-linecap="round"/><path d="M${hx},${hy - 300} L${hx + 11},${hy - 250} L${hx - 11},${hy - 250} Z" fill="#c9ccd2" stroke="#55585e" stroke-width="2"/><path d="M${hx - 12},${hy - 246} L${hx + 12},${hy - 246}" stroke="#c0332a" stroke-width="6"/>`;
     case 'sword': return `<path d="M${hx},${hy} C${hx + 30},${hy - 60} ${hx + 50},${hy - 110} ${hx + 48},${hy - 170}" stroke="#d8dce2" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M${hx - 14},${hy + 6} L${hx + 16},${hy - 10}" stroke="#d9a531" stroke-width="7" stroke-linecap="round"/><path d="M${hx},${hy} L${hx - 12},${hy + 28}" stroke="#4a2a1a" stroke-width="8" stroke-linecap="round"/>`;
     case 'flag': return `<path d="M${hx},${hy + 80} L${hx},${hy - 280}" stroke="#7a5a32" stroke-width="6" stroke-linecap="round"/><path d="M${hx},${hy - 280} L${hx + 120},${hy - 262} L${hx + 100},${hy - 230} L${hx + 124},${hy - 196} L${hx},${hy - 204} Z" fill="${c.flagColor || '#c0332a'}" stroke="#000" stroke-opacity=".2" stroke-width="2"/>`;
+    case 'ngao': return `<path d="M${hx},${hy + 90} L${hx + 10},${hy - 240}" stroke="#6a3a1a" stroke-width="8" stroke-linecap="round"/><path d="M${hx + 10},${hy - 236} C${hx + 50},${hy - 270} ${hx + 50},${hy - 330} ${hx + 20},${hy - 360} C${hx + 30},${hy - 320} ${hx + 20},${hy - 280} ${hx + 6},${hy - 250} Z" fill="#dfe3ea" stroke="#5a5e66" stroke-width="3"/><rect x="${hx}" y="${hy - 246}" width="20" height="12" fill="#e0b13a"/>`;
     case 'musket': return `<path d="M${hx - 30},${hy + 40} L${hx + 10},${hy - 10}" stroke="#6a4424" stroke-width="14" stroke-linecap="round"/><path d="M${hx + 6},${hy - 6} L${hx + 60},${hy - 230}" stroke="#4a4a50" stroke-width="7" stroke-linecap="round"/>`;
     default: return '';
   }

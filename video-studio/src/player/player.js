@@ -1,7 +1,7 @@
 // Canvas player: draws frame T of the timeline. Used headless for rendering and in a browser for preview.
 const W = 1920, H = 1080, MX = 96, MY = 54;
 const SPR = { scale: 2.4, ox: 210, oy: 560 };          // actor sprite anchor (local units)
-const PROP_ANCHOR = { cat: [120, 170, 2], shadow: [210, 680, 2], car: [320, 280, 2], candle: [30, 50, 2], lantern: [30, 50, 2], tree: [320, 660, 2], footprints: [300, 120, 2], cannon: [160, 120, 2], tent: [200, 260, 2], boat: [360, 200, 2], junk: [260, 420, 2], fire: [80, 200, 2], banner: [20, 330, 2] };
+const PROP_ANCHOR = { cat: [120, 170, 2], shadow: [210, 680, 2], car: [320, 280, 2], candle: [30, 50, 2], lantern: [30, 50, 2], tree: [320, 660, 2], footprints: [300, 120, 2], cannon: [160, 120, 2], elephant: [320, 420, 2], tent: [200, 260, 2], boat: [360, 200, 2], junk: [260, 420, 2], fire: [80, 200, 2], banner: [20, 330, 2] };
 const THAI_NUM = '๐๑๒๓๔๕๖๗๘๙';
 
 let TL, MAN, ASSET_BASE, cvs, ctx, small, sctx, prev, pctx;
@@ -220,7 +220,8 @@ function drawShot(shot, T) {
   for (const p of back) { setLayerTransform(cam, p.depth ?? 1); drawProp(p, t, u); }
   setLayerTransform(cam, 1);
   if (L.shadows) shot.actors.forEach((a, i) => { const { x, y } = actorPose(a, i, t, u); ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(x, y + 2, 78 * a.s, 13 * a.s, 0, 0, 6.283); ctx.fill(); });
-  shot.actors.forEach((a, i) => { if (a.fg) return; setLayerTransform(cam, 1); drawActor(a, i, t, T, u); });
+  shot.actors.forEach((a, i) => { if (a.fg || a.ride) return; setLayerTransform(cam, 1); drawActor(a, i, t, T, u); });
+  shot.actors.forEach((a, i) => { if (!a.ride) return; setLayerTransform(cam, 1); drawActor(a, i, t, T, u); });
   for (const p of front) { setLayerTransform(cam, p.depth ?? 1); drawProp(p, t, u); }
 
   // lighting: tint, then additive lights

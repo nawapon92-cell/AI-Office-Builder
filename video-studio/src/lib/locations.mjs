@@ -762,9 +762,11 @@ const LAND = [[91.5, 23.6], [111, 23.6], [107.5, 21.5], [106.5, 20], [105.8, 19]
   [102.9, 11.4], [102.6, 12.1], [102.1, 12.5], [101.3, 12.65], [100.9, 12.7], [100.95, 13.35], [100.5, 13.5], [100.0, 13.4], [100.05, 12.9], [99.95, 12.5], [99.75, 11.4],
   [98.7, 11.4], [98.5, 12.5], [98.2, 13.5], [98.0, 14.5], [97.7, 15.5], [97.6, 16.4], [97.0, 16.9], [96.3, 16.6], [95.5, 15.8], [94.5, 16.0], [94.3, 17.5], [93.9, 19.0], [93.0, 20.2], [92.3, 21.2], [91.9, 22.3], [91.5, 22.6]];
 export const CITY = { ava: [95.97, 21.85], chiangmai: [98.98, 18.79], phitsanulok: [100.26, 16.82], ayutthaya: [100.57, 14.35], bangrachan: [100.3, 14.9],
-  tavoy: [98.2, 14.08], martaban: [97.6, 16.5], rayong: [101.28, 12.68], chanthaburi: [102.1, 12.6], thonburi: [100.49, 13.73], kanchanaburi: [99.53, 14.0], sukhothai: [99.8, 17.0] };
+  tavoy: [98.2, 14.08], martaban: [97.6, 16.5], rayong: [101.28, 12.68], chanthaburi: [102.1, 12.6], thonburi: [100.49, 13.73], kanchanaburi: [99.53, 14.0], sukhothai: [99.8, 17.0],
+  pegu: [96.48, 17.33], threepagodas: [98.4, 15.3], suphanburi: [100.12, 14.47], nongsarai: [99.9, 14.75], kraeng: [97.2, 16.1], sittaung: [96.9, 17.4] };
 const CITY_TH = { ava: 'อังวะ', chiangmai: 'เชียงใหม่', phitsanulok: 'พิษณุโลก', ayutthaya: 'กรุงศรีอยุธยา', bangrachan: 'บางระจัน', tavoy: 'ทวาย', martaban: 'เมาะตะมะ',
-  rayong: 'ระยอง', chanthaburi: 'จันทบุรี', thonburi: 'ธนบุรี', kanchanaburi: 'กาญจนบุรี', sukhothai: 'สุโขทัย' };
+  rayong: 'ระยอง', chanthaburi: 'จันทบุรี', thonburi: 'ธนบุรี', kanchanaburi: 'กาญจนบุรี', sukhothai: 'สุโขทัย',
+  pegu: 'หงสาวดี', threepagodas: 'ด่านเจดีย์สามองค์', suphanburi: 'สุพรรณบุรี', nongsarai: 'หนองสาหร่าย', kraeng: 'เมืองแครง', sittaung: 'แม่น้ำสะโตง' };
 const pts = (arr) => arr.map(([lo, la]) => GEO(lo, la).join(',')).join(' ');
 function mapOld({ cities = [], regions = true } = {}) {
   const sea = `${grad('sea', [[0, '#a9c3c0'], [1, '#8fb0ae']])}${FULL('url(#sea)')}
@@ -782,7 +784,7 @@ function mapOld({ cities = [], regions = true } = {}) {
     ${T(...GEO(103.4, 15.6), 54, '#5a3a24', 'อาณาจักรอยุธยา', 'opacity=".75"')}${T(...GEO(103.4, 15.0), 36, '#5a3a24', '(สยาม)', 'opacity=".7"')}
     ${T(...GEO(99.8, 20.2), 34, '#5a3a24', 'ล้านนา', 'opacity=".7"')}
     ${T(...GEO(101.0, 12.0), 40, '#3a5a5a', 'อ่าวไทย', 'opacity=".8"')}${T(...GEO(96.0, 13.2), 40, '#3a5a5a', 'ทะเลอันดามัน', 'opacity=".8"')}` : ''}
-    ${cities.map((k) => { const [x, y] = GEO(...CITY[k]); const cap = k === 'ayutthaya' || k === 'ava';
+    ${cities.map((k) => { const [x, y] = GEO(...CITY[k]); const cap = k === 'ayutthaya' || k === 'ava' || k === 'pegu';
       return `<circle cx="${x}" cy="${y}" r="${cap ? 15 : 10}" fill="${cap ? '#b23a2a' : '#3a2a1e'}" stroke="#f6ecd2" stroke-width="4"/>${cap ? `<circle cx="${x}" cy="${y}" r="26" fill="none" stroke="#b23a2a" stroke-width="4"/>` : ''}
         <text x="${x + 22}" y="${y + 12}" font-family="Kanit" font-weight="700" font-size="${cap ? 40 : 32}" fill="#2a1a10" stroke="#f6ecd2" stroke-width="8" paint-order="stroke">${CITY_TH[k]}</text>`; }).join('')}`;
   const paper = `<g opacity=".35">${blobs(83, 40, [-96, 2016], [-54, 1134], [40, 140], '#8a6a3a').replaceAll('<circle', '<circle opacity=".12"')}</g>
@@ -844,13 +846,14 @@ function throneHall({ kind = 'siam' } = {}) { // royal audience hall; ACTORS sta
     fx: { dust: 40, bokeh: 10 }, shadows: true,
   };
 }
-function battlefield({ time = 'day', smoke = false } = {}) { // open plain for armies facing each other
+function battlefield({ time = 'day', smoke = false, tree = false } = {}) { // open plain for armies facing each other
   const dusk = time === 'dusk';
   const far = `${grad('sky', dusk ? [[0, '#3d2a4a'], [0.5, '#c46a4a'], [1, '#f2b27a']] : [[0, '#8fa8c0'], [1, '#e8dcc0']])}${FULL('url(#sky)')}
     <g filter="url(#b3)">${blobs(95, 50, [-96, 2016], [470, 560], [30, 80], dusk ? '#3a2a30' : '#6a7a5a')}${R(-96, 540, LW, 80, dusk ? '#3a2a30' : '#6a7a5a')}</g>
     ${[180, 520, 1500, 1800].map((x, i) => palm(x, 600, 220 + (i % 2) * 50, dusk ? '#2a1a24' : '#4a5a3a')).join('')}`;
   const ground = `${grad('gr', dusk ? [[0, '#8a5a3a'], [1, '#5a3a24']] : [[0, '#b8a878'], [1, '#8a7a50']])}${R(-96, 600, LW, 600, 'url(#gr)')}
     ${grass(97, 600, { yBase: 1190, topMin: 620, topMax: 1150, colors: dusk ? ['#6a4a2a', '#7a5a34'] : ['#9a8a5a', '#a89a6a', '#7a6a44'], wMin: 2, wMax: 4, xMin: -96, xMax: 2016, lean: 10 })}
+    ${tree ? `<path d="M1560,900 C1570,760 1540,640 1500,560 L1560,560 C1600,640 1640,700 1660,620 L1700,640 C1660,720 1640,800 1650,900 Z" fill="${dusk ? '#3a2418' : '#5a3e26'}"/>${blobs(102, 26, [1240, 1980], [240, 620], [70, 150], dusk ? '#2a3020' : '#3e5a2e')}${blobs(103, 14, [1300, 1900], [260, 520], [50, 110], dusk ? '#3a4228' : '#567a3a')}` : ''}
     ${smoke ? `<g filter="url(#b24)" opacity=".55">${blobs(98, 16, [-96, 2016], [380, 720], [90, 180], '#d8d0c4')}</g>` : ''}`;
   return {
     layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'ground', depth: 0.85, svg: ground }, 'ACTORS'],
@@ -909,6 +912,32 @@ function ruinsToday() { // the brick ruins of Ayutthaya today, calm afternoon
   return {
     layers: [{ id: 'far', depth: 0.25, svg: far }, { id: 'ruins', depth: 0.6, svg: ruins }, 'ACTORS'],
     tint: { color: '#f0d0a0', op: 0.1 }, lights: [{ x: 1600, y: 200, r: 900, color: '#ffd8a0', op: 0.3 }], fx: { dust: 40, bokeh: 8 }, shadows: true,
+  };
+}
+
+function donChedi() { // the Don Chedi monument: a large bell-shaped chedi on an open plain
+  const far = `${grad('sky', [[0, '#7fa6d0'], [0.7, '#e8dcc4'], [1, '#f2e2c0']])}${FULL('url(#sky)')}
+    <g filter="url(#b3)">${blobs(104, 40, [-96, 2016], [560, 640], [30, 70], '#6a8a4a')}</g>`;
+  const mon = `${R(560, 700, 800, 60, '#9a8e78')}${R(620, 660, 680, 50, '#a89c84')}${chedi(960, 680, 470, '#b3a68c')}<path d="M960,210 L960,680 L1100,680 C1110,600 1060,470 1000,420 L975,380 Z" fill="#000" opacity=".12"/>
+    <path d="M960,210 L960,170" stroke="#d9a531" stroke-width="8"/><circle cx="960" cy="164" r="10" fill="#d9a531"/>
+    ${grad('gr', [[0, '#8aa05a'], [1, '#6a8044']])}${R(-96, 760, LW, 440, 'url(#gr)')}
+    ${R(820, 760, 280, 440, '#a89c84')}`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'mon', depth: 0.7, svg: mon }, 'ACTORS'],
+    tint: { color: '#f0d0a0', op: 0.08 }, lights: [{ x: 1600, y: 150, r: 700, color: '#ffd8a0', op: 0.15 }], fx: { dust: 30 }, shadows: true,
+  };
+}
+function riverWide({ time = 'day' } = {}) { // a broad river (the Sittaung) seen from the bank
+  const dusk = time === 'dusk';
+  const far = `${grad('sky', dusk ? [[0, '#3d2a4a'], [0.5, '#c46a4a'], [1, '#f2b27a']] : [[0, '#8fa8c0'], [1, '#e8dcc0']])}${FULL('url(#sky)')}
+    <g filter="url(#b3)">${blobs(105, 40, [-96, 2016], [430, 500], [30, 60], dusk ? '#3a2a30' : '#5a7a4a')}${R(-96, 470, LW, 40, dusk ? '#3a2a30' : '#5a7a4a')}</g>`;
+  const water = `${grad('rw', dusk ? [[0, '#8a5a5a'], [1, '#4a3a4a']] : [[0, '#8ab0b8'], [1, '#5a8890']])}${R(-96, 500, LW, 420, 'url(#rw)')}
+    ${Array.from({ length: 22 }, (_, i) => `<path d="M${-60 + (i % 8) * 270},${540 + Math.floor(i / 8) * 120} q40,-10 80,0" stroke="#e8f0f0" stroke-width="4" fill="none" opacity=".45"/>`).join('')}
+    ${grad('bank', dusk ? [[0, '#6a4a30'], [1, '#3a2a1a']] : [[0, '#a89a6a'], [1, '#7a6a44']])}<path d="M-96,900 C400,880 1200,920 2016,890 L2016,1200 L-96,1200 Z" fill="url(#bank)"/>`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'water', depth: 0.85, svg: water }, 'ACTORS'],
+    tint: dusk ? { color: '#4a2030', op: 0.15 } : { color: '#f0dcc0', op: 0.05 },
+    lights: [{ x: 1600, y: 300, r: 900, color: dusk ? '#ffb060' : '#fff0d0', op: 0.25 }], fx: { dust: 25 }, shadows: true,
   };
 }
 
@@ -985,4 +1014,10 @@ export const LOCATIONS = {
   coast: () => seaCoast({ time: 'day' }),
   coast_dusk: () => seaCoast({ time: 'dusk' }),
   ruins: () => ruinsToday(),
+  map_west: () => mapOld({ cities: ['ayutthaya', 'pegu', 'threepagodas', 'kanchanaburi', 'nongsarai', 'kraeng'] }),
+  battle_tree: () => battlefield({ time: 'day', smoke: true, tree: true }),
+  battle_tree_dusk: () => battlefield({ time: 'dusk', smoke: true, tree: true }),
+  donchedi: () => donChedi(),
+  river: () => riverWide(),
+  river_dusk: () => riverWide({ time: 'dusk' }),
 };
