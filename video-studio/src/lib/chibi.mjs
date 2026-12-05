@@ -124,6 +124,8 @@ function hat(c) {
       return `<path d="M-100,-226 C-100,-320 100,-320 100,-226 Z" fill="${c.hatColor || '#5a6a4a'}" stroke="#2a3020" stroke-width="3"/><path d="M-124,-224 Q0,-246 124,-224 L118,-212 Q0,-232 -118,-212 Z" fill="${c.hatColor || '#5a6a4a'}" stroke="#2a3020" stroke-width="3"/>`;
     case 'peaked': // officer's peaked cap with a badge
       return `<path d="M-100,-262 C-100,-300 100,-300 100,-262 L92,-236 L-92,-236 Z" fill="${c.hatColor || '#6a6a4a'}"/><path d="M-92,-240 L92,-240 L92,-226 L-92,-226 Z" fill="#2a2a1a"/><path d="M-70,-226 Q0,-200 70,-226 Z" fill="#1a1a14"/><circle cx="0" cy="-262" r="13" fill="#e0b13a"/>`;
+    case 'nurse': // folded white nurse's cap with a stripe
+      return `<path d="M-70,-262 L-56,-300 L56,-300 L70,-262 Q0,-276 -70,-262 Z" fill="${c.hatColor || '#f8f8f4'}" stroke="#c8c8c0" stroke-width="3"/><path d="M-60,-288 L60,-288" stroke="${c.innerColor || '#3a6aa8'}" stroke-width="7"/>`;
     case 'helmet_thai': // conical lacquered helmet
       return `<path d="M-96,-232 C-90,-310 -40,-330 0,-372 C40,-330 90,-310 96,-232 Q0,-256 -96,-232 Z" fill="${c.hatColor || '#5a2a22'}" stroke="#2a1410" stroke-width="3"/><path d="M-96,-234 Q0,-258 96,-234" stroke="#d9a531" stroke-width="7" fill="none"/>`;
     default: return '';

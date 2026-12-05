@@ -1426,6 +1426,112 @@ function thaiRestaurant() { // a Thai restaurant abroad: snowy street outside, w
   };
 }
 
+// ---- EP18 old hospital kit ----
+function hospExt({ time = 'night' } = {}) { // an old five-storey hospital wing; the 4th floor is dark
+  const dawn = time === 'dawn';
+  const far = `${grad('sky', dawn ? [[0, '#3a4a6a'], [0.6, '#c89a8a'], [1, '#f2d0a0']] : [[0, '#03050a'], [1, '#121a28']])}${FULL('url(#sky)')}
+    ${dawn ? '' : '<circle cx="1640" cy="140" r="40" fill="#e8ecf2" opacity=".85"/>'}<g filter="url(#b3)">${blobs(401, 16, [-96, 2016], [620, 720], [60, 120], dawn ? '#3a4a3a' : '#070a0e')}</g>`;
+  let win = '';
+  for (let f = 0; f < 5; f++) for (let c = 0; c < 9; c++) {
+    const floor = 5 - f, x = 520 + c * 100, y = 160 + f * 120;
+    const lit = floor === 4 ? c === 6 : dawn ? (c + f) % 3 === 0 : (c * 7 + f * 3) % 5 < 3;
+    win += R(x, y, 60, 70, lit ? (floor === 4 ? '#c8e8d8' : '#ffe8a8') : (dawn ? '#5a6070' : '#0a0e16'), lit ? `opacity="${floor === 4 ? 0.9 : 0.85}"` : '');
+  }
+  const bld = `${FONT()}${R(480, 120, 940, 640, dawn ? '#b8b0a0' : '#2a2c30')}${R(470, 100, 960, 30, dawn ? '#8a8478' : '#1a1c20')}${win}
+    ${[0, 1, 2, 3, 4].map((f) => R(480, 240 + f * 120, 940, 8, '#000', 'opacity=".25"')).join('')}
+    ${R(820, 640, 260, 120, dawn ? '#5a5a54' : '#0c0e12')}${R(780, 610, 340, 30, dawn ? '#8a8478' : '#1a1c20')}
+    ${R(840, 40, 220, 60, dawn ? '#e8e4dc' : '#1a1c20', 'rx="8"')}${T(950, 84, 36, dawn ? '#a02a2a' : '#c84a4a', 'โรงพยาบาล', 'text-anchor="middle"')}
+    ${R(1450, 380, 70, 70, '#c84a4a', 'rx="6"')}${R(1475, 390, 20, 50, '#f2f2f2')}${R(1460, 405, 50, 20, '#f2f2f2')}
+    ${R(-96, 760, LW, 440, dawn ? '#6a6a62' : '#0c0e10')}<path d="M300,1190 L860,760 L1060,760 L1620,1190 Z" fill="${dawn ? '#8a867c' : '#16181c'}"/>
+    ${[200, 1720].map((x) => `${R(x, 520, 14, 260, '#1a1a1a')}<circle cx="${x + 7}" cy="520" r="18" fill="${dawn ? '#8a8a7a' : '#ffe8b0'}"/>`).join('')}`;
+  return {
+    layers: [{ id: 'far', depth: 0.25, svg: far }, { id: 'bld', depth: 0.65, svg: bld }, 'ACTORS'],
+    tint: dawn ? { color: '#4a3a5a', op: 0.12 } : { color: '#0a1428', op: 0.3 },
+    lights: dawn ? [{ x: 1700, y: 300, r: 1000, color: '#ffc8a0', op: 0.25 }] : [{ id: 'lamp', x: 207, y: 520, r: 300, color: '#ffe0a0', op: 0.25 }, { id: 'lamp', x: 1727, y: 520, r: 300, color: '#ffe0a0', op: 0.25, flicker: 0.3 }, { x: 1150, y: 320, r: 200, color: '#c8ffe8', op: 0.2, flicker: 0.5 }],
+    fx: { dust: 10, fog: dawn ? 0.1 : 0.2 }, shadows: true,
+  };
+}
+function nurseStation({ dark = false, call = false } = {}) { // the night nurses' counter: call-light board, clock, phone
+  const back = `${FONT()}${R(-96, -54, LW, 1250, dark ? '#5a6a64' : '#a8c0b4')}${Array.from({ length: 22 }, (_, i) => R(-96, 300 + i * 40, LW, 2, '#000', 'opacity=".08"')).join('')}
+    ${R(-96, 760, LW, 440, dark ? '#3a403e' : '#7a8a84')}
+    ${R(260, 140, 600, 300, '#2a2e30', 'rx="10"')}${T(560, 196, 34, '#e8e8e8', 'ไฟเรียกพยาบาล', 'text-anchor="middle"')}
+    ${[401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412].map((n, i) => { const x = 300 + (i % 6) * 92, y = 240 + Math.floor(i / 6) * 90, on = call && n === 412;
+      return `${R(x, y, 74, 64, on ? '#ff4a3a' : '#4a4e50', 'rx="6"')}${T(x + 37, y + 44, 26, on ? '#fff' : '#9a9ea0', n, 'text-anchor="middle"')}`; }).join('')}
+    <circle cx="1300" cy="250" r="100" fill="#f2f2ee" stroke="#2a2a2a" stroke-width="12"/><path d="M1300,250 L1300,175 M1300,250 L1300,330" stroke="#2a2a2a" stroke-width="12" stroke-linecap="round"/>
+    ${R(1500, 160, 260, 340, '#e8e4d8', 'rx="6"')}${[220, 270, 320, 370, 420].map((y) => R(1530, y, 200, 10, '#5a5a5a', 'opacity=".35"')).join('')}`;
+  const desk = `${R(-96, 860, LW, 340, dark ? '#6a6058' : '#c8bca8')}${R(-96, 840, LW, 30, dark ? '#8a8078' : '#e8dcc8')}
+    ${R(1300, 790, 160, 60, '#2a2a2a', 'rx="10"')}<path d="M1310,790 q70,-60 140,0" stroke="#2a2a2a" stroke-width="18" fill="none"/>${R(500, 800, 200, 40, '#f2efe6')}`;
+  return {
+    layers: [{ id: 'back', depth: 0.6, svg: back }, 'ACTORS', { id: 'desk', depth: 0.9, svg: desk }],
+    tint: dark ? { color: '#0a1428', op: 0.5 } : { color: '#102028', op: 0.25 },
+    lights: [{ id: 'lamp', x: 960, y: 60, r: 900, color: '#e8fff0', op: dark ? 0.08 : 0.16, flicker: dark ? 0.4 : 0.05 }, ...(call ? [{ x: 830, y: 360, r: 200, color: '#ff3a2a', op: 0.4, flicker: 0.3 }] : [])],
+    fx: { dust: 12, fog: dark ? 0.15 : 0 }, shadows: true,
+  };
+}
+function wardHall({ mode = 'lit' } = {}) { // a long hospital corridor with a gurney and room signs; 'dark' or 'red' (exit-sign glow)
+  const dark = mode !== 'lit', red = mode === 'red';
+  let doors = '';
+  for (let k = 0; k < 5; k++) { const t = k / 5, xl = 60 + t * 640, xr = 1860 - t * 640, h = 620 * (1 - t * 0.75), top = 200 + t * 280, w = 110 * (1 - t * 0.7);
+    doors += `<path d="M${xl},${top} L${xl + w},${top + 20 * (1 - t)} L${xl + w},${top + h - 20 * (1 - t)} L${xl},${top + h} Z" fill="#5a7a8a"/><path d="M${xr},${top} L${xr - w},${top + 20 * (1 - t)} L${xr - w},${top + h - 20 * (1 - t)} L${xr},${top + h} Z" fill="#5a7a8a"/>`; }
+  const back = `${R(-96, -54, LW, 1250, '#9ab0a8')}
+    <path d="M-96,-54 L800,420 L1120,420 L2016,-54 Z" fill="#e0e6e0"/>
+    <path d="M-96,1190 L800,640 L1120,640 L2016,1190 Z" fill="#8a9a96"/><path d="M-96,1190 L800,640 L1120,640 L2016,1190" stroke="#f2f2ee" stroke-width="3" opacity=".2" fill="none"/>
+    <path d="M-96,-54 L800,420 L800,640 L-96,1190 Z" fill="#b8ccc4"/><path d="M2016,-54 L1120,420 L1120,640 L2016,1190 Z" fill="#b0c4bc"/>
+    <path d="M-96,820 L800,600 M2016,820 L1120,600" stroke="#5a8a7a" stroke-width="16" opacity=".7"/>
+    ${R(800, 420, 320, 220, dark ? '#05060a' : '#2a3438')}${R(910, 470, 100, 40, red ? '#ff3a2a' : '#3aaa5a', 'rx="4"')}
+    ${doors}
+    ${[0, 1, 2, 3].map((k) => { const t = k / 4, y = -20 + t * 400, w = 200 * (1 - t * 0.8); return R(960 - w / 2, y, w, 18 * (1 - t * 0.6), dark && k !== 1 ? '#6a7078' : '#f4fff6', 'rx="6"'); }).join('')}
+    ${R(1300, 700, 300, 60, '#e8eeee', 'rx="8"')}${R(1310, 760, 10, 120, '#6a6a6a')}${R(1580, 760, 10, 120, '#6a6a6a')}<circle cx="1315" cy="890" r="14" fill="#2a2a2a"/><circle cx="1585" cy="890" r="14" fill="#2a2a2a"/>`;
+  return {
+    layers: [{ id: 'back', depth: 0.7, svg: back }, 'ACTORS'],
+    tint: red ? { color: '#3a0a0a', op: 0.55 } : dark ? { color: '#0c1228', op: 0.6 } : { color: '#1e2a36', op: 0.3 },
+    lights: red ? [{ x: 960, y: 490, r: 500, color: '#ff3a2a', op: 0.35, flicker: 0.2 }] : dark ? [{ id: 'lamp', x: 960, y: 80, r: 500, color: '#e8fff0', op: 0.18, flicker: 0.45 }] : [{ id: 'lamp', x: 960, y: 100, r: 1000, color: '#f0fff4', op: 0.14, flicker: 0.05 }],
+    fx: { dust: 20, fog: dark ? 0.2 : 0 }, shadows: true,
+  };
+}
+function liftDoor({ floor = 'G', open = false } = {}) { // old elevator doors with a dial indicator above
+  const back = `${FONT()}${R(-96, -54, LW, 1250, '#a8b8b0')}${R(-96, 860, LW, 340, '#6a7672')}
+    ${R(560, 120, 800, 760, '#5a5e60')}${R(600, 260, 720, 620, open ? '#0a0c0e' : '#9aa4a8')}
+    ${open ? `${R(600, 260, 90, 620, '#8a949a')}${R(1230, 260, 90, 620, '#8a949a')}${R(690, 860, 540, 20, '#3a3a3a')}` : `<path d="M960,260 V880" stroke="#5a6266" stroke-width="8"/>${R(600, 260, 720, 620, 'none', 'stroke="#6a7276" stroke-width="10"')}`}
+    <path d="M800,220 a160,160 0 0,1 320,0" fill="#2a2a2a"/>${T(960, 206, 44, floor === '4' ? '#ff5a4a' : '#ffd890', floor, 'text-anchor="middle"')}
+    ${['G', '1', '2', '3', '4', '5'].map((f, i) => { const a = Math.PI + (i / 5) * Math.PI; return `<circle cx="${960 + Math.cos(a) * 130}" cy="${220 + Math.sin(a) * 130}" r="6" fill="${f === floor ? '#ffd890' : '#6a6a6a'}"/>`; }).join('')}
+    ${R(1420, 480, 80, 160, '#c8ccc8', 'rx="8"')}<circle cx="1460" cy="530" r="20" fill="#e8e4d8"/><circle cx="1460" cy="590" r="20" fill="#e8e4d8"/>
+    ${R(220, 300, 220, 120, '#f2efe6', 'rx="6"')}${T(330, 375, 50, '#2a2a2a', 'ชั้น ' + (floor === 'G' ? 'G' : floor), 'text-anchor="middle"')}`;
+  return {
+    layers: [{ id: 'back', depth: 0.65, svg: back }, 'ACTORS'],
+    tint: floor === '4' ? { color: '#0a1428', op: 0.55 } : { color: '#102028', op: 0.3 },
+    lights: [{ id: 'lamp', x: 960, y: 40, r: 800, color: '#e8fff0', op: 0.15, flicker: floor === '4' ? 0.45 : 0.08 }, { x: 960, y: 200, r: 200, color: floor === '4' ? '#ff5a4a' : '#ffd890', op: 0.3 }],
+    fx: { dust: 14, fog: floor === '4' ? 0.2 : 0 }, shadows: true,
+  };
+}
+function liftPanel({ lit = '' } = {}) { // close on the brass button panel; the 4 button is covered with tape
+  const btn = (f, x, y) => { const on = lit === f; return `<circle cx="${x}" cy="${y}" r="62" fill="#8a7a4a"/><circle cx="${x}" cy="${y}" r="50" fill="${on ? '#ffe8a0' : '#e8e4d8'}"/>${T(x, y + 20, 56, on ? '#a0402a' : '#3a3a3a', f, 'text-anchor="middle"')}${f === '4' ? `<path d="M${x - 80},${y - 40} L${x + 80},${y + 40}" stroke="#d8d0a8" stroke-width="40" opacity="${on ? 0.4 : 0.95}"/>` : ''}`; };
+  const back = `${FONT()}${R(-96, -54, LW, 1250, '#6a7072')}${Array.from({ length: 12 }, (_, i) => R(-96 + i * 180, -54, 4, 1250, '#000', 'opacity=".12"')).join('')}
+    ${R(640, 60, 640, 960, '#c8a860', 'rx="20"')}${R(670, 90, 580, 900, '#b8984e', 'rx="14"')}
+    ${[['5', 820, 220], ['4', 1100, 220], ['3', 820, 440], ['2', 1100, 440], ['1', 820, 660], ['G', 1100, 660]].map(([f, x, y]) => btn(f, x, y)).join('')}
+    ${R(760, 830, 400, 90, '#3a3a3a', 'rx="10"')}${T(960, 890, 40, '#e8e4d8', '◀ ▶', 'text-anchor="middle"')}`;
+  return {
+    layers: [{ id: 'back', depth: 0.6, svg: back }, 'ACTORS'],
+    tint: { color: '#102028', op: 0.3 },
+    lights: [{ id: 'lamp', x: 960, y: 0, r: 900, color: '#e8fff0', op: 0.15, flicker: 0.2 }, ...(lit ? [{ x: lit === '4' ? 1100 : 820, y: lit === '4' ? 220 : 660, r: 180, color: '#ffe8a0', op: 0.4 }] : [])],
+    fx: { dust: 10 }, shadows: false,
+  };
+}
+function wardRoom({ dark = false, shadow = false } = {}) { // a six-bed ward with curtains; the last curtain drawn
+  const back = `${R(-96, -54, LW, 1250, dark ? '#4a5a56' : '#b8ccc4')}${R(-96, 780, LW, 420, dark ? '#3a4442' : '#8a9a96')}
+    ${R(760, 120, 400, 300, dark ? '#0a1020' : '#4a6a8a')}${R(760, 120, 400, 300, 'none', 'stroke="#e8eeec" stroke-width="18"')}<path d="M960,120 V420" stroke="#e8eeec" stroke-width="12"/>
+    ${[160, 560, 1360].map((x) => `${R(x - 20, 500, 40, 140, '#d8dcdc')}${R(x - 150, 620, 300, 90, '#e8eeee', 'rx="12"')}${R(x - 150, 600, 90, 40, '#f8f8f4', 'rx="14"')}${R(x - 140, 710, 10, 120, '#8a8a8a')}${R(x + 130, 710, 10, 120, '#8a8a8a')}`).join('')}
+    <path d="M1540,180 H2016" stroke="#9aa0a0" stroke-width="8"/>
+    ${Array.from({ length: 8 }, (_, i) => `<path d="M${1560 + i * 56},186 q28,300 0,640 h56 q-28,-340 0,-640 Z" fill="${dark ? '#7a9a92' : '#a8d0c4'}" opacity=".96"/>`).join('')}
+    ${shadow ? `<g opacity=".85" filter="url(#b3)"><ellipse cx="1760" cy="520" rx="70" ry="80" fill="#0a0e10"/><path d="M1670,820 L1690,600 Q1760,560 1830,600 L1850,820 Z" fill="#0a0e10"/></g>` : ''}`;
+  return {
+    layers: [{ id: 'back', depth: 0.65, svg: back }, 'ACTORS'],
+    tint: dark ? { color: '#0a1428', op: 0.55 } : { color: '#102028', op: 0.2 },
+    lights: dark ? [{ x: 960, y: 260, r: 600, color: '#a8c0e8', op: 0.18 }, { x: 1760, y: 500, r: 300, color: '#c8ffe8', op: 0.15, flicker: 0.4 }] : [{ id: 'lamp', x: 960, y: 60, r: 1000, color: '#f0fff4', op: 0.16 }],
+    fx: { dust: 12, fog: dark ? 0.18 : 0 }, shadows: true,
+  };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -1558,4 +1664,22 @@ export const LOCATIONS = {
   noodle_street_dusk: () => noodleStreet({ time: 'dusk' }),
   padthai: () => padthaiTable(),
   restaurant: () => thaiRestaurant(),
+  hosp: () => hospExt(),
+  hosp_dawn: () => hospExt({ time: 'dawn' }),
+  nurse: () => nurseStation(),
+  nurse_dark: () => nurseStation({ dark: true }),
+  nurse_call: () => nurseStation({ dark: true, call: true }),
+  hall_ward: () => wardHall(),
+  hall_ward_dark: () => wardHall({ mode: 'dark' }),
+  hall_ward_red: () => wardHall({ mode: 'red' }),
+  lift: () => liftDoor(),
+  lift_open: () => liftDoor({ open: true }),
+  lift_4: () => liftDoor({ floor: '4' }),
+  lift_4_open: () => liftDoor({ floor: '4', open: true }),
+  panel: () => liftPanel(),
+  panel_g: () => liftPanel({ lit: 'G' }),
+  panel_4: () => liftPanel({ lit: '4' }),
+  ward: () => wardRoom(),
+  ward_dark: () => wardRoom({ dark: true }),
+  ward_shadow: () => wardRoom({ dark: true, shadow: true }),
 };
