@@ -2576,6 +2576,39 @@ function nazca({ mode = 'ground' } = {}) { // ground (eye level) / aerial (top-d
   };
 }
 
+
+// ---- EP42 sugarcane hut kit ----
+function caneField({ mode = 'day' } = {}) { // day / dusk / night (hut lantern) / light (a lantern moving deep in the cane) / dawn / inside (inside the hut looking out)
+  const dusk = mode === 'dusk', night = mode === 'night' || mode === 'light' || mode === 'inside', dawn = mode === 'dawn', inside = mode === 'inside', light = mode === 'light';
+  const skyC = night ? [[0, '#0a0e20'], [1, '#2a3048']] : dusk ? [[0, '#3d2a4a'], [0.5, '#c46a4a'], [1, '#f2b27a']] : dawn ? [[0, '#6a7aa0'], [1, '#f2c8a0']] : [[0, '#6ab0e8'], [1, '#f4f0e0']];
+  const cane = (y, h, col, col2, seed, gap = 0) => Array.from({ length: 70 }, (_, i) => { const x = -96 + i * 31 + ((i * seed) % 13); if (gap && x > 860 && x < 1060) return ''; const hh = h + ((i * seed * 7) % 60); return `<path d="M${x},${y} L${x + ((i % 3) - 1) * 8},${y - hh}" stroke="${col}" stroke-width="9"/><path d="M${x},${y - hh * 0.7} q-60,10 -90,60 M${x},${y - hh * 0.85} q60,0 90,50 M${x},${y - hh} q-40,-30 -70,-10" stroke="${col2}" stroke-width="10" fill="none" stroke-linecap="round"/>`; }).join('');
+  const nc = night ? ['#1e2a22', '#2a3a2c'] : dusk ? ['#4a4a2a', '#5a6a2a'] : dawn ? ['#5a6a3a', '#7a8a4a'] : ['#7a8a3a', '#5a9a3a'];
+  const far = `${grad('sky', skyC)}${FULL('url(#sky)')}${night ? Array.from({ length: 50 }, (_, i) => `<circle cx="${(i * 197) % 2100 - 90}" cy="${(i * 89) % 420}" r="${1 + (i % 2)}" fill="#fff" opacity=".6"/>`).join('') : ''}
+    <g filter="url(#b3)">${cane(560, 160, nc[0], nc[0], 7)}</g>${light ? '<circle cx="460" cy="500" r="14" fill="#ffb040"/><circle cx="460" cy="500" r="44" fill="#ffb040" opacity=".25"/>' : ''}`;
+  if (inside) {
+    const mid = `${R(-96, -54, LW, 1200, '#1a120c')}${Array.from({ length: 30 }, (_, i) => R(-96 + i * 72, -54, 8, 1200, '#120c08')).join('')}
+      <rect x="560" y="180" width="800" height="440" fill="#0a0e1a"/>${Array.from({ length: 26 }, (_, i) => `<path d="M${575 + i * 30},620 L${580 + i * 30},${380 + (i * 37) % 120}" stroke="#141c16" stroke-width="8"/>`).join('')}${R(560, 180, 800, 440, 'none', 'stroke="#2a1a10" stroke-width="30"')}
+      ${R(940, 180, 30, 440, '#2a1a10')}${R(-96, 860, LW, 340, '#2a1c12')}${Array.from({ length: 10 }, (_, i) => R(-96, 880 + i * 32, LW, 4, '#1a100a')).join('')}
+      <path d="M300,40 L300,120" stroke="#5a4a3a" stroke-width="4"/><path d="M276,120 L324,120 L316,190 L284,190 Z" fill="#c89a4a" opacity=".9"/><circle cx="300" cy="160" r="18" fill="#ffd070"/>
+      <path d="M1450,860 L1500,300 L1880,300 L1920,860" fill="#e8e4d8" opacity=".07"/>${Array.from({ length: 14 }, (_, i) => `<path d="M${1480 + i * 30},300 L${1460 + i * 34},860" stroke="#c8c4b8" stroke-width="2" opacity=".25"/>`).join('')}`;
+    return { layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'mid', depth: 0.9, svg: mid }, 'ACTORS'], tint: { color: '#0a0c20', op: 0.18 }, lights: [{ x: 300, y: 160, r: 700, color: '#ffb040', op: 0.3, flicker: 0.2 }], fx: { dust: 15 }, shadows: false };
+  }
+  const wood = night ? '#2a1e16' : dusk ? '#5a3a24' : '#8a6a40', wood2 = night ? '#1a120c' : '#5a4024';
+  const hut = `<g transform="translate(1420,900)">${[-220, -60, 100, 220].map((x) => R(x, -330, 20, 330, wood2)).join('')}${R(-250, -340, 500, 26, wood2)}
+    ${R(-230, -620, 460, 280, wood, `stroke="${wood2}" stroke-width="6"`)}${Array.from({ length: 10 }, (_, i) => R(-230 + i * 46, -620, 4, 280, wood2)).join('')}
+    <path d="M-300,-600 L0,-780 L300,-600 Z" fill="${night ? '#2a2414' : '#b8a060'}" stroke="${wood2}" stroke-width="6"/>${Array.from({ length: 12 }, (_, i) => `<path d="M${-280 + i * 48},-605 l20,-${30 + (i % 3) * 10}" stroke="${night ? '#3a3420' : '#8a7a40'}" stroke-width="5"/>`).join('')}
+    ${R(-150, -560, 140, 150, night ? '#ffb040' : '#2a1a10')}${night ? R(-150, -560, 140, 150, '#c87020', 'opacity=".4"') : ''}
+    ${Array.from({ length: 7 }, (_, i) => R(150 - i * 26, -330 + i * 47, 120, 10, wood2)).join('')}<path d="M140,-330 L330,0 M260,-330 L450,0" stroke="${wood2}" stroke-width="10"/></g>`;
+  const mid = `${cane(760, 300, nc[1], nc[1], 11, 1)}${grad('gr', night ? [[0, '#2a2820'], [1, '#1a1812']] : [[0, '#c8a878'], [1, '#a88858']])}${R(-96, 860, LW, 340, 'url(#gr)')}
+    <path d="M860,760 L1060,760 L1300,1200 L620,1200 Z" fill="${night ? '#24201a' : '#d8b888'}"/>${hut}`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'mid', depth: 0.8, svg: mid }, 'ACTORS'],
+    tint: night ? { color: '#0a0c20', op: 0.2 } : dusk ? { color: '#4a2030', op: 0.15 } : dawn ? { color: '#f0a070', op: 0.08 } : { color: '#f0e0c0', op: 0.04 },
+    lights: night ? [{ x: 1350, y: 420, r: 450, color: '#ffb040', op: 0.25, flicker: 0.2 }, ...(light ? [{ x: 460, y: 500, r: 300, color: '#ffb040', op: 0.35, flicker: 0.3 }] : [])] : [{ x: 1600, y: dusk ? 450 : 150, r: 900, color: dusk ? '#ffb060' : '#fff0d0', op: 0.22 }],
+    fx: { dust: night ? 15 : 30 }, shadows: !night,
+  };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -2898,4 +2931,10 @@ export const LOCATIONS = {
   nz_dig: () => nazca({ mode: 'dig' }),
   nz_bird: () => nazca({ mode: 'aerial' }),
   nz_monkey: () => nazca({ mode: 'aerial2' }),
+  cane: () => caneField(),
+  cane_dusk: () => caneField({ mode: 'dusk' }),
+  cane_night: () => caneField({ mode: 'night' }),
+  cane_light: () => caneField({ mode: 'light' }),
+  cane_dawn: () => caneField({ mode: 'dawn' }),
+  cane_hut: () => caneField({ mode: 'inside' }),
 };
