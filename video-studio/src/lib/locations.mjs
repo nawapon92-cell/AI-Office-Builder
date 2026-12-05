@@ -2315,6 +2315,7 @@ function tableTop({ mode = 'spoonfork' } = {}) { // top-down view of a meal: spo
   if (mode === 'spoonfork' || mode === 'all') mid += `${plate(960, 560, 420)}${rice(960, 560, 420)}${curry(960, 560, 420)}${fork(440, 640, -8)}${spoon(1480, 640, 8)}`;
   if (mode === 'hands') mid += `<circle cx="960" cy="560" r="380" fill="#3a7a3a"/><circle cx="960" cy="560" r="330" fill="#5a9a4a"/>${rice(960, 560, 400)}${curry(960, 560, 400)}<ellipse cx="760" cy="760" rx="70" ry="40" fill="#f2f0e8"/><g transform="translate(1440,900)"><path d="M-80,40 C-90,-40 -40,-90 0,-80 C40,-90 90,-40 80,40 Z" fill="#d29a6a"/>${[-50, -18, 14, 46].map((dx, i) => `<rect x="${dx - 14}" y="${-170 + Math.abs(i - 1.5) * 18}" width="28" height="110" rx="14" fill="#d29a6a"/>`).join('')}</g>`;
   if (mode === 'knife') mid += `${plate(960, 560, 420)}<ellipse cx="960" cy="560" rx="240" ry="170" fill="#7a3a24"/><path d="M820,540 q140,-60 280,0" stroke="#5a2a14" stroke-width="10" fill="none"/>${fork(440, 640, -8)}${knife(1480, 640, 8)}`;
+  if (mode === 'guava') mid += `${plate(960, 560, 420)}${Array.from({ length: 7 }, (_, i) => { const a = (i / 7) * Math.PI * 2, x = 960 + Math.cos(a) * 220, y = 560 + Math.sin(a) * 200; return `<g transform="translate(${x},${y}) rotate(${(a * 180) / Math.PI + 90})"><path d="M-60,0 C-60,-70 60,-70 60,0 Z" fill="#a8d060" stroke="#6a9a3a" stroke-width="6"/><path d="M-48,-4 C-48,-54 48,-54 48,-4 Z" fill="#f2f6e0"/></g>`; }).join('')}<circle cx="960" cy="560" r="70" fill="#f2ece0" stroke="#c8402a" stroke-width="8"/><circle cx="960" cy="560" r="54" fill="#d8c8b8"/>${Array.from({ length: 12 }, (_, i) => `<circle cx="${930 + (i % 4) * 20}" cy="${535 + Math.floor(i / 4) * 22}" r="5" fill="#c8402a"/>`).join('')}<g transform="translate(1520,520)"><circle r="120" fill="#a8d060" stroke="#6a9a3a" stroke-width="8"/><path d="M-10,-120 l10,-30 l14,30" fill="#5a4a2a"/></g>`;
   if (mode === 'chopsticks') mid += `<circle cx="960" cy="580" r="300" fill="#f2f0e8" stroke="#b83a2a" stroke-width="16"/><circle cx="960" cy="580" r="250" fill="#d8a050"/>${Array.from({ length: 10 }, (_, i) => `<path d="M${760 + i * 40},${470 + (i % 3) * 30} q40,80 0,180" stroke="#f6e8b0" stroke-width="10" fill="none"/>`).join('')}<circle cx="880" cy="520" r="40" fill="#e8a8a0"/><circle cx="1040" cy="640" r="36" fill="#5a9a3a"/>${chop(1360, 560, 18)}`;
   return {
     layers: [{ id: 'far', depth: 0.6, svg: wood }, { id: 'mid', depth: 0.9, svg: mid }, 'ACTORS'],
@@ -2779,4 +2780,5 @@ export const LOCATIONS = {
   sk_yard_night: () => songkranYard({ time: 'night' }),
   sk_photos: () => photoWall(),
   sk_photos_empty: () => photoWall({ mode: 'empty' }),
+  tt_guava: () => tableTop({ mode: 'guava' }),
 };
