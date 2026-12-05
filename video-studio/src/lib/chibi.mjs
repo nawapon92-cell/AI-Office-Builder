@@ -154,6 +154,8 @@ function hat(c) {
       return `<path d="M-96,-220 C-100,-310 -20,-340 30,-330 C90,-320 104,-280 96,-220 Z" fill="${c.hatColor || '#e8d8b0'}"/><path d="M-96,-222 L-100,-150 L-76,-150 L-74,-220 M96,-222 L100,-150 L76,-150 L74,-220" fill="${c.hatColor || '#e8d8b0'}"/><path d="M-92,-236 Q0,-256 92,-236" stroke="${c.innerColor || '#3a5aa8'}" stroke-width="8" fill="none"/>`;
     case 'futou': // Ming official's black gauze hat with two stiff side wings
       return `<path d="M-90,-230 C-96,-300 96,-300 90,-230 Z" fill="${c.hatColor || '#1a1a1a'}"/><path d="M-60,-290 C-60,-330 60,-330 60,-290 Z" fill="${c.hatColor || '#1a1a1a'}"/><path d="M-90,-262 L-170,-280 L-172,-262 L-90,-248 M90,-262 L170,-280 L172,-262 L90,-248" fill="${c.hatColor || '#1a1a1a'}" stroke="${c.hatColor || '#1a1a1a'}" stroke-width="6"/>`;
+    case 'mongol': // Mongol fur-trimmed hat with a pointed top
+      return `<path d="M-100,-235 C-100,-310 -40,-345 0,-365 C40,-345 100,-310 100,-235 Z" fill="${c.hatColor || '#8a2a2a'}"/><path d="M-108,-250 C-60,-222 60,-222 108,-250 L108,-222 C60,-198 -60,-198 -108,-222 Z" fill="${c.innerColor || '#6a4a2a'}"/><circle cy="-362" r="10" fill="#d9a531"/>`;
     case 'helmet_thai': // conical lacquered helmet
       return `<path d="M-96,-232 C-90,-310 -40,-330 0,-372 C40,-330 90,-310 96,-232 Q0,-256 -96,-232 Z" fill="${c.hatColor || '#5a2a22'}" stroke="#2a1410" stroke-width="3"/><path d="M-96,-234 Q0,-258 96,-234" stroke="#d9a531" stroke-width="7" fill="none"/>`;
     default: return '';

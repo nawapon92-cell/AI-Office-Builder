@@ -2477,6 +2477,40 @@ function photoWall({ mode = 'normal' } = {}) { // wooden wall with old family ph
   return { layers: [{ id: 'far', depth: 0.5, svg: far }, 'ACTORS'], tint: { color: '#2a1a10', op: empty ? 0.3 : 0.15 }, lights: [{ x: 960, y: 400, r: 800, color: '#ffd8a0', op: 0.25, flicker: empty ? 0.2 : 0.05 }], fx: { dust: 20 }, shadows: false };
 }
 
+
+// ---- EP39 Genghis Khan kit ----
+function steppe({ mode = 'day' } = {}) { // endless grassland with gers; dusk; camp (many gers + banners); winter (snow)
+  const dusk = mode === 'dusk', camp = mode === 'camp', winter = mode === 'winter';
+  const far = `${grad('sky', dusk ? [[0, '#3a2a5a'], [0.6, '#d0705a'], [1, '#f2b070']] : winter ? [[0, '#5a6a80'], [1, '#a8b4c0']] : [[0, '#3a8ad8'], [1, '#e0ecf4']])}${FULL('url(#sky)')}
+    <g filter="url(#b3)">${ridge(141, 520, 110, dusk ? '#5a3a5a' : winter ? '#7a8698' : '#8aa0b0')}</g>`;
+  const ger = (x, y, k) => `<g transform="translate(${x},${y}) scale(${k})"><path d="M-90,0 L-90,-70 L90,-70 L90,0 Z" fill="${winter ? '#e8e8e4' : '#f2ece0'}" stroke="#8a7a60" stroke-width="4"/><path d="M-100,-70 Q0,-140 100,-70 Z" fill="${winter ? '#f2f2f2' : '#e8e0cc'}" stroke="#8a7a60" stroke-width="4"/>${R(-20, -50, 40, 50, '#b8402a')}<path d="M-90,-50 L90,-50" stroke="#b8402a" stroke-width="5"/></g>`;
+  const banner = (x, y) => `<path d="M${x},${y} L${x},${y - 260}" stroke="#3a2a1a" stroke-width="7"/>${Array.from({ length: 9 }, (_, i) => `<path d="M${x - 30 + i * 7},${y - 260} q${-6 + i * 1.5},40 ${-4 + i},80" stroke="#f2efe6" stroke-width="6" fill="none"/>`).join('')}<circle cx="${x}" cy="${y - 266}" r="10" fill="#d9a531"/>`;
+  const ground = `${grad('gr', dusk ? [[0, '#6a6a3a'], [1, '#4a4a2a']] : winter ? [[0, '#c8d0dc'], [1, '#9aa6b4']] : [[0, '#8ab05a'], [1, '#6a9040']])}${R(-96, 600, LW, 600, 'url(#gr)')}
+    ${camp ? `${Array.from({ length: 3 }, (_, r) => Array.from({ length: 10 - r * 2 }, (_, i) => ger(-20 + i * (220 + r * 60) + r * 100, 660 + r * 90, 0.5 + r * 0.3)).join('')).join('')}${banner(1500, 900)}${banner(400, 880)}` : `${ger(1500, 820, 1.0)}${ger(1780, 760, 0.6)}`}
+    ${Array.from({ length: 30 }, (_, i) => `<path d="M${(i * 173) % 2100 - 60},${880 + (i * 37) % 300} l6,-20 l6,20" stroke="${winter ? '#b8c0c8' : '#5a7a30'}" stroke-width="4" fill="none"/>`).join('')}`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'ground', depth: 0.8, svg: ground }, 'ACTORS'],
+    tint: dusk ? { color: '#4a2030', op: 0.14 } : winter ? { color: '#2a3a5a', op: 0.12 } : { color: '#f0e0c0', op: 0.04 },
+    lights: [{ x: 1600, y: dusk ? 450 : 150, r: 900, color: dusk ? '#ffb060' : '#fff0d0', op: 0.22 }], fx: { dust: winter ? 60 : 30 }, shadows: true,
+  };
+}
+export const EU = (lon, lat) => [Math.round((lon - 10) * 15.6), Math.round((60 - lat) * 25)];
+function mapEurasia({ phase = 1 } = {}) { // Eurasia 10E–135E, 60N–17N with the empire spreading: phase 1 (1206), 2 (1227), 3 (1279)
+  const P = (a) => a.map(([lo, la]) => EU(lo, la).join(',')).join(' ');
+  const LAND = [[10, 60], [135, 60], [135, 40], [129, 35], [126, 37], [125, 40], [121, 39], [122, 37], [119, 35], [121, 31], [122, 30], [120, 26], [116, 23], [110, 21], [108, 21.5], [106, 20], [109, 15], [109, 11], [105, 9], [103, 10.5], [101, 13], [100, 13.5], [100, 17], [94, 17], [92, 22], [88, 22], [86, 20], [80, 15], [80, 10], [77, 8], [76, 10], [73, 17], [72, 21], [68, 23.5], [62, 25], [57, 25.6], [56, 27], [52, 28], [50, 30], [48, 30], [48, 29], [50, 26.5], [51, 24], [55, 24.5], [56, 24], [59, 22.5], [56, 18], [52, 16.5], [45, 13], [43, 13], [39, 22], [35, 28], [34.5, 29.5], [33, 31], [35, 33], [36, 36], [30, 36.5], [27, 37], [26, 40], [29, 41], [28, 43], [30, 45], [33, 45], [37, 47], [33, 46.5], [30, 46.5], [28, 44], [27, 42], [23, 40], [20, 42], [19, 41], [16, 41], [18, 40], [16, 38], [12, 44], [10, 44]];
+  const EMP = {
+    1: [[90, 50], [118, 50], [122, 46], [112, 42], [100, 42], [90, 45]],
+    2: [[50, 52], [80, 55], [118, 52], [126, 46], [118, 38], [104, 36], [90, 38], [75, 35], [62, 30], [52, 38], [46, 45]],
+    3: [[24, 55], [50, 57], [80, 56], [120, 54], [133, 46], [126, 37], [121, 30], [118, 22], [108, 21], [100, 22], [94, 28], [84, 30], [70, 32], [62, 26], [52, 28], [44, 32], [36, 37], [38, 42], [30, 46]],
+  };
+  const sea = `${grad('sea', [[0, '#a9c3c0'], [1, '#8fb0ae']])}${FULL('url(#sea)')}`;
+  const land = `<polygon points="${P(LAND)}" fill="#e6d3a8" stroke="#6a5232" stroke-width="5" stroke-linejoin="round"/><polygon points="${P([[46.5, 37], [54, 37], [54, 41], [50, 46.8], [47, 45], [49, 42]])}" fill="#a9c3c0" stroke="#6a5232" stroke-width="4"/>
+    <polygon points="${P(EMP[phase])}" fill="#b23a2a" opacity=".35" stroke="#8a1a1a" stroke-width="6" stroke-dasharray="14 10"/>
+    ${FONT()}${[[106, 47.9, 'คาราโครัม'], [116.4, 39.9, 'ปักกิ่ง'], [44.4, 33.3, 'แบกแดด'], [37.6, 55.7, 'มอสโก'], [66.9, 39.6, 'ซามาร์คันด์']].map(([lo, la, n]) => { const [x, y] = EU(lo, la); return `<circle cx="${x}" cy="${y}" r="14" fill="#3a2a1e" stroke="#f6ecd2" stroke-width="5"/><text x="${x + 20}" y="${y + 14}" font-family="Kanit" font-weight="700" font-size="44" fill="#2a1a10" stroke="#f6ecd2" stroke-width="9" paint-order="stroke">${n}</text>`; }).join('')}
+    <rect x="-80" y="-40" width="2080" height="1160" fill="none" stroke="#4a3220" stroke-width="16" opacity=".6"/>`;
+  return { layers: [{ id: 'sea', depth: 0.98, svg: sea }, { id: 'land', depth: 1.0, svg: land }, 'ACTORS'], tint: { color: '#5a3a20', op: 0.08 }, lights: [{ x: 960, y: 540, r: 1100, color: '#fff0d0', op: 0.12 }], fx: { dust: 15 }, shadows: false };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -2781,4 +2815,11 @@ export const LOCATIONS = {
   sk_photos: () => photoWall(),
   sk_photos_empty: () => photoWall({ mode: 'empty' }),
   tt_guava: () => tableTop({ mode: 'guava' }),
+  steppe: () => steppe(),
+  steppe_dusk: () => steppe({ mode: 'dusk' }),
+  steppe_camp: () => steppe({ mode: 'camp' }),
+  steppe_winter: () => steppe({ mode: 'winter' }),
+  eurasia_1: () => mapEurasia({ phase: 1 }),
+  eurasia_2: () => mapEurasia({ phase: 2 }),
+  eurasia_3: () => mapEurasia({ phase: 3 }),
 };
