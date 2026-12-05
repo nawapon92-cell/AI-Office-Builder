@@ -2300,6 +2300,28 @@ function tutorHall({ mode = 'hall' } = {}) { // 5th-floor corridor: doors 501–
   };
 }
 
+
+// ---- EP33 spoon & fork kit ----
+function tableTop({ mode = 'spoonfork' } = {}) { // top-down view of a meal: spoonfork / hands (banana-leaf tray, no cutlery) / knife (western steak set) / chopsticks (noodle bowl) / all
+  const wood = `${grad('wd', [[0, '#a87a4a'], [1, '#8a5a30']])}${FULL('url(#wd)')}${Array.from({ length: 9 }, (_, i) => `<path d="M-96,${60 + i * 130} C500,${40 + i * 130} 1400,${90 + i * 130} 2016,${60 + i * 130}" stroke="#6a4424" stroke-width="4" fill="none" opacity=".4"/>`).join('')}`;
+  const plate = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#f6f4ee" stroke="#d8d4c8" stroke-width="6"/><circle cx="${x}" cy="${y}" r="${r * 0.72}" fill="none" stroke="#e8e4d8" stroke-width="4"/>`;
+  const rice = (x, y, r) => `<ellipse cx="${x - r * 0.25}" cy="${y}" rx="${r * 0.42}" ry="${r * 0.36}" fill="#f8eccc" stroke="#d8c8a0" stroke-width="5"/>${Array.from({ length: 14 }, (_, i) => `<ellipse cx="${x - r * 0.25 + Math.cos(i) * r * 0.3}" cy="${y + Math.sin(i * 1.7) * r * 0.25}" rx="7" ry="3" fill="#e8e4d8"/>`).join('')}`;
+  const curry = (x, y, r) => `<ellipse cx="${x + r * 0.3}" cy="${y + 10}" rx="${r * 0.34}" ry="${r * 0.3}" fill="#c8802a"/>${Array.from({ length: 6 }, (_, i) => `<rect x="${x + r * 0.08 + (i % 3) * r * 0.14}" y="${y - r * 0.12 + Math.floor(i / 3) * r * 0.18}" width="${r * 0.1}" height="${r * 0.1}" rx="8" fill="${i % 2 ? '#7a9a3a' : '#e8c8a0'}"/>`).join('')}`;
+  const spoon = (x, y, rot) => `<g transform="translate(${x},${y}) rotate(${rot})"><ellipse cy="-150" rx="38" ry="56" fill="#d8dce0" stroke="#8a8e94" stroke-width="5"/><rect x="-9" y="-96" width="18" height="230" rx="9" fill="#d8dce0" stroke="#8a8e94" stroke-width="5"/></g>`;
+  const fork = (x, y, rot) => `<g transform="translate(${x},${y}) rotate(${rot})">${[-24, -8, 8, 24].map((dx) => `<rect x="${dx - 5}" y="-210" width="10" height="70" rx="5" fill="#d8dce0" stroke="#8a8e94" stroke-width="4"/>`).join('')}<path d="M-30,-150 L30,-150 L12,-100 L-12,-100 Z" fill="#d8dce0" stroke="#8a8e94" stroke-width="5"/><rect x="-9" y="-104" width="18" height="230" rx="9" fill="#d8dce0" stroke="#8a8e94" stroke-width="5"/></g>`;
+  const knife = (x, y, rot) => `<g transform="translate(${x},${y}) rotate(${rot})"><path d="M-12,-220 C20,-200 22,-120 14,-90 L-12,-90 Z" fill="#e8ecf0" stroke="#8a8e94" stroke-width="5"/><rect x="-12" y="-92" width="24" height="220" rx="10" fill="#3a2a1e"/></g>`;
+  const chop = (x, y, rot) => `<g transform="translate(${x},${y}) rotate(${rot})"><rect x="-8" y="-240" width="12" height="460" rx="5" fill="#c8a060"/><rect x="14" y="-240" width="12" height="460" rx="5" fill="#c8a060"/></g>`;
+  let mid = '';
+  if (mode === 'spoonfork' || mode === 'all') mid += `${plate(960, 560, 420)}${rice(960, 560, 420)}${curry(960, 560, 420)}${fork(440, 640, -8)}${spoon(1480, 640, 8)}`;
+  if (mode === 'hands') mid += `<circle cx="960" cy="560" r="380" fill="#3a7a3a"/><circle cx="960" cy="560" r="330" fill="#5a9a4a"/>${rice(960, 560, 400)}${curry(960, 560, 400)}<ellipse cx="760" cy="760" rx="70" ry="40" fill="#f2f0e8"/><g transform="translate(1440,900)"><path d="M-80,40 C-90,-40 -40,-90 0,-80 C40,-90 90,-40 80,40 Z" fill="#d29a6a"/>${[-50, -18, 14, 46].map((dx, i) => `<rect x="${dx - 14}" y="${-170 + Math.abs(i - 1.5) * 18}" width="28" height="110" rx="14" fill="#d29a6a"/>`).join('')}</g>`;
+  if (mode === 'knife') mid += `${plate(960, 560, 420)}<ellipse cx="960" cy="560" rx="240" ry="170" fill="#7a3a24"/><path d="M820,540 q140,-60 280,0" stroke="#5a2a14" stroke-width="10" fill="none"/>${fork(440, 640, -8)}${knife(1480, 640, 8)}`;
+  if (mode === 'chopsticks') mid += `<circle cx="960" cy="580" r="300" fill="#f2f0e8" stroke="#b83a2a" stroke-width="16"/><circle cx="960" cy="580" r="250" fill="#d8a050"/>${Array.from({ length: 10 }, (_, i) => `<path d="M${760 + i * 40},${470 + (i % 3) * 30} q40,80 0,180" stroke="#f6e8b0" stroke-width="10" fill="none"/>`).join('')}<circle cx="880" cy="520" r="40" fill="#e8a8a0"/><circle cx="1040" cy="640" r="36" fill="#5a9a3a"/>${chop(1360, 560, 18)}`;
+  return {
+    layers: [{ id: 'far', depth: 0.6, svg: wood }, { id: 'mid', depth: 0.9, svg: mid }, 'ACTORS'],
+    tint: { color: '#f0d8b0', op: 0.06 }, lights: [{ x: 960, y: 400, r: 900, color: '#fff0d0', op: 0.08 }], fx: { dust: 8 }, shadows: false,
+  };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -2574,4 +2596,8 @@ export const LOCATIONS = {
   tu_book_own: () => tutorDesk({ mode: 'book_own' }),
   tu_hall: () => tutorHall(),
   tu_lift: () => tutorHall({ mode: 'lift' }),
+  tt_spoonfork: () => tableTop(),
+  tt_hands: () => tableTop({ mode: 'hands' }),
+  tt_knife: () => tableTop({ mode: 'knife' }),
+  tt_chop: () => tableTop({ mode: 'chopsticks' }),
 };
