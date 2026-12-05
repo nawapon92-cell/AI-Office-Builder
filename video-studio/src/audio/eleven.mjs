@@ -34,6 +34,13 @@ export async function tts({ text, voiceId, modelId = 'eleven_multilingual_v2', s
   fs.mkdirSync(dir, { recursive: true });
   const d = await call(`/v1/text-to-speech/${voiceId}/with-timestamps?output_format=mp3_44100_128`, body);
   fs.writeFileSync(mp3, Buffer.from(d.audio_base64, 'base64'));
+  // Rarely the API returns minutes of trailing silence after the speech; cut the clip just after the last spoken character.
+  const lastEnd = Math.max(0, ...(d.alignment?.character_end_times_seconds || [0]));
+  if (lastEnd > 0 && probeDuration(mp3) > lastEnd + 2) {
+    const tmp = `${mp3}.tmp.mp3`;
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', mp3, '-t', String(lastEnd + 0.3), '-c:a', 'libmp3lame', '-b:a', '128k', '-ar', '44100', tmp]);
+    fs.renameSync(tmp, mp3);
+  }
   const out = { text, duration: probeDuration(mp3), alignment: d.alignment };
   fs.writeFileSync(meta, JSON.stringify(out));
   return { file: mp3, ...out };

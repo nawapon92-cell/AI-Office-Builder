@@ -2316,6 +2316,20 @@ function tableTop({ mode = 'spoonfork' } = {}) { // top-down view of a meal: spo
   if (mode === 'hands') mid += `<circle cx="960" cy="560" r="380" fill="#3a7a3a"/><circle cx="960" cy="560" r="330" fill="#5a9a4a"/>${rice(960, 560, 400)}${curry(960, 560, 400)}<ellipse cx="760" cy="760" rx="70" ry="40" fill="#f2f0e8"/><g transform="translate(1440,900)"><path d="M-80,40 C-90,-40 -40,-90 0,-80 C40,-90 90,-40 80,40 Z" fill="#d29a6a"/>${[-50, -18, 14, 46].map((dx, i) => `<rect x="${dx - 14}" y="${-170 + Math.abs(i - 1.5) * 18}" width="28" height="110" rx="14" fill="#d29a6a"/>`).join('')}</g>`;
   if (mode === 'knife') mid += `${plate(960, 560, 420)}<ellipse cx="960" cy="560" rx="240" ry="170" fill="#7a3a24"/><path d="M820,540 q140,-60 280,0" stroke="#5a2a14" stroke-width="10" fill="none"/>${fork(440, 640, -8)}${knife(1480, 640, 8)}`;
   if (mode === 'guava') mid += `${plate(960, 560, 420)}${Array.from({ length: 7 }, (_, i) => { const a = (i / 7) * Math.PI * 2, x = 960 + Math.cos(a) * 220, y = 560 + Math.sin(a) * 200; return `<g transform="translate(${x},${y}) rotate(${(a * 180) / Math.PI + 90})"><path d="M-60,0 C-60,-70 60,-70 60,0 Z" fill="#a8d060" stroke="#6a9a3a" stroke-width="6"/><path d="M-48,-4 C-48,-54 48,-54 48,-4 Z" fill="#f2f6e0"/></g>`; }).join('')}<circle cx="960" cy="560" r="70" fill="#f2ece0" stroke="#c8402a" stroke-width="8"/><circle cx="960" cy="560" r="54" fill="#d8c8b8"/>${Array.from({ length: 12 }, (_, i) => `<circle cx="${930 + (i % 4) * 20}" cy="${535 + Math.floor(i / 4) * 22}" r="5" fill="#c8402a"/>`).join('')}<g transform="translate(1520,520)"><circle r="120" fill="#a8d060" stroke="#6a9a3a" stroke-width="8"/><path d="M-10,-120 l10,-30 l14,30" fill="#5a4a2a"/></g>`;
+  if (mode === 'somtam' || mode === 'somtam_old') { // clay mortar seen from above with pestle; somtam_old = cucumber/mango version (no papaya, no chili)
+    const old = mode === 'somtam_old';
+    mid += `<circle cx="900" cy="560" r="400" fill="#8a4a2a" stroke="#5a2a14" stroke-width="10"/><circle cx="900" cy="560" r="330" fill="#6a3418"/><circle cx="900" cy="560" r="300" fill="${old ? '#a8a040' : '#c8b060'}" opacity=".35"/>
+      ${Array.from({ length: 60 }, (_, i) => { const a = i * 2.4, r = 40 + (i * 37) % 250; const x = 900 + Math.cos(a) * r, y = 560 + Math.sin(a) * r; return `<path d="M${x},${y} q${30 + (i % 5) * 6},${-10 + (i % 7) * 4} ${70 + (i % 4) * 10},${(i % 3) * 8}" stroke="${old ? (i % 2 ? '#c8e0a0' : '#f2d860') : '#d8e8a0'}" stroke-width="12" fill="none" stroke-linecap="round"/>`; }).join('')}
+      ${old ? '' : Array.from({ length: 5 }, (_, i) => `<path d="M${780 + i * 60},${420 + (i % 2) * 220} q30,-30 50,0" stroke="#d82a2a" stroke-width="14" fill="none" stroke-linecap="round"/>`).join('')}
+      ${[[760, 560], [1040, 480], [960, 700]].map(([x, y]) => `<path d="M${x - 50},${y} a50,50 0 0 1 100,0 Z" fill="#e8402a"/><path d="M${x - 40},${y - 6} a40,40 0 0 1 80,0" fill="#f8c0a0" opacity=".5"/>`).join('')}
+      ${Array.from({ length: 4 }, (_, i) => `<rect x="${800 + i * 70}" y="${640 - (i % 2) * 300}" width="90" height="16" rx="8" fill="#5a8a2a" transform="rotate(${-20 + i * 15} ${840 + i * 70} ${640 - (i % 2) * 300})"/>`).join('')}
+      <g transform="translate(1380,380) rotate(35)"><rect x="-40" y="-260" width="80" height="520" rx="40" fill="#c89a6a" stroke="#8a6a3a" stroke-width="6"/></g>
+      <g transform="translate(1520,820)"><circle r="70" fill="#7ab83a"/><circle r="56" fill="#c8e88a"/>${Array.from({ length: 8 }, (_, i) => `<path d="M0,0 L${Math.cos(i * 0.785) * 54},${Math.sin(i * 0.785) * 54}" stroke="#7ab83a" stroke-width="4"/>`).join('')}</g>`;
+  }
+  if (mode === 'pepper') { // black peppercorns vs red chilies, side by side on two small dishes
+    mid += `${plate(560, 560, 300)}${plate(1360, 560, 300)}${Array.from({ length: 70 }, (_, i) => `<circle cx="${560 + Math.cos(i * 2.4) * (i * 3)}" cy="${560 + Math.sin(i * 2.4) * (i * 3)}" r="16" fill="#2a2420" stroke="#4a4038" stroke-width="3"/>`).join('')}
+      ${Array.from({ length: 9 }, (_, i) => `<g transform="translate(${1360 + Math.cos(i * 0.7) * 120},${560 + Math.sin(i * 0.7) * 110}) rotate(${i * 40})"><path d="M-70,0 C-60,-26 50,-24 80,0 C50,14 -50,18 -70,0 Z" fill="#d82a2a" stroke="#8a1a1a" stroke-width="4"/><path d="M-70,0 l-20,-10" stroke="#3a7a2a" stroke-width="8" stroke-linecap="round"/></g>`).join('')}`;
+  }
   if (mode === 'chopsticks') mid += `<circle cx="960" cy="580" r="300" fill="#f2f0e8" stroke="#b83a2a" stroke-width="16"/><circle cx="960" cy="580" r="250" fill="#d8a050"/>${Array.from({ length: 10 }, (_, i) => `<path d="M${760 + i * 40},${470 + (i % 3) * 30} q40,80 0,180" stroke="#f6e8b0" stroke-width="10" fill="none"/>`).join('')}<circle cx="880" cy="520" r="40" fill="#e8a8a0"/><circle cx="1040" cy="640" r="36" fill="#5a9a3a"/>${chop(1360, 560, 18)}`;
   return {
     layers: [{ id: 'far', depth: 0.6, svg: wood }, { id: 'mid', depth: 0.9, svg: mid }, 'ACTORS'],
@@ -2607,6 +2621,29 @@ function caneField({ mode = 'day' } = {}) { // day / dusk / night (hut lantern) 
     lights: night ? [{ x: 1350, y: 420, r: 450, color: '#ffb040', op: 0.25, flicker: 0.2 }, ...(light ? [{ x: 460, y: 500, r: 300, color: '#ffb040', op: 0.35, flicker: 0.3 }] : [])] : [{ x: 1600, y: dusk ? 450 : 150, r: 900, color: dusk ? '#ffb060' : '#fff0d0', op: 0.22 }],
     fx: { dust: night ? 15 : 30 }, shadows: !night,
   };
+}
+
+
+// ---- EP43 world exchange map ----
+export const WM = (lon, lat) => [Math.round((lon + 125) * 6.3), Math.round((62 - lat) * 9.2)];
+function worldMap({ route = 'none' } = {}) { // simplified world (125W–175E, 62N–55S); route: papaya (Americas → Manila/Malacca → Siam) / chili (Americas → Lisbon → India → Siam)
+  const P = (a) => a.map(([lo, la]) => WM(lo, la).join(',')).join(' ');
+  const LAND = [
+    [[-125, 49], [-95, 60], [-60, 55], [-66, 44], [-76, 35], [-81, 25], [-82, 30], [-90, 29], [-97, 26], [-97, 20], [-90, 21], [-87, 16], [-83, 10], [-79, 9], [-77, 7], [-80, 0], [-81, -5], [-76, -14], [-70, -18], [-71, -30], [-73, -45], [-70, -54], [-65, -55], [-63, -42], [-57, -38], [-48, -26], [-39, -15], [-35, -7], [-50, 0], [-60, 9], [-72, 12], [-77, 9], [-84, 11], [-88, 14], [-105, 20], [-110, 23], [-117, 33], [-124, 40]],
+    [[-10, 36], [-9, 43], [-2, 44], [-5, 48], [8, 54], [12, 56], [20, 60], [30, 62], [60, 62], [100, 62], [140, 62], [175, 62], [175, 60], [160, 55], [140, 50], [135, 43], [129, 35], [127, 38], [121, 40], [118, 38], [121, 31], [120, 25], [111, 21], [106, 20], [109, 12], [105, 9], [100, 13], [99, 9], [101, 6], [103, 1.5], [98, 4], [98, 8], [97, 17], [94, 19], [91, 22], [86, 20], [80, 15], [77, 8], [73, 18], [72, 22], [67, 25], [57, 25], [52, 27], [56, 24], [59, 22], [52, 16], [43, 13], [51, 12], [40, -2], [40, -15], [35, -24], [32, -29], [20, -35], [17, -29], [12, -17], [13, -5], [9, 4], [5, 6], [-8, 4], [-17, 15], [-17, 21], [-10, 30], [-6, 36], [10, 37], [20, 32], [32, 31], [35, 36], [27, 37], [23, 40], [12, 44], [10, 44], [3, 43], [-2, 37]],
+    [[114, -22], [122, -18], [130, -12], [137, -12], [142, -11], [146, -19], [153, -26], [151, -34], [146, -39], [138, -35], [130, -32], [115, -34]],
+    [[95, 5], [106, -6], [104, -3], [98, 2]], [[110, -7], [114, -8], [106, -6]], [[120, 18], [122, 14], [125, 7], [126, 10], [121, 18]], [[130, 33], [142, 40], [141, 45], [136, 35]],
+  ];
+  const routes = {
+    papaya: [[[-99, 19], [-110, 17], [-125, 14]], [[175, 13], [150, 13], [125, 14], [121, 14.6]], [[121, 14.6], [110, 10], [101, 13.7]]],
+    chili: [[[-70, 18], [-50, 25], [-30, 35], [-9, 38.7]], [[-9, 38.7], [-15, 20], [-10, 0], [10, -30], [20, -36], [40, -20], [60, 0], [74, 15]], [[74, 15], [85, 8], [100, 3], [101, 13.7]]],
+  };
+  const sea = `${grad('sea', [[0, '#a9c3c0'], [1, '#8fb0ae']])}${FULL('url(#sea)')}`;
+  const land = `${LAND.map((l) => `<polygon points="${P(l)}" fill="#e6d3a8" stroke="#6a5232" stroke-width="4" stroke-linejoin="round"/>`).join('')}
+    ${(routes[route] || []).map((seg) => `<polyline points="${P(seg)}" fill="none" stroke="#b8282a" stroke-width="9" stroke-dasharray="20 12" stroke-linecap="round"/>`).join('')}
+    ${FONT()}${(route === 'none' ? [[-99, 19, 'เม็กซิโก'], [101, 13.7, 'สยาม']] : route === 'papaya' ? [[-99, 19, 'อเมริกากลาง'], [121, 14.6, 'มะนิลา'], [101, 13.7, 'สยาม']] : [[-70, 10, 'อเมริกาใต้'], [-9, 38.7, 'ลิสบอน'], [74, 15, 'กัว (อินเดีย)'], [101, 13.7, 'สยาม']]).map(([lo, la, n]) => { const [x, y] = WM(lo, la); const L = n === 'สยาม'; return `<circle cx="${x}" cy="${y}" r="14" fill="#3a2a1e" stroke="#f6ecd2" stroke-width="5"/><text x="${L ? x - 20 : x + 20}" y="${y + (L ? 50 : 14)}" ${L ? 'text-anchor="end"' : ''} font-family="Kanit" font-weight="700" font-size="42" fill="#2a1a10" stroke="#f6ecd2" stroke-width="9" paint-order="stroke">${n}</text>`; }).join('')}
+    <rect x="-80" y="-40" width="2080" height="1160" fill="none" stroke="#4a3220" stroke-width="16" opacity=".6"/>`;
+  return { layers: [{ id: 'sea', depth: 0.98, svg: sea }, { id: 'land', depth: 1.0, svg: land }, 'ACTORS'], tint: { color: '#5a3a20', op: 0.08 }, lights: [{ x: 960, y: 540, r: 1100, color: '#fff0d0', op: 0.12 }], fx: { dust: 15 }, shadows: false };
 }
 
 export const LOCATIONS = {
@@ -2937,4 +2974,10 @@ export const LOCATIONS = {
   cane_light: () => caneField({ mode: 'light' }),
   cane_dawn: () => caneField({ mode: 'dawn' }),
   cane_hut: () => caneField({ mode: 'inside' }),
+  tt_somtam: () => tableTop({ mode: 'somtam' }),
+  tt_somtam_old: () => tableTop({ mode: 'somtam_old' }),
+  tt_pepper: () => tableTop({ mode: 'pepper' }),
+  world: () => worldMap(),
+  world_papaya: () => worldMap({ route: 'papaya' }),
+  world_chili: () => worldMap({ route: 'chili' }),
 };

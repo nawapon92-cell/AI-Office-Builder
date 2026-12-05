@@ -25,6 +25,7 @@ const THUMB = {
   ep27: { loc: 'cc_desk_own', big: 'ห้ามรับสาย!', sub: 'กฎ 7 ข้อ ของคอลเซ็นเตอร์กะดึก', tag: 'สายเข้าจากเบอร์ของตัวเอง' },
   ep26: { loc: 'giza', big: 'สร้างยังไง?!', sub: 'ปิรามิด หิน 2.3 ล้านก้อน ไม่มีเครื่องจักร', tag: 'หลักฐานใหม่ที่เพิ่งค้นพบ', style: 'history' },
   ep25: { loc: 'g_krasue', big: 'ผีไทย 9 ตัว!', sub: 'กระสือ กระหัง ปอบ โพง ตะเคียน...', tag: 'ตัวไหนที่คุณกลัวที่สุด?' },
+  ep43: { loc: 'tt_somtam', big: 'ไม่ใช่ไทยแท้?', sub: 'ส้มตำ มาจากไหน', tag: 'มะละกอ + พริก มาจากอเมริกา', style: 'history' },
   ep42: { loc: 'cane_night', big: 'ห้ามเปิดประตู!', sub: 'กฎ 7 ข้อ ของกระท่อมเฝ้าไร่อ้อย', tag: 'เสียงเคาะเสาบันได 7 ครั้ง' },
   ep41: { loc: 'nz_bird', big: 'ใครวาด?', sub: 'เส้นนาสกา ปริศนาทะเลทราย', tag: 'AI เพิ่งเจอรูปใหม่ 303 รูป', style: 'history' },
   ep40: { loc: 'sk_swim', big: 'หนู vs แมว!', sub: 'ตำนานเกาะหนู เกาะแมว', tag: 'นิทานพื้นบ้านสงขลา', style: 'history' },
@@ -403,6 +404,15 @@ const ep28scene = () => {
   <rect x="-96" y="-54" width="2112" height="1188" fill="url(#v)"/>
 </svg>`;
 };
+const ep43scene = () => {
+  const C = (id, o) => chibi({ ...strip(CAST[id]), ...o }, 'sticker');
+  return `<img class="l" src="${b64(L.far)}"><img class="l" src="${b64(L.mid)}" style="transform:translate(560px,120px) scale(.95)">
+<svg class="l" viewBox="-96 -54 2112 1188" style="left:-96px;top:-54px">
+  <defs><radialGradient id="v" cx=".5" cy=".5" r=".75"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient></defs>
+  ${C('mike', { x: 380, y: 1300, scale: 2.2, eyes: 'wide', mouth: 'o', sweat: true })}
+  <rect x="-96" y="-54" width="2112" height="1188" fill="url(#v)"/>
+</svg>`;
+};
 const ep42scene = () => {
   const C = (id, o) => chibi({ ...strip(CAST[id]), ...o }, 'sticker');
   return `<img class="l" src="${b64(L.far)}" style="filter:brightness(1.4)"><img class="l" src="${b64(L.mid)}" style="filter:brightness(1.4);transform:translate(220px,60px) scale(1.25);transform-origin:1400px 900px">
@@ -551,7 +561,7 @@ const ep29scene = () => {
 </svg>`;
 };
 const HIST = THUMB.style === 'history';
-const scene = ep === 'ep42' ? ep42scene() : ep === 'ep41' ? ep41scene() : ep === 'ep40' ? ep40scene() : ep === 'ep39' ? ep39scene() : ep === 'ep38' ? ep38scene() : ep === 'ep37' ? ep37scene() : ep === 'ep36' ? ep36scene() : ep === 'ep35' ? ep35scene() : ep === 'ep34' ? ep34scene() : ep === 'ep33' ? ep33scene() : ep === 'ep32' ? ep32scene() : ep === 'ep31' ? ep31scene() : ep === 'ep30' ? ep30scene() : ep === 'ep29' ? ep29scene() : ep === 'ep28' ? ep28scene() : ep === 'ep27' ? ep27scene() : ep === 'ep26' ? ep26scene() : ep === 'ep25' ? ep25scene() : ep === 'ep24' ? ep24scene() : ep === 'ep23' ? ep23scene() : ep === 'ep22' ? ep22scene() : ep === 'ep21' ? ep21scene() : ep === 'ep20' ? ep20scene() : ep === 'ep19' ? ep19scene() : ep === 'ep18' ? ep18scene() : ep === 'ep17' ? ep17scene() : ep === 'ep16' ? ep16scene() : ep === 'ep15' ? ep15scene() : ep === 'ep14' ? ep14scene() : ep === 'ep13' ? ep13scene() : ep === 'ep12' ? ep12scene() : ep === 'ep11' ? ep11scene() : ep === 'ep10' ? ep10scene() : ep === 'ep09' ? ep09scene() : ep === 'ep08' ? ep08scene() : ep === 'ep07' ? ep07scene() : ep === 'ep06' ? ep06scene() : ep === 'ep05' ? ep05scene() : ep === 'ep04' ? ep04scene() : ep === 'ep03' ? ep03scene() : ep === 'ep02' ? ep02scene() : `<img class="l" src="${b64(L.far)}" style="filter:brightness(.8)"><img class="l" src="${b64(L.mid)}">
+const scene = ep === 'ep43' ? ep43scene() : ep === 'ep42' ? ep42scene() : ep === 'ep41' ? ep41scene() : ep === 'ep40' ? ep40scene() : ep === 'ep39' ? ep39scene() : ep === 'ep38' ? ep38scene() : ep === 'ep37' ? ep37scene() : ep === 'ep36' ? ep36scene() : ep === 'ep35' ? ep35scene() : ep === 'ep34' ? ep34scene() : ep === 'ep33' ? ep33scene() : ep === 'ep32' ? ep32scene() : ep === 'ep31' ? ep31scene() : ep === 'ep30' ? ep30scene() : ep === 'ep29' ? ep29scene() : ep === 'ep28' ? ep28scene() : ep === 'ep27' ? ep27scene() : ep === 'ep26' ? ep26scene() : ep === 'ep25' ? ep25scene() : ep === 'ep24' ? ep24scene() : ep === 'ep23' ? ep23scene() : ep === 'ep22' ? ep22scene() : ep === 'ep21' ? ep21scene() : ep === 'ep20' ? ep20scene() : ep === 'ep19' ? ep19scene() : ep === 'ep18' ? ep18scene() : ep === 'ep17' ? ep17scene() : ep === 'ep16' ? ep16scene() : ep === 'ep15' ? ep15scene() : ep === 'ep14' ? ep14scene() : ep === 'ep13' ? ep13scene() : ep === 'ep12' ? ep12scene() : ep === 'ep11' ? ep11scene() : ep === 'ep10' ? ep10scene() : ep === 'ep09' ? ep09scene() : ep === 'ep08' ? ep08scene() : ep === 'ep07' ? ep07scene() : ep === 'ep06' ? ep06scene() : ep === 'ep05' ? ep05scene() : ep === 'ep04' ? ep04scene() : ep === 'ep03' ? ep03scene() : ep === 'ep02' ? ep02scene() : `<img class="l" src="${b64(L.far)}" style="filter:brightness(.8)"><img class="l" src="${b64(L.mid)}">
 <svg class="l" viewBox="-96 -54 2112 1188" style="left:-96px;top:-54px">
   <defs><radialGradient id="g"><stop offset="0" stop-color="#ffb25e" stop-opacity=".95"/><stop offset=".35" stop-color="#ffb25e" stop-opacity=".35"/><stop offset="1" stop-color="#ffb25e" stop-opacity="0"/></radialGradient>
   <radialGradient id="v" cx=".5" cy=".5" r=".75"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".8"/></radialGradient>
