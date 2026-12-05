@@ -1356,6 +1356,76 @@ function wat({ time = 'day' } = {}) { // a canal-side temple with an ordination 
   };
 }
 
+// ---- EP17 pad thai kit ----
+function shophouse(x, y, w, wall, shutter, sign) { // two-storey Sino-Portuguese shophouse; y = street line
+  const h = 470;
+  return `${R(x, y - h, w, h, wall)}${R(x, y - h - 26, w, 30, '#5a3a2a')}${R(x + 10, y - h + 40, w - 20, 8, '#000', 'opacity=".15"')}
+    ${[0, 1].map((k) => `<path d="M${x + 30 + k * (w / 2 - 10)},${y - h + 170} v-70 q${(w / 2 - 60) / 2},-40 ${w / 2 - 60},0 v70 Z" fill="${shutter}"/>`).join('')}
+    ${R(x, y - 250, w, 14, '#6a4a34')}${R(x + 20, y - 236, w - 40, 236, '#2a1e16')}${Array.from({ length: 6 }, (_, i) => R(x + 26 + i * ((w - 52) / 6), y - 230, (w - 52) / 6 - 8, 230, shutter, 'opacity=".9"')).join('')}
+    ${sign ? `${R(x + w / 2 - 110, y - 300, 220, 50, '#c0332a', 'rx="6"')}${T(x + w / 2, y - 262, 34, '#f8e8b8', sign, 'text-anchor="middle"')}` : ''}`;
+}
+function noodleCart(x, y) { // street noodle cart with a big wok, a charcoal stove and a glass case; y = ground
+  return `${R(x - 170, y - 170, 340, 150, '#8a3a2a', 'rx="8"')}${R(x - 160, y - 160, 320, 10, '#c8a060')}
+    ${R(x - 150, y - 330, 150, 160, '#d8e4e8', 'opacity=".55" rx="6"')}${R(x - 150, y - 330, 150, 160, 'none', 'stroke="#5a4030" stroke-width="8" rx="6"')}
+    ${[0, 1, 2].map((k) => `<circle cx="${x - 120 + k * 45}" cy="${y - 200}" r="16" fill="${['#f2e2b0', '#e8a040', '#7ab04a'][k]}"/>`).join('')}
+    ${R(x + 30, y - 200, 120, 34, '#3a3a3a')}<circle cx="${x + 90}" cy="${y - 196}" r="34" fill="#e86a2a" opacity=".5" filter="url(#b3)"/>
+    <path d="M${x + 10},${y - 220} q80,50 160,0 Z" fill="#2a2a2a"/><path d="M${x + 30},${y - 222} q60,-12 120,0" stroke="#e8a050" stroke-width="12" fill="none"/>
+    ${R(x + 160, y - 232, 70, 10, '#5a3a20')}
+    ${[[x - 150, y - 20], [x + 150, y - 20]].map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="34" fill="#1a1410"/><circle cx="${cx}" cy="${cy}" r="12" fill="#6a6a6a"/>`).join('')}
+    <g opacity=".45" filter="url(#b3)"><path d="M${x + 60},${y - 240} q-30,-60 10,-120 q30,-50 -10,-110" stroke="#f2f2f2" stroke-width="26" fill="none"/><path d="M${x + 120},${y - 240} q30,-60 -10,-120" stroke="#f2f2f2" stroke-width="20" fill="none"/></g>`;
+}
+function noodleStreet({ time = 'day' } = {}) { // a 1940s Bangkok street of shophouses with a noodle cart in front
+  const dusk = time === 'dusk';
+  const far = `${grad('sky', dusk ? [[0, '#3a3058'], [0.6, '#c87a6a'], [1, '#f2b880']] : [[0, '#9cc4dc'], [1, '#f2ecdc']])}${FULL('url(#sky)')}
+    <g filter="url(#b3)" opacity=".8">${blobs(391, 14, [-96, 2016], [300, 380], [50, 90], dusk ? '#3a3a4a' : '#7a9a7a')}</g>`;
+  const walls = ['#e8d8a8', '#d8b890', '#e8c8a0', '#c8d0b0', '#e0c098'];
+  const shutters = ['#3a6a5a', '#6a3a2a', '#2a4a6a', '#5a4a2a', '#3a5a3a'];
+  const signs = ['', 'ร้านข้าว', '', 'ก๋วยเตี๋ยว', ''];
+  const mid = `${FONT()}${walls.map((c, i) => shophouse(-96 + i * 430, 760, 420, c, shutters[i], signs[i])).join('')}
+    ${dusk ? [260, 690, 1120, 1550].map((x) => `<circle cx="${x}" cy="380" r="9" fill="#ffd890"/>`).join('') : ''}
+    ${R(-96, 760, LW, 440, dusk ? '#4a4038' : '#9a8a74')}${R(-96, 760, LW, 26, dusk ? '#6a5a4a' : '#bcae94')}
+    <path d="M-96,980 L2016,980" stroke="${dusk ? '#5a5048' : '#a89a84'}" stroke-width="6" stroke-dasharray="60 50"/>`;
+  const cart = noodleCart(1460, 1100);
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'mid', depth: 0.65, svg: mid }, { id: 'cart', depth: 0.85, svg: cart }, 'ACTORS'],
+    tint: dusk ? { color: '#3a2a4a', op: 0.12 } : { color: '#f2dcb8', op: 0.06 },
+    lights: [{ x: 1500, y: 860, r: 420, color: '#ff9a4a', op: dusk ? 0.3 : 0.12, flicker: 0.2 }, { x: 300, y: 150, r: 1000, color: dusk ? '#ffb080' : '#fff2d0', op: 0.22 }],
+    fx: { dust: 18 }, shadows: true,
+  };
+}
+function padthaiTable() { // close on a plate of pad thai with lime, sprouts, chives and the four-jar condiment set
+  const far = `${grad('wall', [[0, '#5a3a2a'], [1, '#3a2418']])}${FULL('url(#wall)')}<g filter="url(#b6)">${[300, 960, 1620].map((x) => `<circle cx="${x}" cy="260" r="60" fill="#ffc870" opacity=".55"/>`).join('')}</g>`;
+  const noodles = Array.from({ length: 34 }, (_, i) => { const a = i * 0.55, r = 40 + (i * 37) % 200; return `<path d="M${960 + Math.cos(a) * r * 1.4},${780 + Math.sin(a) * r * 0.5} q${60 - (i % 5) * 30},${-30 + (i % 3) * 25} ${120 - (i % 4) * 50},${10 - (i % 3) * 12}" stroke="${i % 3 ? '#e8a85a' : '#d89040'}" stroke-width="16" stroke-linecap="round" fill="none"/>`; }).join('');
+  const plate = `${grad('tb', [[0, '#8a5a3a'], [1, '#5a3a24']])}${R(-96, 560, LW, 640, 'url(#tb)')}${Array.from({ length: 8 }, (_, i) => R(-96, 600 + i * 80, LW, 3, '#000', 'opacity=".12"')).join('')}
+    <ellipse cx="960" cy="800" rx="470" ry="190" fill="#000" opacity=".25"/><ellipse cx="960" cy="780" rx="460" ry="180" fill="#f4f0e8"/><ellipse cx="960" cy="780" rx="400" ry="150" fill="none" stroke="#4a7ab0" stroke-width="6"/>
+    <ellipse cx="960" cy="770" rx="330" ry="120" fill="#d8904a"/>${noodles}
+    ${[[800, 720], [1010, 700], [1120, 790], [880, 820], [1220, 730]].map(([x, y]) => `<path d="M${x},${y} q30,-34 60,0 q-10,16 -30,14" stroke="#f07a5a" stroke-width="16" fill="none" stroke-linecap="round"/>`).join('')}
+    ${Array.from({ length: 22 }, (_, i) => `<circle cx="${780 + (i * 73) % 400}" cy="${710 + (i * 41) % 110}" r="7" fill="#c8a070"/>`).join('')}
+    ${Array.from({ length: 10 }, (_, i) => `<path d="M${740 + i * 46},${690 + (i % 3) * 30} l30,-8" stroke="#3a8a3a" stroke-width="7" stroke-linecap="round"/>`).join('')}
+    <path d="M1290,760 a70,70 0 0,1 140,0 Z" fill="#7ac040"/><path d="M1300,760 a60,60 0 0,1 120,0" fill="#d8ec98"/>
+    ${Array.from({ length: 9 }, (_, i) => `<path d="M${530 + i * 12},${740 + (i % 3) * 14} q20,40 50,52" stroke="#f2f2e0" stroke-width="9" stroke-linecap="round" fill="none"/>`).join('')}`;
+  const jars = `${['#c0332a', '#f2f0e0', '#d87a2a', '#e8d8c0'].map((c, i) => `${R(140 + i * 90, 470, 70, 110, '#e8f0f4', 'opacity=".7" rx="10"')}${R(146 + i * 90, 510, 58, 64, c, 'rx="6"')}`).join('')}${R(120, 576, 380, 18, '#8a6a4a', 'rx="6"')}`;
+  return {
+    layers: [{ id: 'far', depth: 0.2, svg: far }, { id: 'plate', depth: 0.6, svg: plate }, { id: 'jars', depth: 0.75, svg: jars }, 'ACTORS'],
+    tint: { color: '#f2c890', op: 0.06 }, lights: [{ x: 960, y: 600, r: 800, color: '#ffd8a0', op: 0.25 }], fx: { dust: 10, bokeh: 8 }, shadows: false,
+  };
+}
+function thaiRestaurant() { // a Thai restaurant abroad: snowy street outside, warm lamps inside
+  const far = `${grad('sky', [[0, '#2a3a5a'], [1, '#6a7a9a']])}${FULL('url(#sky)')}
+    ${[[-60, 240, 260], [240, 160, 220], [500, 280, 200], [1400, 200, 260], [1700, 140, 300]].map(([x, y, w]) => `${R(x, y, w, 900, '#2a3048')}${Array.from({ length: 18 }, (_, k) => R(x + 20 + (k % 3) * (w / 3), y + 30 + Math.floor(k / 3) * 70, 30, 34, '#ffd890', 'opacity=".55"')).join('')}`).join('')}
+    ${Array.from({ length: 50 }, (_, i) => `<circle cx="${(i * 197) % 1900}" cy="${(i * 113) % 640}" r="${3 + (i % 3)}" fill="#fff" opacity=".7"/>`).join('')}`;
+  const room = `${FONT()}
+    <path d="M-96,-100 H2016 V700 H-96 Z M200,120 H1720 V620 H200 Z" fill="#7a2e24" fill-rule="evenodd"/>${R(190, 110, 1540, 520, 'none', 'stroke="#3a1e14" stroke-width="20"')}${R(950, 110, 20, 520, '#3a1e14')}
+    ${R(-96, 700, LW, 500, '#5a3a28')}${R(-96, 690, LW, 20, '#c8a060')}
+    ${[[-60, 'Pad Thai'], [1780, 'ผัดไทย']].map(([x, t]) => `${R(x, 180, 190, 300, '#f2e2b8', 'rx="10"')}${T(x + 95, 260, 36, '#7a2e24', t, 'text-anchor="middle"')}${[310, 350, 390, 430].map((y) => R(x + 30, y, 130, 8, '#7a2e24', 'opacity=".35"')).join('')}`).join('')}
+    ${[460, 1460].map((x) => `<path d="M${x},0 v60" stroke="#2a1a10" stroke-width="4"/><path d="M${x - 60},120 Q${x},40 ${x + 60},120 Z" fill="#d8a040"/>`).join('')}`;
+  const tables = `${[[420, 960], [1500, 960]].map(([x, y]) => `${R(x - 220, y, 440, 26, '#3a2418', 'rx="8"')}${R(x - 200, y + 26, 22, 200, '#2a1a10')}${R(x + 178, y + 26, 22, 200, '#2a1a10')}<ellipse cx="${x}" cy="${y - 4}" rx="90" ry="20" fill="#f4f0e8"/><ellipse cx="${x}" cy="${y - 10}" rx="60" ry="12" fill="#d8904a"/>`).join('')}`;
+  return {
+    layers: [{ id: 'far', depth: 0.2, svg: far }, { id: 'room', depth: 0.6, svg: room }, 'ACTORS', { id: 'tables', depth: 0.9, svg: tables }],
+    tint: { color: '#f2b880', op: 0.05 }, lights: [{ x: 460, y: 120, r: 600, color: '#ffc070', op: 0.3 }, { x: 1460, y: 120, r: 600, color: '#ffc070', op: 0.3 }], fx: { bokeh: 10 }, shadows: true,
+  };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -1484,4 +1554,8 @@ export const LOCATIONS = {
   water_extra: () => riverSurface({ extra: true }),
   wat: () => wat(),
   wat_night: () => wat({ time: 'night' }),
+  noodle_street: () => noodleStreet(),
+  noodle_street_dusk: () => noodleStreet({ time: 'dusk' }),
+  padthai: () => padthaiTable(),
+  restaurant: () => thaiRestaurant(),
 };
