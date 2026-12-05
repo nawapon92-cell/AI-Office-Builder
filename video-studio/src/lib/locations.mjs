@@ -763,10 +763,11 @@ const LAND = [[91.5, 23.6], [111, 23.6], [107.5, 21.5], [106.5, 20], [105.8, 19]
   [98.7, 11.4], [98.5, 12.5], [98.2, 13.5], [98.0, 14.5], [97.7, 15.5], [97.6, 16.4], [97.0, 16.9], [96.3, 16.6], [95.5, 15.8], [94.5, 16.0], [94.3, 17.5], [93.9, 19.0], [93.0, 20.2], [92.3, 21.2], [91.9, 22.3], [91.5, 22.6]];
 export const CITY = { ava: [95.97, 21.85], chiangmai: [98.98, 18.79], phitsanulok: [100.26, 16.82], ayutthaya: [100.57, 14.35], bangrachan: [100.3, 14.9],
   tavoy: [98.2, 14.08], martaban: [97.6, 16.5], rayong: [101.28, 12.68], chanthaburi: [102.1, 12.6], thonburi: [100.49, 13.73], kanchanaburi: [99.53, 14.0], sukhothai: [99.8, 17.0],
-  pegu: [96.48, 17.33], threepagodas: [98.4, 15.3], suphanburi: [100.12, 14.47], nongsarai: [99.9, 14.75], kraeng: [97.2, 16.1], sittaung: [96.9, 17.4], uttaradit: [100.1, 17.62] };
+  pegu: [96.48, 17.33], threepagodas: [98.4, 15.3], suphanburi: [100.12, 14.47], nongsarai: [99.9, 14.75], kraeng: [97.2, 16.1], sittaung: [96.9, 17.4], uttaradit: [100.1, 17.62],
+  sithep: [101.15, 15.47], lopburi: [100.62, 14.8], nakhonpathom: [100.06, 13.82], angkor: [103.87, 13.41] };
 const CITY_TH = { ava: 'อังวะ', chiangmai: 'เชียงใหม่', phitsanulok: 'พิษณุโลก', ayutthaya: 'กรุงศรีอยุธยา', bangrachan: 'บางระจัน', tavoy: 'ทวาย', martaban: 'เมาะตะมะ',
   rayong: 'ระยอง', chanthaburi: 'จันทบุรี', thonburi: 'ธนบุรี', kanchanaburi: 'กาญจนบุรี', sukhothai: 'สุโขทัย',
-  pegu: 'หงสาวดี', threepagodas: 'ด่านเจดีย์สามองค์', suphanburi: 'สุพรรณบุรี', nongsarai: 'หนองสาหร่าย', kraeng: 'เมืองแครง', sittaung: 'แม่น้ำสะโตง', uttaradit: 'อุตรดิตถ์ (ลับแล)' };
+  pegu: 'หงสาวดี', threepagodas: 'ด่านเจดีย์สามองค์', suphanburi: 'สุพรรณบุรี', nongsarai: 'หนองสาหร่าย', kraeng: 'เมืองแครง', sittaung: 'แม่น้ำสะโตง', uttaradit: 'อุตรดิตถ์ (ลับแล)', sithep: 'ศรีเทพ', lopburi: 'ลพบุรี', nakhonpathom: 'นครปฐม', angkor: 'เมืองพระนคร' };
 const pts = (arr) => arr.map(([lo, la]) => GEO(lo, la).join(',')).join(' ');
 function mapOld({ cities = [], regions = true } = {}) {
   const sea = `${grad('sea', [[0, '#a9c3c0'], [1, '#8fb0ae']])}${FULL('url(#sea)')}
@@ -1568,6 +1569,58 @@ function mekong({ time = 'night', balls = 0, crowd = true } = {}) { // the Mekon
   };
 }
 
+// ---- EP21 Si Thep kit ----
+function lateriteBase(x, y, w, h, c1, c2, figures = true) { // the stepped laterite base of a Dvaravati stupa with stucco figures in niches; y = ground
+  let t = '';
+  for (let k = 0; k < 4; k++) { const ww = w * (1 - k * 0.16), hh = h / 4, yy = y - (k + 1) * hh;
+    t += `${R(x - ww / 2, yy, ww, hh, k % 2 ? c2 : c1)}${Array.from({ length: Math.floor(ww / 44) }, (_, i) => R(x - ww / 2 + i * 44 + (k % 2) * 22, yy + 4, 2, hh - 8, '#000', 'opacity=".12"')).join('')}`;
+    if (figures && k === 1) t += Array.from({ length: Math.floor(ww / 120) }, (_, i) => { const fx = x - ww / 2 + 50 + i * 120; return `${R(fx, yy + 10, 60, hh - 20, '#000', 'opacity=".22"')}<circle cx="${fx + 30}" cy="${yy + 30}" r="12" fill="#c8b8a0" opacity=".8"/><path d="M${fx + 14},${yy + hh - 12} Q${fx + 30},${yy + 36} ${fx + 46},${yy + hh - 12} Z" fill="#c8b8a0" opacity=".8"/>`; }).join('');
+  }
+  return t;
+}
+function khmerPrang(x, y, h, c, d) { // a Khmer-style laterite/brick prang tower; y = ground
+  const w = h * 0.36;
+  return `${R(x - w * 0.7, y - h * 0.16, w * 1.4, h * 0.16, d)}${R(x - w / 2, y - h * 0.62, w, h * 0.46, c)}${R(x - w * 0.18, y - h * 0.5, w * 0.36, h * 0.34, '#1a1410', 'opacity=".75"')}
+    ${[0, 1, 2, 3].map((k) => { const ww = w * (0.92 - k * 0.18), yy = y - h * 0.62 - (k + 1) * h * 0.08; return `<path d="M${x - ww / 2},${yy + h * 0.08} L${x - ww / 2 + 8},${yy} L${x + ww / 2 - 8},${yy} L${x + ww / 2},${yy + h * 0.08} Z" fill="${k % 2 ? d : c}"/>`; }).join('')}
+    <path d="M${x - w * 0.2},${y - h * 0.94} Q${x},${y - h * 1.06} ${x + w * 0.2},${y - h * 0.94} Z" fill="${d}"/>`;
+}
+function siThep({ mode = 'ruin' } = {}) { // 'ruin' Khao Klang Nai, 'prang' Prang Si Thep, 'moat' the round inner moat, 'past' the living town, 'dusk' ruin at dusk
+  const dusk = mode === 'dusk', past = mode === 'past';
+  const far = `${grad('sky', dusk ? [[0, '#3a3058'], [0.6, '#d08a6a'], [1, '#f2c090']] : [[0, '#8ab8d8'], [1, '#f2ecdc']])}${FULL('url(#sky)')}
+    <g filter="url(#b3)">${ridge(211, 470, 90, dusk ? '#5a4a6a' : '#8aa8a0')}</g>${blobs(212, 20, [-96, 2016], [470, 560], [40, 90], dusk ? '#3a4a3a' : '#5a8a50')}`;
+  let mid = '';
+  if (mode === 'ruin' || dusk) mid = `${grad('gr', dusk ? [[0, '#6a6a40'], [1, '#3a4024']] : [[0, '#9ab868'], [1, '#6a9048']])}${R(-96, 760, LW, 440, 'url(#gr)')}
+    ${lateriteBase(960, 780, 1000, 300, dusk ? '#8a5a3a' : '#a8683e', dusk ? '#7a4a30' : '#94583a')}${R(770, 380, 380, 100, dusk ? '#7a4a30' : '#9a5e3a')}
+    ${[[200, 760], [1720, 760]].map(([x, yy]) => `${R(x - 14, yy - 260, 28, 260, '#5a4030')}<circle cx="${x}" cy="${yy - 300}" r="130" fill="${dusk ? '#2a3a24' : '#4a7a3a'}"/><circle cx="${x - 70}" cy="${yy - 250}" r="90" fill="${dusk ? '#2a3a24' : '#5a8a44'}"/>`).join('')}`;
+  if (mode === 'prang') mid = `${grad('gr', [[0, '#9ab868'], [1, '#6a9048']])}${R(-96, 760, LW, 440, 'url(#gr)')}${R(500, 740, 920, 40, '#a89880')}
+    ${khmerPrang(960, 760, 560, '#b07048', '#8a5236')}${khmerPrang(1400, 760, 300, '#a86a44', '#7a4a30')}${lateriteBase(560, 780, 300, 90, '#a8683e', '#94583a', false)}`;
+  if (mode === 'moat') mid = `${grad('gr', [[0, '#9ab868'], [1, '#6a9048']])}${R(-96, 520, LW, 680, 'url(#gr)')}
+    <path d="M-96,760 Q960,560 2016,760 L2016,900 Q960,700 -96,900 Z" fill="#6a9ab0"/><path d="M-96,760 Q960,560 2016,760" stroke="#c8e0e8" stroke-width="5" opacity=".5" fill="none"/>
+    <path d="M-96,720 Q960,520 2016,720 L2016,760 Q960,560 -96,760 Z" fill="#8a7a50"/>${blobs(213, 26, [-96, 2016], [600, 700], [20, 50], '#4a7a3a')}`;
+  if (past) mid = `${grad('gr', [[0, '#c8b080'], [1, '#a89060']])}${R(-96, 760, LW, 440, 'url(#gr)')}
+    ${lateriteBase(1300, 700, 560, 200, '#c08a5a', '#b07a4e', true)}<path d="M1300,300 C1240,360 1200,420 1200,500 L1400,500 C1400,420 1360,360 1300,300 Z" fill="#e8d8b0"/>${R(1290, 220, 20, 90, '#d9a531')}
+    ${[200, 560].map((x) => `${R(x, 520, 260, 190, '#a8784a')}<path d="M${x - 30},530 L${x + 130},400 L${x + 290},530 Z" fill="#6a4a2a"/>${R(x + 20, 710, 14, 60, '#5a3a20')}${R(x + 226, 710, 14, 60, '#5a3a20')}`).join('')}`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'mid', depth: 0.7, svg: mid }, 'ACTORS'],
+    tint: dusk ? { color: '#3a2a4a', op: 0.12 } : past ? { color: '#f2c890', op: 0.1 } : { color: '#f0e8d8', op: 0.05 },
+    lights: [{ x: 1600, y: 200, r: 1000, color: dusk ? '#ffb080' : '#fff6e0', op: 0.25 }], fx: { dust: 15 }, shadows: true,
+  };
+}
+function suryaRoom() { // a museum gallery: a stone Surya statue with a tall cylindrical hat on a pedestal, spotlit
+  const back = `${R(-96, -54, LW, 1250, '#2a2624')}${R(-96, 820, LW, 380, '#3a3430')}${R(-96, 800, LW, 24, '#4a423c')}
+    <ellipse cx="960" cy="200" rx="420" ry="120" fill="#fff2d8" opacity=".08"/>
+    ${R(800, 640, 320, 180, '#d8d0c4')}${R(780, 620, 360, 30, '#e8e0d4')}
+    <g fill="#8a8478"><path d="M920,150 L1000,150 L1004,260 L916,260 Z"/><ellipse cx="960" cy="300" rx="52" ry="60"/>
+    <path d="M880,360 Q960,340 1040,360 L1050,520 Q960,540 870,520 Z"/><path d="M880,520 L900,620 L940,620 L950,530 Z M1040,520 L1020,620 L980,620 L970,530 Z"/>
+    <path d="M870,370 L830,470 L860,480 L890,400 Z M1050,370 L1090,470 L1060,480 L1030,400 Z"/></g>
+    <path d="M916,180 L1004,180 M916,220 L1004,220" stroke="#6a6458" stroke-width="5"/><path d="M930,300 Q960,316 990,300" stroke="#6a6458" stroke-width="4" fill="none"/>
+    ${R(840, 720, 240, 40, '#bab2a4')}`;
+  return {
+    layers: [{ id: 'back', depth: 0.6, svg: back }, 'ACTORS'],
+    tint: { color: '#1a1410', op: 0.2 }, lights: [{ x: 960, y: 300, r: 420, color: '#fff0d0', op: 0.4 }], fx: { dust: 18 }, shadows: true,
+  };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -1724,4 +1777,11 @@ export const LOCATIONS = {
   mekong_balls: () => mekong({ balls: 7 }),
   mekong_empty: () => mekong({ crowd: false }),
   mekong_balls_empty: () => mekong({ balls: 5, crowd: false }),
+  sithep: () => siThep(),
+  sithep_dusk: () => siThep({ mode: 'dusk' }),
+  sithep_prang: () => siThep({ mode: 'prang' }),
+  sithep_moat: () => siThep({ mode: 'moat' }),
+  sithep_past: () => siThep({ mode: 'past' }),
+  surya: () => suryaRoom(),
+  map_sithep: () => mapOld({ cities: ['sithep', 'lopburi', 'nakhonpathom', 'angkor', 'sukhothai'], regions: false }),
 };
