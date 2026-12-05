@@ -2050,6 +2050,59 @@ function clockDial({ hl = 'all' } = {}) { // 24-hour dial, coloured by the six-h
   return { layers: [{ id: 'dial', depth: 1.0, svg: bg }, 'ACTORS'], tint: { color: '#000', op: 0 }, lights: [], fx: { dust: 10 }, shadows: false };
 }
 
+
+// ---- EP29 Thermopylae kit ----
+export const GR = (lon, lat) => [Math.round((lon - 19) * 175), Math.round((42 - lat) * 154)];
+function mapGreece({ cities = [] } = {}) {
+  const P3 = (a) => a.map(([lo, la]) => GR(lo, la).join(',')).join(' ');
+  const MAIN = [[18, 43], [19.4, 41.8], [19.5, 40.9], [20.0, 39.7], [20.6, 39.1], [21.1, 38.6], [21.6, 38.35], [22.4, 38.2], [22.95, 37.95], [23.4, 37.95], [24.02, 37.65], [24.05, 38.15], [23.55, 38.5], [22.95, 38.85], [22.6, 38.85], [22.8, 39.0], [23.3, 39.15], [22.9, 39.4], [23.1, 39.9], [22.6, 40.4], [22.9, 40.6], [23.7, 40.2], [24.0, 40.5], [24.4, 40.9], [25.5, 40.9], [26.0, 40.8], [26.6, 40.6], [26.2, 40.05], [26.4, 40.0], [26.1, 39.5], [26.9, 39.5], [26.7, 38.9], [26.3, 38.6], [27.0, 38.4], [26.5, 38.2], [27.2, 37.9], [27.3, 37.3], [28.0, 36.8], [29.0, 36.6], [31, 36.4], [31, 43]];
+  const PELO = [[21.3, 38.2], [21.1, 37.8], [21.6, 37.3], [21.7, 36.8], [22.1, 37.0], [22.4, 36.4], [22.8, 36.8], [23.1, 36.45], [23.2, 37.0], [22.9, 37.5], [23.2, 37.6], [23.0, 37.9], [22.5, 38.1], [21.8, 38.3]];
+  const EUB = [[22.8, 38.95], [23.6, 38.6], [24.3, 38.1], [24.6, 38.0], [24.0, 38.5], [23.4, 39.0], [23.0, 39.05]];
+  const CRETE = [[23.5, 35.6], [24.5, 35.3], [26.3, 35.2], [26.2, 34.9], [24.5, 34.8], [23.5, 35.2]];
+  const poly = (a) => `<polygon points="${P3(a)}" fill="#e6d3a8" stroke="#6a5232" stroke-width="5" stroke-linejoin="round"/>`;
+  const sea = `${grad('sea', [[0, '#a9c3c0'], [1, '#8fb0ae']])}${FULL('url(#sea)')}`;
+  const CT = { athens: [23.73, 37.98, 'เอเธนส์'], sparta: [22.43, 37.07, 'สปาร์ตา'], thermo: [22.53, 38.8, 'เทอร์มอพิลี'], salamis: [23.48, 37.9, 'ซาลามิส'], sardis: [28.04, 38.49, 'ซาร์ดิส'], hellespont: [26.4, 40.2, 'ช่องแคบเฮลเลสปอนต์'] };
+  const lab = `${FONT()}${T(...GR(21.6, 39.6), 50, '#5a3a24', 'กรีซ', 'opacity=".75"')}${T(...GR(28.4, 39.6), 46, '#5a3a24', 'จักรวรรดิเปอร์เซีย', 'opacity=".75" text-anchor="middle"')}${T(...GR(25.2, 37.4), 36, '#3a5a5a', 'ทะเลอีเจียน', 'opacity=".8"')}
+    ${cities.map((k) => { const [lo, la, th] = CT[k]; const [x, y] = GR(lo, la); const col = k === 'sardis' ? '#6a3a8a' : k === 'thermo' ? '#b23a2a' : '#3a2a1e';
+      return `<circle cx="${x}" cy="${y}" r="13" fill="${col}" stroke="#f6ecd2" stroke-width="4"/><text x="${x + (k === 'salamis' ? -20 : 22)}" y="${y + (k === 'salamis' ? 40 : 12)}" font-family="Kanit" font-weight="700" font-size="34" fill="#2a1a10" stroke="#f6ecd2" stroke-width="8" paint-order="stroke" text-anchor="${k === 'salamis' ? 'end' : 'start'}">${th}</text>`; }).join('')}`;
+  const land = `${poly(MAIN)}${poly(PELO)}${poly(EUB)}${poly(CRETE)}<rect x="-80" y="-40" width="2080" height="1160" fill="none" stroke="#4a3220" stroke-width="16" opacity=".6"/>`;
+  return {
+    layers: [{ id: 'sea', depth: 0.98, svg: sea }, { id: 'land', depth: 1.0, svg: land + lab }, 'ACTORS'],
+    tint: { color: '#5a3a20', op: 0.08 }, lights: [{ x: 960, y: 540, r: 1100, color: '#fff0d0', op: 0.12 }], fx: { dust: 15 }, shadows: false,
+  };
+}
+function thermoPass({ mode = 'day' } = {}) { // the narrow pass: cliffs on the left, the sea on the right; wall = old Phocian wall; night; today = monument and road
+  const night = mode === 'night', dusk = mode === 'dusk', today = mode === 'today';
+  const sky = night ? [[0, '#070a18'], [1, '#1e2238']] : dusk ? [[0, '#3a2a5a'], [0.6, '#d0705a'], [1, '#f2b070']] : [[0, '#7aa8d8'], [1, '#eef0e8']];
+  const far = `${grad('sky', sky)}${FULL('url(#sky)')}${today ? `${R(-96, 520, LW, 80, '#a8b07a')}` : `${grad('sea', night ? [[0, '#1a2a3a'], [1, '#0e1824']] : dusk ? [[0, '#a8708a'], [1, '#5a4a6a']] : [[0, '#5a90b8'], [1, '#3a6a98']])}<path d="M900,520 L2016,520 L2016,900 L1100,900 Z" fill="url(#sea)"/>${Array.from({ length: 12 }, (_, i) => `<path d="M${1150 + (i % 4) * 220},${560 + Math.floor(i / 4) * 100} q40,-12 80,0" stroke="#e8f0f4" stroke-width="4" fill="none" opacity=".4"/>`).join('')}`}`;
+  const rock = night ? '#3a3440' : dusk ? '#6a4a4a' : '#9a8a72', rock2 = night ? '#2a2430' : dusk ? '#4a3434' : '#7a6a56';
+  const mid = `<path d="M-96,-60 L700,-60 C760,120 820,300 860,520 C880,640 940,760 1000,900 L-96,900 Z" fill="${rock}"/><path d="M-96,-60 L300,-60 C380,200 420,400 460,900 L-96,900 Z" fill="${rock2}"/>
+    ${Array.from({ length: 8 }, (_, i) => `<path d="M${120 + i * 90},${100 + i * 90} l60,-20" stroke="#000" stroke-opacity=".12" stroke-width="6"/>`).join('')}
+    ${[[120, 200], [260, 120], [520, 300], [640, 520]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="50" fill="${night ? '#2a3a30' : '#5a6a3a'}"/>`).join('')}
+    ${grad('pth', night ? [[0, '#2a2620'], [1, '#1a1814']] : [[0, '#c8b088'], [1, '#a8906a']])}<path d="M-96,880 L2016,880 L2016,1200 L-96,1200 Z" fill="url(#pth)"/>
+    ${mode === 'wall' ? `${Array.from({ length: 9 }, (_, i) => R(-96 + i * 130, 760 + (i % 2) * 6, 124, 120, night ? '#3a3430' : '#b8a888', 'stroke="#6a5a48" stroke-width="4"')).join('')}` : ''}
+    ${today ? `${R(1200, 620, 260, 280, '#b8b0a0')}<g transform="translate(1330,620)"><circle cy="-150" r="40" fill="#5a5a50"/><path d="M-40,-110 L40,-110 L50,0 L-50,0 Z" fill="#5a5a50"/><path d="M40,-100 L90,-260" stroke="#5a5a50" stroke-width="10"/><circle cx="-60" cy="-60" r="44" fill="#4a4a40"/></g>${R(-96, 960, LW, 70, '#4a4a4a')}${Array.from({ length: 10 }, (_, i) => R(-60 + i * 210, 990, 90, 10, '#f2e8c0')).join('')}` : ''}`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'mid', depth: 0.75, svg: mid }, 'ACTORS'],
+    tint: night ? { color: '#0a1428', op: 0.22 } : dusk ? { color: '#4a2030', op: 0.14 } : { color: '#f0e0c0', op: 0.05 },
+    lights: night ? [{ x: 1500, y: 160, r: 900, color: '#c8d8ff', op: 0.22 }, { x: 600, y: 900, r: 700, color: '#ff9a4a', op: 0.14, flicker: 0.2 }] : [{ x: 1600, y: 150, r: 900, color: '#fff0d0', op: dusk ? 0.3 : 0.22 }],
+    fx: { dust: night ? 15 : 40, fog: dusk ? 0.1 : 0 }, shadows: !night,
+  };
+}
+function persianCamp({ time = 'day' } = {}) { // the vast Persian camp on the plain: endless tents and banners, a royal canopy
+  const dusk = time === 'dusk';
+  const far = `${grad('sky', dusk ? [[0, '#3a2a5a'], [0.6, '#d0705a'], [1, '#f2b070']] : [[0, '#8ab0d0'], [1, '#f0e4cc']])}${FULL('url(#sky)')}<g filter="url(#b3)">${ridge(291, 480, 90, dusk ? '#5a3a4a' : '#8a9a7a')}</g>`;
+  const tent = (x, y, k, c) => `<path d="M${x - 60 * k},${y} L${x},${y - 70 * k} L${x + 60 * k},${y} Z" fill="${c}"/><path d="M${x},${y - 70 * k} L${x},${y - 100 * k}" stroke="#5a3a20" stroke-width="${3 * k}"/><path d="M${x},${y - 100 * k} l${22 * k},${8 * k} l-${22 * k},${8 * k} Z" fill="#b8282a"/>`;
+  const ground = `${grad('gr', dusk ? [[0, '#9a6a4a'], [1, '#6a4a30']] : [[0, '#c8b080'], [1, '#a89060']])}${R(-96, 560, LW, 640, 'url(#gr)')}
+    ${Array.from({ length: 3 }, (_, r) => Array.from({ length: 9 - r * 2 }, (_, i) => tent(-40 + i * (240 + r * 120) + (r % 2) * 110, 610 + r * 90, 0.6 + r * 0.35, ['#e8d8b0', '#d8b888', '#c8a8d0', '#e8c0a0'][(i + r) % 4])).join('')).join('')}
+    <path d="M1300,880 L1700,880 L1660,760 L1340,760 Z" fill="#6a3a8a"/><path d="M1320,760 L1500,690 L1680,760 Z" fill="#d9a531"/>${[1340, 1660].map((x) => R(x - 6, 760, 12, 130, '#d9a531')).join('')}`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'ground', depth: 0.8, svg: ground }, 'ACTORS'],
+    tint: dusk ? { color: '#4a2030', op: 0.14 } : { color: '#f0e0c0', op: 0.05 },
+    lights: [{ x: 1600, y: dusk ? 450 : 150, r: 900, color: dusk ? '#ffb060' : '#fff0d0', op: 0.25 }], fx: { dust: 50 }, shadows: true,
+  };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -2287,4 +2340,14 @@ export const LOCATIONS = {
   dial_thum: () => clockDial({ hl: 'thum' }),
   dial_ti: () => clockDial({ hl: 'ti' }),
   dial_noon: () => clockDial({ hl: 'noon' }),
+  greece: () => mapGreece({ cities: ['athens', 'sparta', 'sardis'] }),
+  greece_route: () => mapGreece({ cities: ['sardis', 'hellespont', 'thermo', 'athens', 'sparta'] }),
+  greece_end: () => mapGreece({ cities: ['thermo', 'athens', 'salamis', 'sparta'] }),
+  thermo: () => thermoPass(),
+  thermo_wall: () => thermoPass({ mode: 'wall' }),
+  thermo_dusk: () => thermoPass({ mode: 'dusk' }),
+  thermo_night: () => thermoPass({ mode: 'night' }),
+  thermo_today: () => thermoPass({ mode: 'today' }),
+  persian_camp: () => persianCamp(),
+  persian_camp_dusk: () => persianCamp({ time: 'dusk' }),
 };

@@ -146,6 +146,12 @@ function hat(c) {
     case 'headset': // call-centre headset: band over the head, ear cup and mic boom
       return `<path d="M-96,-200 C-100,-320 100,-320 96,-200" stroke="${c.hatColor || '#2a2a30'}" stroke-width="12" fill="none"/><rect x="-112" y="-214" width="26" height="50" rx="10" fill="${c.hatColor || '#2a2a30'}"/><rect x="86" y="-214" width="26" height="50" rx="10" fill="${c.hatColor || '#2a2a30'}"/>
         <path d="M-100,-168 C-96,-120 -60,-100 -24,-104" stroke="${c.hatColor || '#2a2a30'}" stroke-width="7" fill="none"/><circle cx="-22" cy="-104" r="8" fill="#5a5a64"/>`;
+    case 'corinthian': // Greek bronze helmet with nose guard and a front-to-back red crest
+      return `<path d="M-98,-224 C-104,-318 104,-318 98,-224 L100,-150 L56,-150 L50,-200 L-50,-200 L-56,-150 L-100,-150 Z" fill="${c.hatColor || '#c8962e'}" stroke="#7a5a18" stroke-width="4"/>
+        <path d="M-8,-200 L8,-200 L6,-150 L-6,-150 Z" fill="${c.hatColor || '#c8962e'}" stroke="#7a5a18" stroke-width="3"/>
+        <path d="M-90,-300 C-60,-400 60,-400 90,-300 C60,-350 -60,-350 -90,-300 Z" fill="${c.innerColor || '#b8282a'}"/><path d="M-6,-312 L6,-312 L6,-270 L-6,-270 Z" fill="#7a5a18"/>`;
+    case 'tiara': // soft Persian felt cap with side flaps
+      return `<path d="M-96,-220 C-100,-310 -20,-340 30,-330 C90,-320 104,-280 96,-220 Z" fill="${c.hatColor || '#e8d8b0'}"/><path d="M-96,-222 L-100,-150 L-76,-150 L-74,-220 M96,-222 L100,-150 L76,-150 L74,-220" fill="${c.hatColor || '#e8d8b0'}"/><path d="M-92,-236 Q0,-256 92,-236" stroke="${c.innerColor || '#3a5aa8'}" stroke-width="8" fill="none"/>`;
     case 'helmet_thai': // conical lacquered helmet
       return `<path d="M-96,-232 C-90,-310 -40,-330 0,-372 C40,-330 90,-310 96,-232 Q0,-256 -96,-232 Z" fill="${c.hatColor || '#5a2a22'}" stroke="#2a1410" stroke-width="3"/><path d="M-96,-234 Q0,-258 96,-234" stroke="#d9a531" stroke-width="7" fill="none"/>`;
     default: return '';
