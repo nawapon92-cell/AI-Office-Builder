@@ -763,10 +763,10 @@ const LAND = [[91.5, 23.6], [111, 23.6], [107.5, 21.5], [106.5, 20], [105.8, 19]
   [98.7, 11.4], [98.5, 12.5], [98.2, 13.5], [98.0, 14.5], [97.7, 15.5], [97.6, 16.4], [97.0, 16.9], [96.3, 16.6], [95.5, 15.8], [94.5, 16.0], [94.3, 17.5], [93.9, 19.0], [93.0, 20.2], [92.3, 21.2], [91.9, 22.3], [91.5, 22.6]];
 export const CITY = { ava: [95.97, 21.85], chiangmai: [98.98, 18.79], phitsanulok: [100.26, 16.82], ayutthaya: [100.57, 14.35], bangrachan: [100.3, 14.9],
   tavoy: [98.2, 14.08], martaban: [97.6, 16.5], rayong: [101.28, 12.68], chanthaburi: [102.1, 12.6], thonburi: [100.49, 13.73], kanchanaburi: [99.53, 14.0], sukhothai: [99.8, 17.0],
-  pegu: [96.48, 17.33], threepagodas: [98.4, 15.3], suphanburi: [100.12, 14.47], nongsarai: [99.9, 14.75], kraeng: [97.2, 16.1], sittaung: [96.9, 17.4] };
+  pegu: [96.48, 17.33], threepagodas: [98.4, 15.3], suphanburi: [100.12, 14.47], nongsarai: [99.9, 14.75], kraeng: [97.2, 16.1], sittaung: [96.9, 17.4], uttaradit: [100.1, 17.62] };
 const CITY_TH = { ava: 'อังวะ', chiangmai: 'เชียงใหม่', phitsanulok: 'พิษณุโลก', ayutthaya: 'กรุงศรีอยุธยา', bangrachan: 'บางระจัน', tavoy: 'ทวาย', martaban: 'เมาะตะมะ',
   rayong: 'ระยอง', chanthaburi: 'จันทบุรี', thonburi: 'ธนบุรี', kanchanaburi: 'กาญจนบุรี', sukhothai: 'สุโขทัย',
-  pegu: 'หงสาวดี', threepagodas: 'ด่านเจดีย์สามองค์', suphanburi: 'สุพรรณบุรี', nongsarai: 'หนองสาหร่าย', kraeng: 'เมืองแครง', sittaung: 'แม่น้ำสะโตง' };
+  pegu: 'หงสาวดี', threepagodas: 'ด่านเจดีย์สามองค์', suphanburi: 'สุพรรณบุรี', nongsarai: 'หนองสาหร่าย', kraeng: 'เมืองแครง', sittaung: 'แม่น้ำสะโตง', uttaradit: 'อุตรดิตถ์ (ลับแล)' };
 const pts = (arr) => arr.map(([lo, la]) => GEO(lo, la).join(',')).join(' ');
 function mapOld({ cities = [], regions = true } = {}) {
   const sea = `${grad('sea', [[0, '#a9c3c0'], [1, '#8fb0ae']])}${FULL('url(#sea)')}
@@ -941,6 +941,152 @@ function riverWide({ time = 'day' } = {}) { // a broad river (the Sittaung) seen
   };
 }
 
+// ================================================================ LEGEND KIT (EP08): Lablae, the hidden town
+function ridge(seed, y, amp, color, n = 9) { // soft mountain ridge band from y to the bottom
+  let d = `M-96,${y}`; let r = seed;
+  for (let i = 0; i <= n; i++) { r = (r * 16807) % 2147483647; const x = -96 + (i * 2112) / n, yy = y - amp * (0.4 + (r % 1000) / 1600); d += ` Q${x - 2112 / n / 2},${yy - amp * 0.5} ${x},${yy}`; }
+  return `<path d="${d} L2016,1200 L-96,1200 Z" fill="${color}"/>`;
+}
+function tallTree(x, y, h, c1, c2) {
+  return `<path d="M${x - 10},${y} L${x - 6},${y - h * 0.5} L${x + 6},${y - h * 0.5} L${x + 10},${y} Z" fill="${c2}"/>${[0.45, 0.62, 0.78].map((k, i) => `<ellipse cx="${x}" cy="${y - h * k}" rx="${h * (0.26 - i * 0.05)}" ry="${h * 0.14}" fill="${c1}"/>`).join('')}`;
+}
+function mtnForest({ time = 'day' } = {}) { // misty mountain forest path into the hills
+  const dusk = time === 'dusk';
+  const far = `${grad('sky', dusk ? [[0, '#4a3a6a'], [0.6, '#d88a6a'], [1, '#f4c08a']] : [[0, '#9fc2d8'], [1, '#eef0e4']])}${FULL('url(#sky)')}
+    <g filter="url(#b6)" opacity=".9">${ridge(7, 430, 160, dusk ? '#8a6a8a' : '#b8cbc8')}</g>
+    <g filter="url(#b3)">${ridge(11, 540, 150, dusk ? '#6a4a6a' : '#8fae9a')}</g>
+    <g filter="url(#b12)" opacity=".7">${blobs(201, 14, [-96, 2016], [540, 640], [90, 170], dusk ? '#e8b8a0' : '#f2f4ee')}</g>`;
+  const mid = `<g filter="url(#b1)">${ridge(13, 660, 120, dusk ? '#3e3048' : '#4f7a52')}
+    ${[60, 260, 1600, 1820, 1980].map((x, i) => tallTree(x, 760, 380 + (i % 3) * 60, dusk ? '#2e2638' : '#3e6a42', dusk ? '#241c2a' : '#5a3e2a')).join('')}</g>`;
+  const ground = `${grad('gr', dusk ? [[0, '#5a4048'], [1, '#2e2028']] : [[0, '#7a9a54'], [1, '#56763a']])}${R(-96, 760, LW, 440, 'url(#gr)')}
+    <path d="M820,760 C900,820 700,960 760,1200 L1160,1200 C1080,980 1060,840 1000,760 Z" fill="${dusk ? '#7a5a50' : '#c8b088'}"/>
+    ${grass(205, 140, { yBase: 1190, topMin: 780, topMax: 1150, colors: dusk ? ['#3a2a34', '#4a3440'] : ['#5a7e3a', '#6a8e44', '#4a6e30'], wMin: 3, wMax: 5, xMin: -96, xMax: 2016, lean: 14 })}
+    <g filter="url(#b12)" opacity=".45">${blobs(206, 10, [-96, 2016], [800, 1000], [80, 150], dusk ? '#e8c0b0' : '#ffffff')}</g>`;
+  return {
+    layers: [{ id: 'far', depth: 0.2, svg: far }, { id: 'mid', depth: 0.55, svg: mid }, { id: 'ground', depth: 0.85, svg: ground }, 'ACTORS'],
+    tint: dusk ? { color: '#4a2a40', op: 0.15 } : { color: '#e8f0e0', op: 0.05 },
+    lights: [{ x: 1500, y: 260, r: 900, color: dusk ? '#ffb070' : '#fff6e0', op: 0.25 }], fx: { dust: 30, fog: 0.25 }, shadows: true,
+  };
+}
+function stiltHouse(x, y, w, roof, wall) {
+  return `${[0.1, 0.5, 0.9].map((k) => R(x - w / 2 + w * k - 8, y - 120, 16, 120, '#4a3020')).join('')}
+    ${R(x - w / 2, y - 260, w, 140, wall)}${R(x - w / 2, y - 130, w, 12, '#4a3020')}
+    ${R(x - 40, y - 230, 80, 90, '#3a2416')}${R(x - w / 2 + 30, y - 230, 60, 50, '#3a2416')}${R(x + w / 2 - 90, y - 230, 60, 50, '#3a2416')}
+    <path d="M${x - w / 2 - 50},${y - 250} L${x},${y - 420} L${x + w / 2 + 50},${y - 250} Z" fill="${roof}"/>
+    <path d="M${x},${y - 420} L${x + 16},${y - 450}" stroke="${roof}" stroke-width="10"/><path d="M${x},${y - 420} L${x - 16},${y - 450}" stroke="${roof}" stroke-width="10"/>
+    <path d="M${x + w / 2 - 10},${y - 120} L${x + w / 2 + 70},${y}" stroke="#5a3a24" stroke-width="10"/>`;
+}
+function lablaeVillage({ time = 'day' } = {}) { // the hidden town: a bright valley of stilt houses ringed by misty peaks
+  const dusk = time === 'dusk';
+  const far = `${grad('sky', dusk ? [[0, '#4a3a6a'], [0.6, '#e09a72'], [1, '#f6d0a0']] : [[0, '#8fc0e0'], [1, '#f4f2e0']])}${FULL('url(#sky)')}
+    <g filter="url(#b6)">${ridge(21, 380, 240, dusk ? '#8a6a8a' : '#a8c4c0', 7)}</g><g filter="url(#b3)">${ridge(23, 500, 180, dusk ? '#6a4a62' : '#7aa486', 8)}</g>
+    <g filter="url(#b12)" opacity=".8">${blobs(211, 18, [-96, 2016], [420, 560], [80, 160], dusk ? '#f0c8b0' : '#ffffff')}</g>`;
+  const mid = `<g filter="url(#b1)">${grad('vf', dusk ? [[0, '#8a7a4a'], [1, '#6a5a3a']] : [[0, '#a8c46a'], [1, '#86a650']])}${R(-96, 560, LW, 300, 'url(#vf)')}
+    ${blobs(212, 30, [-96, 2016], [560, 640], [24, 50], dusk ? '#4a5a30' : '#5e8a3e')}
+    ${stiltHouse(380, 760, 300, dusk ? '#5a2e22' : '#8a3e2a', dusk ? '#8a6040' : '#c49a64')}${stiltHouse(1520, 770, 320, dusk ? '#5a2e22' : '#7a3424', dusk ? '#8a6040' : '#b88a56')}
+    ${stiltHouse(960, 680, 220, dusk ? '#4a2a20' : '#9a4a30', dusk ? '#7a5838' : '#c8a070')}
+    ${[[140, 760], [700, 770], [1240, 760], [1840, 770]].map(([x, y]) => tallTree(x, y, 300, dusk ? '#3a4a28' : '#4a7a3a', '#5a3e2a')).join('')}</g>`;
+  const ground = `${grad('gr', dusk ? [[0, '#7a6a40'], [1, '#4a3e26']] : [[0, '#a8b870'], [1, '#7e9650']])}${R(-96, 860, LW, 340, 'url(#gr)')}
+    <path d="M-96,980 C500,940 1300,1000 2016,960 L2016,1040 C1300,1080 500,1020 -96,1060 Z" fill="${dusk ? '#a08060' : '#e0cc98'}"/>
+    ${blobs(213, 26, [-96, 2016], [880, 960], [6, 12], dusk ? '#d0a070' : '#f2d860')}${blobs(214, 20, [-96, 2016], [1080, 1180], [6, 12], dusk ? '#c08080' : '#f08aa0')}`;
+  return {
+    layers: [{ id: 'far', depth: 0.2, svg: far }, { id: 'mid', depth: 0.55, svg: mid }, { id: 'ground', depth: 0.85, svg: ground }, 'ACTORS'],
+    tint: dusk ? { color: '#4a2a40', op: 0.12 } : { color: '#fff4e0', op: 0.04 },
+    lights: [{ x: 1500, y: 200, r: 1000, color: dusk ? '#ffb070' : '#fff6e0', op: 0.3 }], fx: { dust: 40, bokeh: 10, fireflies: dusk ? 20 : 0 }, shadows: true,
+  };
+}
+function woodRoom({ night = false } = {}) { // inside a Lablae stilt house: plank walls, window to the valley, a cloth cradle
+  const back = `${R(-96, -54, LW, 860, night ? '#4a3020' : '#a8784a')}
+    ${Array.from({ length: 22 }, (_, i) => R(-96 + i * 100, -54, 6, 860, '#000', 'opacity=".12"')).join('')}
+    ${R(1240, 160, 420, 320, night ? '#1a2040' : '#bfe0f0')}${night ? '<circle cx="1560" cy="240" r="34" fill="#f4f1e0"/>' : '<path d="M1240,400 Q1350,330 1450,390 T1660,360 L1660,480 L1240,480 Z" fill="#8fb07a"/>'}
+    ${R(1240, 160, 420, 320, 'none', 'stroke="#5a3a20" stroke-width="22"')}${R(1440, 160, 20, 320, '#5a3a20')}
+    <path d="M300,-54 L300,420" stroke="#5a3a20" stroke-width="6"/><path d="M520,-54 L520,420" stroke="#5a3a20" stroke-width="6"/>
+    <path d="M300,420 C340,560 480,560 520,420 Z" fill="${night ? '#6a3a4a' : '#c0567a'}"/><path d="M300,420 C340,520 480,520 520,420" stroke="#f2d0a0" stroke-width="6" fill="none"/>
+    ${grad('fl', [[0, night ? '#3a2416' : '#8a5e36'], [1, night ? '#24160c' : '#6a4426']])}${R(-96, 760, LW, 440, 'url(#fl)')}
+    ${Array.from({ length: 8 }, (_, i) => R(-96, 790 + i * 50, LW, 3, '#000', 'opacity=".15"')).join('')}`;
+  return {
+    layers: [{ id: 'back', depth: 0.75, svg: back }, 'ACTORS'],
+    tint: night ? { color: '#14183a', op: 0.26 } : { color: '#ffe8c8', op: 0.08 },
+    lights: night ? [{ id: 'lamp', x: 800, y: 600, r: 900, color: '#ffb060', op: 0.45, flicker: 0.1 }] : [{ x: 1450, y: 320, r: 800, color: '#fff2d0', op: 0.3 }],
+    fx: { dust: 30 }, shadows: true,
+  };
+}
+function orchard() { // a durian and langsat orchard on the hills of Lablae today
+  const far = `${grad('sky', [[0, '#8fc0e0'], [1, '#f4f2e0']])}${FULL('url(#sky)')}<g filter="url(#b6)">${ridge(41, 420, 200, '#a8c4c0', 7)}</g><g filter="url(#b3)">${ridge(43, 560, 150, '#6f9a6e', 8)}</g>`;
+  const trees = `${[[200, 900, 520], [620, 880, 470], [1050, 900, 540], [1480, 880, 480], [1860, 900, 520]].map(([x, y, h]) => `${tallTree(x, y, h, '#3f6e36', '#5a3e2a')}
+    ${[[-50, 0.5], [40, 0.55], [-10, 0.42], [60, 0.4]].map(([dx, k]) => `<g transform="translate(${x + dx},${y - h * k})"><ellipse rx="18" ry="22" fill="#9aa83a"/>${Array.from({ length: 8 }, (_, j) => `<path d="M${Math.cos(j * 0.8) * 16},${Math.sin(j * 0.8) * 20} l${Math.cos(j * 0.8) * 7},${Math.sin(j * 0.8) * 7}" stroke="#7a8a2a" stroke-width="4"/>`).join('')}</g>`).join('')}`).join('')}
+    ${grad('gr', [[0, '#8aa858'], [1, '#6a8a40']])}${R(-96, 880, LW, 320, 'url(#gr)')}`;
+  return {
+    layers: [{ id: 'far', depth: 0.25, svg: far }, { id: 'trees', depth: 0.7, svg: trees }, 'ACTORS'],
+    tint: { color: '#fff4e0', op: 0.04 }, lights: [{ x: 1500, y: 180, r: 900, color: '#fff6e0', op: 0.3 }], fx: { dust: 30, bokeh: 6 }, shadows: true,
+  };
+}
+
+// ================================================================ TRAIN KIT (EP09): night train, rural platform, the unnamed station
+function trainSide(x0, y, n, lit = true, ghost = false) { // a row of cream-and-red carriages seen from the side; y = rail level
+  let g = '';
+  for (let i = 0; i < n; i++) {
+    const x = x0 + i * 760;
+    g += `${R(x, y - 300, 740, 270, ghost ? '#8a8a84' : '#e8dcc0', 'rx="18"')}${R(x, y - 120, 740, 44, ghost ? '#5a5a58' : '#b8282a')}${R(x, y - 300, 740, 26, ghost ? '#6a6a66' : '#5a5a5e', 'rx="10"')}
+      ${Array.from({ length: 6 }, (_, j) => R(x + 40 + j * 116, y - 250, 86, 100, lit ? (ghost ? '#c8d4c0' : '#ffe0a0') : '#1a2030', 'rx="8"')).join('')}
+      ${R(x + 10, y - 30, 720, 18, '#2a2a2e')}${[120, 220, 520, 620].map((cx) => `<circle cx="${x + cx}" cy="${y - 10}" r="30" fill="#1e1e22"/>`).join('')}`;
+  }
+  return g;
+}
+function stationPlatform({ time = 'night', train = false, ghost = false } = {}) { // small rural station at night (or dawn)
+  const dawn = time === 'dawn';
+  const signName = ghost ? '' : dawn ? 'ลำปาง' : 'ชุมทางบ้านโป่ง';
+  const far = `${grad('sky', dawn ? [[0, '#6a7aa8'], [0.6, '#e8a890'], [1, '#f6d8a8']] : ghost ? [[0, '#0e1418'], [1, '#2a3434']] : [[0, '#0a0c1a'], [1, '#22263a']])}${FULL('url(#sky)')}
+    ${dawn ? '' : blobs(301, 40, [-96, 2016], [-54, 300], [1, 2], '#cfd6ff').replaceAll('<circle', '<circle opacity=".45"')}
+    <g filter="url(#b3)">${ridge(303, 560, 90, dawn ? '#6a5a70' : '#141824', 8)}</g>
+    ${ghost ? `<g filter="url(#b24)" opacity=".75">${blobs(304, 16, [-96, 2016], [300, 700], [120, 220], '#a8b4b0')}</g>` : ''}`;
+  const bld = `<g filter="url(#b1)">
+    ${R(260, 360, 900, 300, ghost ? '#4a4e4a' : dawn ? '#c8a878' : '#5a4a3a')}<path d="M200,370 L710,250 L1220,370 Z" fill="${ghost ? '#3a3e3c' : dawn ? '#8a3a2a' : '#3a2620'}"/>
+    ${[380, 560, 860, 1040].map((x) => R(x, 440, 90, 150, ghost ? '#2a2e2c' : dawn ? '#3a2a20' : '#ffd890', 'opacity=".95"')).join('')}
+    ${R(520, 300, 380, 70, ghost ? '#d8d8d0' : '#f4f0e4', 'stroke="#2a2a2a" stroke-width="6"')}
+    ${FONT()}<text x="710" y="350" font-family="Kanit" font-weight="700" font-size="46" fill="#1a1a1a" text-anchor="middle">${signName}</text>
+    ${[1400, 1800].map((x) => `${R(x - 6, 380, 12, 300, '#2a2a2a')}${R(x - 40, 370, 80, 20, '#2a2a2a')}<circle cx="${x}" cy="395" r="16" fill="${ghost ? '#c8e0c0' : '#ffe6a8'}"/>`).join('')}</g>`;
+  const trn = train ? `<g>${trainSide(-300, 820, 4, true, ghost)}</g>` : `${R(-96, 790, LW, 14, '#5a5a5e')}${R(-96, 812, LW, 10, '#3a3a3e')}`;
+  const plat = `${grad('pl', dawn ? [[0, '#a89a88'], [1, '#7a6e60']] : ghost ? [[0, '#3a403e'], [1, '#1e2220']] : [[0, '#4a4650'], [1, '#26242c']])}${R(-96, 840, LW, 360, 'url(#pl)')}
+    ${R(-96, 840, LW, 24, dawn ? '#e8d060' : '#c8b040')}${Array.from({ length: 30 }, (_, i) => R(-96 + i * 72, 840, 36, 24, '#2a2a2a', 'opacity=".5"')).join('')}
+    ${[200, 1700].map((x) => `${R(x - 90, 960, 180, 16, '#6a4a2a')}${R(x - 80, 976, 12, 50, '#3a2a1a')}${R(x + 68, 976, 12, 50, '#3a2a1a')}`).join('')}`;
+  return {
+    layers: [{ id: 'far', depth: 0.2, svg: far }, { id: 'bld', depth: 0.45, svg: bld }, { id: 'train', depth: 0.7, svg: trn }, { id: 'plat', depth: 0.9, svg: plat }, 'ACTORS'],
+    tint: dawn ? { color: '#f0c8a0', op: 0.08 } : ghost ? { color: '#1a2a2a', op: 0.4 } : { color: '#101830', op: 0.35 },
+    lights: dawn ? [{ x: 1600, y: 450, r: 900, color: '#ffc890', op: 0.3 }] : [{ id: 'lamp', x: 1400, y: 395, r: 420, color: ghost ? '#c8e8c0' : '#ffd890', op: 0.45, flicker: ghost ? 0.35 : 0.05 }, { id: 'lamp', x: 1800, y: 395, r: 420, color: ghost ? '#c8e8c0' : '#ffd890', op: 0.45, flicker: ghost ? 0.3 : 0.05 }, { x: 710, y: 520, r: 600, color: '#ffd890', op: ghost ? 0.05 : 0.2 }],
+    fx: ghost ? { dust: 20, fog: 0.5 } : { dust: 20 }, shadows: true,
+  };
+}
+function carriage({ mode = 'night' } = {}) { // inside a third-class carriage: windows along the back, wooden benches, ceiling fans
+  const dark = mode === 'dark', dawn = mode === 'dawn';
+  const win = dawn ? '#f2c898' : '#0c1220';
+  const back = `${R(-96, -54, LW, 900, dark ? '#2a2a2e' : '#c8b89a')}${R(-96, 520, LW, 330, dark ? '#1e1e22' : '#7a5a3a')}
+    ${Array.from({ length: 5 }, (_, i) => `${R(40 + i * 400, 180, 300, 260, win, 'rx="16"')}${dawn ? `<path d="M${40 + i * 400},380 Q${190 + i * 400},330 ${340 + i * 400},370 L${340 + i * 400},440 L${40 + i * 400},440 Z" fill="#8a7a6a"/>` : `<circle cx="${120 + i * 400}" cy="${260 + (i % 2) * 40}" r="3" fill="#cfd6ff" opacity=".6"/>`}${R(40 + i * 400, 180, 300, 260, 'none', `stroke="${dark ? '#3a3a3e' : '#5a4a3a'}" stroke-width="16" rx="16"`)}${R(40 + i * 400, 300, 300, 10, dark ? '#3a3a3e' : '#5a4a3a')}`).join('')}
+    ${R(-96, -54, LW, 120, dark ? '#1a1a1e' : '#e8e0cc')}${[300, 960, 1620].map((x) => `${R(x - 4, 66, 8, 40, '#3a3a3a')}<ellipse cx="${x}" cy="110" rx="90" ry="10" fill="#5a5a5a"/>`).join('')}
+    ${[160, 760, 1360].map((x) => `${R(x, 60, 200, 16, dark ? '#2a2a2e' : '#f8f4e0', 'rx="6"')}`).join('')}
+    ${Array.from({ length: 5 }, (_, i) => `${R(-20 + i * 400, 560, 320, 30, '#6a4424', 'rx="6"')}${R(-20 + i * 400, 470, 30, 230, '#5a3a1e')}${R(270 + i * 400, 470, 30, 230, '#5a3a1e')}`).join('')}
+    ${grad('fl', [[0, dark ? '#1a1a1c' : '#5a5048'], [1, dark ? '#0e0e10' : '#3a342e']])}${R(-96, 850, LW, 350, 'url(#fl)')}`;
+  return {
+    layers: [{ id: 'back', depth: 0.75, svg: back }, 'ACTORS'],
+    tint: dark ? { color: '#0a0e1a', op: 0.55 } : dawn ? { color: '#f0d0a0', op: 0.06 } : { color: '#1a1a30', op: 0.12 },
+    lights: dark ? [{ x: 960, y: 300, r: 500, color: '#8aa0c0', op: 0.1 }] : dawn ? [{ x: 960, y: 300, r: 1100, color: '#ffd0a0', op: 0.3 }] : [{ id: 'lamp', x: 260, y: 70, r: 420, color: '#fff2d0', op: 0.3, flicker: 0.04 }, { id: 'lamp', x: 860, y: 70, r: 420, color: '#fff2d0', op: 0.3, flicker: 0.04 }, { id: 'lamp', x: 1460, y: 70, r: 420, color: '#fff2d0', op: 0.3, flicker: 0.06 }],
+    fx: { dust: 25 }, shadows: true,
+  };
+}
+function trainWindow({ who = false } = {}) { // close-up of a carriage window at night: fog outside, maybe a figure on the platform
+  const out = `${grad('sky', [[0, '#0e1418'], [1, '#2a3434']])}${FULL('url(#sky)')}
+    <g filter="url(#b12)" opacity=".8">${blobs(321, 14, [-96, 2016], [200, 900], [120, 220], '#7a8884')}</g>
+    ${R(-96, 760, LW, 440, '#1e2422')}${R(-96, 760, LW, 16, '#8a8a50')}
+    ${who ? `<g filter="url(#b3)" opacity=".85"><circle cx="1180" cy="520" r="52" fill="#0a0c0c"/><path d="M1110,800 C1110,640 1130,580 1180,580 C1230,580 1250,640 1250,800 Z" fill="#0a0c0c"/></g>` : ''}`;
+  const frame = `<path d="M-96,-54 L2016,-54 L2016,1134 L-96,1134 Z M260,120 L1660,120 L1660,900 L260,900 Z" fill="#c8b89a" fill-rule="evenodd"/>
+    ${R(260, 120, 1400, 780, 'none', 'stroke="#5a4a3a" stroke-width="40" rx="30"')}${R(260, 470, 1400, 26, '#5a4a3a')}
+    ${R(260, 120, 1400, 360, '#ffffff', 'opacity=".05"')}${R(-96, 900, LW, 300, '#7a5a3a')}`;
+  return {
+    layers: [{ id: 'out', depth: 0.3, svg: out }, { id: 'frame', depth: 0.9, svg: frame }, 'ACTORS'],
+    tint: { color: '#101830', op: 0.3 }, lights: [{ x: 960, y: 40, r: 700, color: '#fff2d0', op: 0.2 }], fx: { dust: 15, fog: 0.2 }, shadows: false,
+  };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -1020,4 +1166,22 @@ export const LOCATIONS = {
   donchedi: () => donChedi(),
   river: () => riverWide(),
   river_dusk: () => riverWide({ time: 'dusk' }),
+  forest: () => mtnForest(),
+  forest_dusk: () => mtnForest({ time: 'dusk' }),
+  lablae: () => lablaeVillage(),
+  lablae_dusk: () => lablaeVillage({ time: 'dusk' }),
+  room: () => woodRoom(),
+  room_night: () => woodRoom({ night: true }),
+  orchard: () => orchard(),
+  map_north: () => mapOld({ cities: ['chiangmai', 'uttaradit', 'phitsanulok', 'ayutthaya'] }),
+  platform: () => stationPlatform(),
+  platform_train: () => stationPlatform({ train: true }),
+  platform_dawn: () => stationPlatform({ time: 'dawn', train: true }),
+  ghost_station: () => stationPlatform({ ghost: true }),
+  ghost_station_train: () => stationPlatform({ ghost: true, train: true }),
+  carriage: () => carriage(),
+  carriage_dark: () => carriage({ mode: 'dark' }),
+  carriage_dawn: () => carriage({ mode: 'dawn' }),
+  train_window: () => trainWindow(),
+  train_window_who: () => trainWindow({ who: true }),
 };

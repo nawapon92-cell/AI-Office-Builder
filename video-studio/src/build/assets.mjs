@@ -106,6 +106,16 @@ export function propSvg(p) {
         ${[-110, 164].map((x) => `<rect x="${x}" y="-34" width="70" height="12" fill="${gold}"/>`).join('')}
         ${[-104, -84, -64, 170, 190, 210].map((x) => `<path d="M${x},2 a8,8 0 0 1 16,0" fill="#ece4d4"/>`).join('')}</svg>`;
     }
+    case 'bag': // woven cloth shoulder bag
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="280" viewBox="-60 -130 120 140">
+        <path d="M-30,-70 C-40,-130 40,-130 30,-70" stroke="#8a4a2a" stroke-width="7" fill="none"/>
+        <path d="M-46,-74 L46,-74 L52,0 L-52,0 Z" fill="#c0563a"/>${[-58, -42, -26].map((y) => `<path d="M-48,${y} L48,${y}" stroke="#f2d27a" stroke-width="5"/>`).join('')}
+        <path d="M-52,0 L-50,8 M-30,0 L-30,10 M-10,0 L-10,10 M10,0 L10,10 M30,0 L30,10 M50,0 L50,8" stroke="#c0563a" stroke-width="4"/></svg>`;
+    case 'turmeric': case 'gold': { // a small heap of turmeric roots, or the same heap turned to gold
+      const g = p.type === 'gold', c = g ? '#f2c230' : '#d98a2a', d = g ? '#b8861a' : '#9a5a1a';
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="160" viewBox="-80 -60 160 70">
+        ${[[-40, -6, 16], [-14, -10, 18], [12, -6, 15], [36, -4, 13], [-24, -26, 14], [4, -28, 15], [24, -22, 12]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.7}" fill="${c}" stroke="${d}" stroke-width="3"/>${g ? `<ellipse cx="${x - r * 0.3}" cy="${y - r * 0.25}" rx="${r * 0.3}" ry="${r * 0.15}" fill="#fff6c0"/>` : ''}`).join('')}</svg>`;
+    }
     case 'banner': // war banner on a pole
       return `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="680" viewBox="-20 -330 180 340">
         <path d="M0,10 L0,-320" stroke="#5a3a1a" stroke-width="8" stroke-linecap="round"/><circle cx="0" cy="-322" r="8" fill="#d9a531"/>

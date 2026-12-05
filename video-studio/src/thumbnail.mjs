@@ -16,6 +16,9 @@ const THUMB = {
   ep05: { loc: 'dorm_sleeper', big: 'ห้ามตอบว่าจำได้!', sub: 'ถ้ามีคนถามว่า จำเราได้ไหม', tag: 'กฎข้อที่ ๗ ของหอพัก' },
   ep06: { loc: 'ayutthaya_fire', big: 'กรุงแตก!', sub: 'ล้อมเมือง 14 เดือน', tag: 'เสียกรุงศรีอยุธยาครั้งที่ 2', style: 'history' },
   ep07: { loc: 'battle_tree', big: 'ยุทธหัตถี!', sub: 'ชนช้างตัวต่อตัว', tag: 'ศึกหนองสาหร่าย ปี 2135', style: 'history' },
+  ep08: { loc: 'lablae_dusk', big: 'ห้ามโกหก!', sub: 'แม้แต่ครั้งเดียว', tag: 'ตำนานเมืองลับแล', style: 'history' },
+  ep10: { loc: 'battle_smoke', big: 'ขวางช้างศึก!', sub: 'สมเด็จพระสุริโยทัย', tag: 'ศึกปี 2091 · หลักฐานเล่าไม่ตรงกัน', style: 'history' },
+  ep09: { loc: 'train_window_who', big: 'ห้ามหันไปมอง!', sub: 'ถ้ามีคนเรียกชื่อจากชานชาลา', tag: 'กฎข้อที่ ๖ ของรถไฟเที่ยวสุดท้าย' },
   ep02: { loc: 'counter_317', big: 'ห้ามทัก!', sub: 'ลูกค้าตอนตีสามสิบเจ็ด', tag: 'กฎข้อที่ ๑ ของกะดึก' },
 }[ep];
 const L = Object.fromEntries(man.layers[THUMB.loc].layers.filter((l) => l !== 'ACTORS').map((l) => [l.id, l.src]));
@@ -128,8 +131,50 @@ const ep07scene = () => {
   <rect x="-96" y="-54" width="2112" height="1188" fill="url(#v)"/>
 </svg>`;
 };
+const ep08scene = () => {
+  const C = (id, o) => chibi({ ...strip(CAST[id]), ...o }, 'sticker');
+  return `<img class="l" src="${b64(L.far)}"><img class="l" src="${b64(L.mid)}" style="transform:scale(1.1);transform-origin:60% 70%"><img class="l" src="${b64(L.ground)}">
+<svg class="l" viewBox="-96 -54 2112 1188" style="left:-96px;top:-54px">
+  <defs><radialGradient id="v" cx=".5" cy=".5" r=".75"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></radialGradient>
+  <radialGradient id="g"><stop offset="0" stop-color="#ffd84a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd84a" stop-opacity="0"/></radialGradient>
+  <filter id="mist"><feGaussianBlur stdDeviation="30"/></filter></defs>
+  <g filter="url(#mist)" opacity=".7"><ellipse cx="1500" cy="700" rx="500" ry="220" fill="#fff"/></g>
+  <g opacity=".75">${C('wife', { x: 1560, y: 1000, scale: 1.7, flip: true, eyes: 'sad', mouth: 'flat' })}</g>
+  <circle cx="1080" cy="1060" r="260" fill="url(#g)" style="mix-blend-mode:screen"/>
+  ${C('man', { x: 700, y: 1260, scale: 2.5, eyes: 'wide', mouth: 'o', sweat: true, armL: 'point' })}
+  ${C('kid', { x: 1060, y: 1200, scale: 1.3, eyes: 'closed', mouth: 'open' })}
+  <rect x="-96" y="-54" width="2112" height="1188" fill="url(#v)"/>
+</svg>`;
+};
+const ep09scene = () => {
+  const ton = chibi({ ...strip(CAST.ton), eyes: 'closed', mouth: 'frown', sweat: true, x: 760, y: 1240, scale: 2.7 }, 'sticker');
+  return `<img class="l" src="${b64(L.out)}" style="filter:brightness(.8)"><img class="l" src="${b64(L.frame)}" style="filter:brightness(.45)">
+<svg class="l" viewBox="-96 -54 2112 1188" style="left:-96px;top:-54px">
+  <defs><radialGradient id="v" cx=".5" cy=".5" r=".75"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></radialGradient>
+  <radialGradient id="e"><stop offset="0" stop-color="#ff4a3a"/><stop offset="1" stop-color="#ff4a3a" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="1166" cy="516" r="16" fill="url(#e)"/><circle cx="1194" cy="516" r="16" fill="url(#e)"/>
+  ${ton}
+  <rect x="-96" y="-54" width="2112" height="1188" fill="#101830" opacity=".3" style="mix-blend-mode:multiply"/>
+  <rect x="-96" y="-54" width="2112" height="1188" fill="url(#v)"/>
+</svg>`;
+};
+const ep10scene = () => {
+  const C = (id, o) => chibi({ ...strip(CAST[id]), ...o }, 'sticker');
+  const ele = (x, y, k, color, flip) => `<g transform="translate(${x},${y}) scale(${flip ? -k : k},${k})">${propSvg({ type: 'elephant', color }).replace('width="1280" height="860"', 'x="-320" y="-420" width="640" height="430"')}</g>`;
+  const k = 1.35, y = 1160, xl = 860, xr = 1660;
+  return `<img class="l" src="${b64(L.far)}" style="filter:brightness(.95) saturate(1.2)"><img class="l" src="${b64(L.ground)}" style="filter:saturate(1.2)">
+<svg class="l" viewBox="-96 -54 2112 1188" style="left:-96px;top:-54px">
+  <defs><radialGradient id="v" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient>
+  <radialGradient id="g"><stop offset="0" stop-color="#fff2c0" stop-opacity=".9"/><stop offset="1" stop-color="#fff2c0" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="1270" cy="760" r="300" fill="url(#g)" style="mix-blend-mode:screen"/>
+  ${C('suri', { x: xl + 75 * k, y: y - 215 * k, scale: 0.85 * k, eyes: 'fierce', mouth: 'shout', armR: 'wave' })}
+  ${C('prome', { x: xr - 75 * k, y: y - 215 * k, scale: 0.85 * k, flip: true, eyes: 'angry', mouth: 'shout', armR: 'wave' })}
+  ${ele(xl, y, k, '#7a2a4a', false)}${ele(xr, y, k, '#2e5a4a', true)}
+  <rect x="-96" y="-54" width="2112" height="1188" fill="url(#v)"/>
+</svg>`;
+};
 const HIST = THUMB.style === 'history';
-const scene = ep === 'ep07' ? ep07scene() : ep === 'ep06' ? ep06scene() : ep === 'ep05' ? ep05scene() : ep === 'ep04' ? ep04scene() : ep === 'ep03' ? ep03scene() : ep === 'ep02' ? ep02scene() : `<img class="l" src="${b64(L.far)}" style="filter:brightness(.8)"><img class="l" src="${b64(L.mid)}">
+const scene = ep === 'ep10' ? ep10scene() : ep === 'ep09' ? ep09scene() : ep === 'ep08' ? ep08scene() : ep === 'ep07' ? ep07scene() : ep === 'ep06' ? ep06scene() : ep === 'ep05' ? ep05scene() : ep === 'ep04' ? ep04scene() : ep === 'ep03' ? ep03scene() : ep === 'ep02' ? ep02scene() : `<img class="l" src="${b64(L.far)}" style="filter:brightness(.8)"><img class="l" src="${b64(L.mid)}">
 <svg class="l" viewBox="-96 -54 2112 1188" style="left:-96px;top:-54px">
   <defs><radialGradient id="g"><stop offset="0" stop-color="#ffb25e" stop-opacity=".95"/><stop offset=".35" stop-color="#ffb25e" stop-opacity=".35"/><stop offset="1" stop-color="#ffb25e" stop-opacity="0"/></radialGradient>
   <radialGradient id="v" cx=".5" cy=".5" r=".75"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".8"/></radialGradient>
