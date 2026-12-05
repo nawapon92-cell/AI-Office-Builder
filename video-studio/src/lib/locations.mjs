@@ -2150,6 +2150,72 @@ function phichitPark({ time = 'day' } = {}) { // a riverside park today with a g
   };
 }
 
+
+// ---- EP31 Zheng He kit ----
+export const IO = (lon, lat) => [Math.round((lon - 36) * 21.5), Math.round((38 - lat) * 21.5)];
+function mapIO({ routes = false } = {}) { // Indian Ocean & South China Sea, 36E-125E, 38N to -12S
+  const P = (a) => a.map(([lo, la]) => IO(lo, la).join(',')).join(' ');
+  const ASIA = [[36, 38], [36, 33], [34.5, 29.5], [39, 22], [42.8, 14], [43.5, 12.7], [45, 13], [52, 16.5], [56, 18], [59.8, 22.5], [56.3, 26], [56.5, 27.2], [52, 27.8], [50, 30], [48, 30], [50.5, 26.5], [51.5, 24], [54, 24.2], [56.2, 26.2], [57.5, 25.6], [61.6, 25.2], [66.6, 25.4], [68.5, 23.5], [70.2, 22.5], [72.8, 21], [73, 17], [74.5, 13], [76.3, 9.6], [77.5, 8.1], [78.2, 9], [79.8, 10.3], [80.2, 13.5], [80.3, 15.8], [82.3, 16.6], [86.5, 19.8], [87, 21.6], [90.5, 22], [92.3, 20.6], [94.3, 16.2], [95.4, 15.7], [97.6, 16.4], [98.6, 13.2], [98.5, 9.5], [98.3, 7.8], [100.3, 5.5], [101.3, 2.8], [103.5, 1.3], [104.2, 1.4], [103.4, 4.5], [102.2, 6.2], [100.3, 7.6], [100.0, 9.3], [99.2, 10.5], [100.0, 12.6], [100.5, 13.5], [101.0, 12.7], [102.6, 12.1], [104.8, 8.6], [106.8, 10.4], [109.2, 11.8], [109.4, 13], [108.7, 15.5], [106.6, 17.5], [105.7, 19], [106.7, 20.7], [108.2, 21.5], [110.5, 21.2], [113.5, 22.5], [116.5, 23], [119.5, 25.8], [121.5, 28], [122, 30.8], [120.5, 33.5], [119.2, 35], [125, 38]];
+  const AFR = [[36, 0], [36, -12], [40.4, -12], [40.4, -10.5], [39.3, -6.8], [39.6, -4.8], [41, -2], [43.5, 0.5], [46.5, 2.5], [49, 6], [51.2, 11.8], [48.5, 11.3], [44.5, 10.4], [43.3, 11.5], [42.5, 13], [41, 14.5], [38.7, 18], [37.2, 21.5], [36, 22]];
+  const SL = [[79.9, 9.8], [79.8, 7], [80.6, 5.9], [81.8, 7.4], [80.8, 9.3]], SUM = [[95.2, 5.6], [97.5, 5.2], [100.4, 2.2], [104.5, -1.5], [106, -3.5], [106, -6], [102, -4], [100, -1], [98.6, 1.7], [96.9, 3.6]];
+  const JAVA = [[105.2, -6.8], [108, -6.2], [111, -6.5], [114.5, -7.7], [114.4, -8.7], [110.5, -8.2], [106, -7.4]], BOR = [[109, 1.5], [109.6, -1], [111, -3], [114.5, -3.8], [116.5, -2], [118, 1], [119, 5], [117, 7], [115.5, 5], [113, 3.2], [111, 1.7]];
+  const TW = [[120.1, 23], [121, 22], [121.9, 24.6], [121.5, 25.3], [120.7, 24.6]], LUZ = [[120, 16], [120.6, 14.4], [121.8, 13.8], [124, 12.5], [124.2, 14], [122.5, 18.4], [120.6, 18.5]];
+  const poly = (a) => `<polygon points="${P(a)}" fill="#e6d3a8" stroke="#6a5232" stroke-width="5" stroke-linejoin="round"/>`;
+  const sea = `${grad('sea', [[0, '#a9c3c0'], [1, '#8fb0ae']])}${FULL('url(#sea)')}`;
+  const CT = { nanjing: [118.8, 32.05, 'หนานจิง', 'start'], champa: [109.2, 13.8, 'จามปา', 'start'], ayutthaya: [100.57, 14.35, 'อยุธยา', 'end'], malacca: [102.25, 2.2, 'มะละกา', 'end'], calicut: [75.78, 11.25, 'กาลิกัต', 'end'], hormuz: [56.3, 27.1, 'ฮอร์มุซ', 'end'], mogadishu: [45.3, 2.05, 'โมกาดิชู', 'end'], malindi: [40.1, -3.2, 'มาลินดี', 'start'] };
+  const lab = `${FONT()}${T(...IO(104, 30), 50, '#5a3a24', 'จีน (ราชวงศ์หมิง)', 'opacity=".75" text-anchor="middle"')}${T(...IO(78, 25), 44, '#5a3a24', 'อินเดีย', 'opacity=".7" text-anchor="middle"')}${T(...IO(40, 5), 40, '#5a3a24', 'แอฟริกา', 'opacity=".7"')}${T(...IO(72, 0), 42, '#3a5a5a', 'มหาสมุทรอินเดีย', 'opacity=".8" text-anchor="middle"')}
+    ${Object.entries(CT).map(([k, [lo, la, th, an]]) => { const [x, y] = IO(lo, la); return `<circle cx="${x}" cy="${y}" r="11" fill="${k === 'nanjing' ? '#b23a2a' : '#3a2a1e'}" stroke="#f6ecd2" stroke-width="4"/><text x="${x + (an === 'end' ? -18 : 18)}" y="${y + 11}" font-family="Kanit" font-weight="700" font-size="30" fill="#2a1a10" stroke="#f6ecd2" stroke-width="7" paint-order="stroke" text-anchor="${an}">${th}</text>`; }).join('')}`;
+  return {
+    layers: [{ id: 'sea', depth: 0.98, svg: sea }, { id: 'land', depth: 1.0, svg: `${[ASIA, AFR, SL, SUM, JAVA, BOR, TW, LUZ].map(poly).join('')}${lab}<rect x="-80" y="-40" width="2080" height="1160" fill="none" stroke="#4a3220" stroke-width="16" opacity=".6"/>` }, 'ACTORS'],
+    tint: { color: '#5a3a20', op: 0.08 }, lights: [{ x: 960, y: 540, r: 1100, color: '#fff0d0', op: 0.12 }], fx: { dust: 15 }, shadows: false,
+  };
+}
+function treasureShip(x, y, k, sails = 9) { // giant 9-masted treasure junk (as described in Ming records)
+  return `<g transform="translate(${x},${y}) scale(${k})"><path d="M-500,-120 L520,-140 C510,-40 380,20 0,26 C-380,20 -490,-40 -500,-120 Z" fill="#6a4424" stroke="#2a1a0c" stroke-width="6"/>
+    <path d="M-500,-120 L-540,-200 L-380,-140 Z M520,-140 L560,-230 L400,-150 Z" fill="#5a3a1e"/>${R(-470, -160, 960, 30, '#8a5a30')}
+    ${Array.from({ length: sails }, (_, i) => { const sx = -420 + i * (860 / (sails - 1)), h = 360 + (i % 2 ? -90 : 40) - Math.abs(i - (sails - 1) / 2) * 30;
+      return `<path d="M${sx},-150 L${sx},${-150 - h}" stroke="#3a2a1a" stroke-width="7"/><path d="M${sx - 36},${-170 - h * 0.92} L${sx + 36},${-170 - h * 0.92} L${sx + 42},-180 L${sx - 42},-180 Z" fill="${i % 2 ? '#c8602a' : '#b8402a'}" stroke="#5a1a10" stroke-width="4"/>${Array.from({ length: 5 }, (_, j) => `<path d="M${sx - 38},${-180 - (h * 0.82 * (j + 1)) / 6} L${sx + 38},${-180 - (h * 0.82 * (j + 1)) / 6}" stroke="#5a1a10" stroke-width="3"/>`).join('')}`; }).join('')}
+    <circle cx="430" cy="-90" r="22" fill="#f2e8c0" stroke="#2a1a0c" stroke-width="4"/><circle cx="436" cy="-90" r="9" fill="#1a1a10"/></g>`;
+}
+function caravel(x, y, k) {
+  return `<g transform="translate(${x},${y}) scale(${k})"><path d="M-110,-40 L120,-50 C110,-10 60,10 0,12 C-60,10 -100,-10 -110,-40 Z" fill="#7a5030" stroke="#2a1a0c" stroke-width="4"/>
+    ${[-50, 30].map((sx, i) => `<path d="M${sx},-48 L${sx},${-200 + i * 30}" stroke="#3a2a1a" stroke-width="5"/><path d="M${sx - 40},${-180 + i * 30} Q${sx + 10},${-130 + i * 20} ${sx - 40},-70 L${sx + 40},-70 Q${sx + 60},${-130 + i * 20} ${sx + 40},${-180 + i * 30} Z" fill="#f2ece0" stroke="#8a7a60" stroke-width="3"/>`).join('')}</g>`;
+}
+function zhSea({ mode = 'fleet' } = {}) { // fleet at sea / compare (scale view) / port (arriving at a tropical port)
+  const cmp = mode === 'compare', port = mode === 'port', dusk = mode === 'dusk';
+  const far = `${grad('sky', dusk ? [[0, '#3a2a5a'], [0.6, '#d0705a'], [1, '#f2b070']] : cmp ? [[0, '#e8e0cc'], [1, '#d8ccb0']] : [[0, '#6aa0d8'], [1, '#e8f0ec']])}${FULL('url(#sky)')}
+    ${cmp ? '' : `${grad('sea', dusk ? [[0, '#a8708a'], [1, '#3a3a5a']] : [[0, '#4a90b8'], [1, '#2a5a88']])}${R(-96, 560, LW, 640, 'url(#sea)')}${Array.from({ length: 16 }, (_, i) => `<path d="M${-60 + (i % 6) * 360},${620 + Math.floor(i / 6) * 150} q50,-14 100,0" stroke="#e8f0f4" stroke-width="5" fill="none" opacity=".4"/>`).join('')}`}
+    ${port ? `${R(-96, 520, 900, 120, '#c8b080')}${Array.from({ length: 6 }, (_, i) => `<path d="M${-40 + i * 140},520 q20,-160 0,-220" stroke="#6a5030" stroke-width="12" fill="none"/><path d="M${-40 + i * 140},300 q-70,10 -100,60 M${-40 + i * 140},300 q70,10 100,60 M${-40 + i * 140},300 q-40,-30 -80,-20 M${-40 + i * 140},300 q40,-30 80,-20" stroke="#3a7a3a" stroke-width="18" fill="none" stroke-linecap="round"/>`).join('')}` : ''}`;
+  let mid;
+  if (cmp) {
+    mid = `${R(-96, 860, LW, 340, '#c8b898')}${treasureShip(900, 860, 1.25)}${caravel(1700, 860, 0.9)}
+      ${R(260, 120, 1310, 8, '#3a2a1e')}${R(260, 100, 8, 48, '#3a2a1e')}${R(1562, 100, 8, 48, '#3a2a1e')}${FONT()}${T(915, 90, 44, '#3a2a1e', 'ตามบันทึก: ราว 120 เมตร', 'text-anchor="middle"')}${T(1700, 560, 34, '#3a5a8a', 'เรือโคลัมบัส ~20 ม.', 'text-anchor="middle"')}`;
+  } else {
+    mid = port ? `${treasureShip(1350, 760, 0.7)}${treasureShip(1820, 640, 0.35)}` : `${treasureShip(500, 620, 0.32)}${treasureShip(1500, 600, 0.28)}${treasureShip(1100, 680, 0.45)}${treasureShip(160, 720, 0.4)}${treasureShip(960, 900, 0.85)}`;
+    mid += `${port ? `${grad('pt', [[0, '#a89070'], [1, '#7a6a50']])}<path d="M-96,880 L2016,880 L2016,1200 L-96,1200 Z" fill="url(#pt)"/>${Array.from({ length: 12 }, (_, i) => R(-96 + i * 180, 880, 170, 14, '#6a5038')).join('')}` : ''}`;
+  }
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'mid', depth: 0.8, svg: mid }, 'ACTORS'],
+    tint: dusk ? { color: '#4a2030', op: 0.14 } : { color: '#f0e0c0', op: 0.05 },
+    lights: [{ x: 1600, y: dusk ? 450 : 150, r: 900, color: dusk ? '#ffb060' : '#fff0d0', op: 0.22 }], fx: { dust: cmp ? 10 : 30 }, shadows: port,
+  };
+}
+function mingHall({ mode = 'court' } = {}) { // Ming palace hall: red pillars, gold screen; archive = shelves of scrolls; fire = scrolls burning (soft glow only)
+  const arch = mode === 'archive' || mode === 'fire', fire = mode === 'fire';
+  const far = `${grad('wall', [[0, '#5a1a14'], [1, '#3a100c']])}${FULL('url(#wall)')}
+    ${arch ? Array.from({ length: 4 }, (_, c) => `${R(80 + c * 470, 160, 400, 680, '#4a2a14', 'stroke="#2a1a0c" stroke-width="6"')}${Array.from({ length: 5 }, (_, r) => `${R(80 + c * 470, 280 + r * 130, 400, 14, '#2a1a0c')}${Array.from({ length: 9 }, (_, j) => `<circle cx="${110 + c * 470 + j * 42}" cy="${255 + r * 130}" r="18" fill="#e8d8b0" stroke="#8a6a3a" stroke-width="3"/>`).join('')}`).join('')}`).join('')
+      : `${R(560, 180, 800, 560, '#d9a531', 'stroke="#8a6a1a" stroke-width="10"')}${Array.from({ length: 4 }, (_, i) => R(580 + i * 195, 200, 175, 520, '#c8942a', 'stroke="#8a6a1a" stroke-width="4"')).join('')}<path d="M760,400 q100,-80 200,0 q100,80 200,0" stroke="#8a1a1a" stroke-width="16" fill="none"/>`}
+    ${[120, 400, 1520, 1800].map((x) => `${R(x - 40, 0, 80, 880, '#a8241a')}${R(x - 50, 0, 100, 30, '#d9a531')}`).join('')}`;
+  const flr = `${grad('flr', [[0, '#5a4a3a'], [1, '#2a2018']])}${R(-96, 860, LW, 340, 'url(#flr)')}${Array.from({ length: 8 }, (_, i) => `<path d="M${-96 + i * 300},860 L${-400 + i * 400},1200" stroke="#1a1410" stroke-width="3" opacity=".5"/>`).join('')}
+    ${fire ? `<g transform="translate(960,900)"><ellipse rx="180" ry="40" fill="#3a2010"/>${Array.from({ length: 6 }, (_, i) => `<path d="M${-120 + i * 48},0 q-20,-90 10,-${150 + (i % 2) * 60} q20,80 30,150 Z" fill="${i % 2 ? '#ff9a2a' : '#ffd04a'}" opacity=".9"/>`).join('')}</g>` : ''}`;
+  return {
+    layers: [{ id: 'far', depth: 0.4, svg: far }, { id: 'flr', depth: 0.85, svg: flr }, 'ACTORS'],
+    tint: { color: '#3a1a10', op: fire ? 0.2 : 0.12 },
+    lights: fire ? [{ x: 960, y: 820, r: 700, color: '#ff8a2a', op: 0.4, flicker: 0.3 }] : [{ x: 960, y: 400, r: 900, color: '#ffd080', op: 0.25 }],
+    fx: { dust: 25 }, shadows: true,
+  };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -2402,4 +2468,12 @@ export const LOCATIONS = {
   croc_dive: () => crocCave({ mode: 'dive' }),
   phichit_park: () => phichitPark(),
   phichit_park_dusk: () => phichitPark({ time: 'dusk' }),
+  map_io: () => mapIO(),
+  zh_fleet: () => zhSea(),
+  zh_fleet_dusk: () => zhSea({ mode: 'dusk' }),
+  zh_compare: () => zhSea({ mode: 'compare' }),
+  zh_port: () => zhSea({ mode: 'port' }),
+  ming_court: () => mingHall(),
+  ming_archive: () => mingHall({ mode: 'archive' }),
+  ming_fire: () => mingHall({ mode: 'fire' }),
 };
