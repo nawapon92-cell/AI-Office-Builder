@@ -19,6 +19,7 @@ const THUMB = {
   ep08: { loc: 'lablae_dusk', big: 'ห้ามโกหก!', sub: 'แม้แต่ครั้งเดียว', tag: 'ตำนานเมืองลับแล', style: 'history' },
   ep16: { loc: 'house_night', big: 'แม่นาค!', sub: 'ตำนานผีที่คนไทยรู้จักมากที่สุด', tag: 'เรื่องจริง หรือเรื่องเล่า?' },
   ep15: { loc: 'ferry', big: 'ห้ามนับคน!', sub: 'เรือข้ามฟากเที่ยวสุดท้าย คืนวันพระ', tag: 'กฎข้อที่ ๑ ของเรือข้ามฟาก' },
+  ep22: { loc: 'camp_blue', big: 'ห้ามนับเต็นท์!', sub: 'กฎ 7 ข้อ ของลานกางเต็นท์บนดอย', tag: 'ตื่นมามีเต็นท์เพิ่มมาหนึ่งหลัง' },
   ep21: { loc: 'sithep_dusk', big: 'เมืองที่ถูกลืม!', sub: 'ศรีเทพ มรดกโลกที่ไม่มีใครรู้ชื่อจริง', tag: 'ทิ้งร้างมาหลายร้อยปี เพราะอะไร?', style: 'history' },
   ep20: { loc: 'mekong_balls', big: 'ลูกไฟพญานาค!', sub: 'ความเชื่อ vs วิทยาศาสตร์', tag: 'ปริศนาคืนออกพรรษา ริมแม่น้ำโขง', style: 'history' },
   ep19: { loc: 'bangrachan', big: 'บางระจัน!', sub: 'ตำนาน หรือ ประวัติศาสตร์?', tag: 'ชาวบ้านธรรมดา vs ทัพพม่า ปี 2308', style: 'history' },
@@ -304,8 +305,20 @@ const ep21scene = () => {
   <rect x="-96" y="-54" width="2112" height="1188" fill="url(#v)"/>
 </svg>`;
 };
+const ep22scene = () => {
+  const C = (id, o) => chibi({ ...strip(CAST[id]), ...o }, 'sticker');
+  return `<img class="l" src="${b64(L.far)}" style="filter:brightness(1.4)"><img class="l" src="${b64(L.ground)}" style="filter:brightness(1.3);transform:translate(-200px,60px) scale(1.5);transform-origin:960px 760px">
+<svg class="l" viewBox="-96 -54 2112 1188" style="left:-96px;top:-54px">
+  <defs><radialGradient id="v" cx=".5" cy=".5" r=".75"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></radialGradient>
+  <filter id="gl"><feGaussianBlur stdDeviation="14"/></filter></defs>
+  <g opacity=".8"><g filter="url(#gl)" opacity=".6">${C('extra', { x: 1180, y: 900, scale: 1.2, eyes: 'closed', mouth: 'smile' })}</g>${C('extra', { x: 1180, y: 900, scale: 1.2, eyes: 'closed', mouth: 'smile' })}</g>
+  ${C('khao', { x: 1680, y: 1300, scale: 2.4, flip: true, eyes: 'wide', mouth: 'o', sweat: true })}
+  <rect x="-96" y="-54" width="2112" height="1188" fill="#0a1830" opacity=".25" style="mix-blend-mode:multiply"/>
+  <rect x="-96" y="-54" width="2112" height="1188" fill="url(#v)"/>
+</svg>`;
+};
 const HIST = THUMB.style === 'history';
-const scene = ep === 'ep21' ? ep21scene() : ep === 'ep20' ? ep20scene() : ep === 'ep19' ? ep19scene() : ep === 'ep18' ? ep18scene() : ep === 'ep17' ? ep17scene() : ep === 'ep16' ? ep16scene() : ep === 'ep15' ? ep15scene() : ep === 'ep14' ? ep14scene() : ep === 'ep13' ? ep13scene() : ep === 'ep12' ? ep12scene() : ep === 'ep11' ? ep11scene() : ep === 'ep10' ? ep10scene() : ep === 'ep09' ? ep09scene() : ep === 'ep08' ? ep08scene() : ep === 'ep07' ? ep07scene() : ep === 'ep06' ? ep06scene() : ep === 'ep05' ? ep05scene() : ep === 'ep04' ? ep04scene() : ep === 'ep03' ? ep03scene() : ep === 'ep02' ? ep02scene() : `<img class="l" src="${b64(L.far)}" style="filter:brightness(.8)"><img class="l" src="${b64(L.mid)}">
+const scene = ep === 'ep22' ? ep22scene() : ep === 'ep21' ? ep21scene() : ep === 'ep20' ? ep20scene() : ep === 'ep19' ? ep19scene() : ep === 'ep18' ? ep18scene() : ep === 'ep17' ? ep17scene() : ep === 'ep16' ? ep16scene() : ep === 'ep15' ? ep15scene() : ep === 'ep14' ? ep14scene() : ep === 'ep13' ? ep13scene() : ep === 'ep12' ? ep12scene() : ep === 'ep11' ? ep11scene() : ep === 'ep10' ? ep10scene() : ep === 'ep09' ? ep09scene() : ep === 'ep08' ? ep08scene() : ep === 'ep07' ? ep07scene() : ep === 'ep06' ? ep06scene() : ep === 'ep05' ? ep05scene() : ep === 'ep04' ? ep04scene() : ep === 'ep03' ? ep03scene() : ep === 'ep02' ? ep02scene() : `<img class="l" src="${b64(L.far)}" style="filter:brightness(.8)"><img class="l" src="${b64(L.mid)}">
 <svg class="l" viewBox="-96 -54 2112 1188" style="left:-96px;top:-54px">
   <defs><radialGradient id="g"><stop offset="0" stop-color="#ffb25e" stop-opacity=".95"/><stop offset=".35" stop-color="#ffb25e" stop-opacity=".35"/><stop offset="1" stop-color="#ffb25e" stop-opacity="0"/></radialGradient>
   <radialGradient id="v" cx=".5" cy=".5" r=".75"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".8"/></radialGradient>

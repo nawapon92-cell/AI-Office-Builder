@@ -1621,6 +1621,48 @@ function suryaRoom() { // a museum gallery: a stone Surya statue with a tall cyl
   };
 }
 
+// ---- EP22 mountain campsite kit ----
+function domeTent(x, y, w, color, open = false, glow = false) { // a dome tent seen from the front; y = ground
+  const h = w * 0.62;
+  return `<path d="M${x - w / 2},${y} Q${x},${y - h * 1.5} ${x + w / 2},${y} Z" fill="${color}"/>${glow ? `<path d="M${x - w / 2},${y} Q${x},${y - h * 1.5} ${x + w / 2},${y} Z" fill="#ffd890" opacity=".35"/>` : ''}
+    <path d="M${x - w / 2},${y} Q${x},${y - h * 1.5} ${x + w / 2},${y}" stroke="#000" stroke-opacity=".25" stroke-width="5" fill="none"/>
+    <path d="M${x},${y - h * 0.74} L${x},${y}" stroke="#000" stroke-opacity=".3" stroke-width="4"/>
+    ${open ? `<path d="M${x},${y - h * 0.7} L${x - w * 0.18},${y} L${x + w * 0.18},${y} Z" fill="#0a0a0e"/>` : `<path d="M${x - w * 0.16},${y} Q${x},${y - h * 1.1} ${x + w * 0.16},${y}" stroke="#000" stroke-opacity=".3" stroke-width="4" fill="none"/>`}`;
+}
+function campsite({ time = 'night', extra = false, fire = 'orange', sign = false } = {}) { // a hilltop clearing with tents around a campfire
+  const day = time === 'day' || time === 'dawn', dusk = time === 'dusk', dawn = time === 'dawn';
+  const far = `${grad('sky', dawn ? [[0, '#6a7aa8'], [0.6, '#e8b0a0'], [1, '#f8dcb0']] : time === 'day' ? [[0, '#8ab8d8'], [1, '#eef2ea']] : dusk ? [[0, '#2a2a4a'], [0.6, '#b8708a'], [1, '#f2a870']] : [[0, '#02040a'], [1, '#0e1626']])}${FULL('url(#sky)')}
+    ${day || dusk ? '' : Array.from({ length: 60 }, (_, i) => `<circle cx="${(i * 173) % 2000 - 40}" cy="${(i * 97) % 420}" r="${1 + (i % 3)}" fill="#fff" opacity=".7"/>`).join('')}
+    <g filter="url(#b3)">${ridge(221, 430, 120, day ? '#8aa0b8' : dusk ? '#4a3a5a' : '#0a101c')}</g><g filter="url(#b1)">${ridge(222, 520, 90, day ? '#5a7a6a' : dusk ? '#2a2a3a' : '#060a12')}</g>
+    ${Array.from({ length: 14 }, (_, i) => pine(-60 + i * 150 + (i % 3) * 30, 640, 220 + (i % 4) * 40, day ? '#3a5a44' : '#05080c')).join('')}`;
+  const tents = [[260, '#e86a2a'], [620, '#2a8ac8'], [1300, '#3aa860'], [1660, '#d8c030']];
+  const ground = `${grad('gr', day ? [[0, '#7a9a5a'], [1, '#5a7a44']] : dusk ? [[0, '#4a4a3a'], [1, '#2a2a24']] : [[0, '#1a2018'], [1, '#0a0c0a']])}${R(-96, 640, LW, 560, 'url(#gr)')}
+    ${tents.map(([x, c], i) => domeTent(x, 760 + (i % 2) * 20, 260, c, false, !day && !dusk && i === 1)).join('')}
+    ${extra ? domeTent(1000, 700, 200, day ? '#e8e8e4' : '#c8ccd4') : ''}
+    ${sign ? `${FONT()}${R(1820, 520, 16, 260, '#5a3a20')}${R(1700, 520, 260, 130, '#7a5a34', 'rx="8"')}${T(1830, 575, 30, '#f2e8c8', 'ลานกางเต็นท์', 'text-anchor="middle"')}${T(1830, 620, 26, '#f2e8c8', 'ดอยผาหมอก', 'text-anchor="middle"')}` : ''}
+    ${fire !== 'none' ? `<g transform="translate(960,900)">${R(-60, -10, 120, 20, '#3a2a1a', 'rx="8" transform="rotate(12)"')}${R(-60, -10, 120, 20, '#3a2a1a', 'rx="8" transform="rotate(-12)"')}
+      <path d="M0,-10 C-40,-30 -40,-90 -10,-140 C0,-100 20,-110 14,-160 C50,-110 54,-40 30,-10 Z" fill="${fire === 'blue' ? '#4aa8ff' : '#ff7a1a'}"/><path d="M0,-10 C-20,-20 -20,-60 0,-90 C8,-60 26,-50 16,-10 Z" fill="${fire === 'blue' ? '#c8f0ff' : '#ffd84a'}"/></g>` : ''}`;
+  const lights = fire === 'none' ? [] : [{ id: 'fire', x: 960, y: 820, r: 520, color: fire === 'blue' ? '#4aa8ff' : '#ff9a4a', op: day ? 0.1 : 0.4, flicker: 0.35 }];
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'ground', depth: 0.7, svg: ground }, 'ACTORS'],
+    tint: dawn ? { color: '#4a3a5a', op: 0.1 } : time === 'day' ? { color: '#f0e8d8', op: 0.05 } : dusk ? { color: '#3a2a4a', op: 0.12 } : { color: '#0a1428', op: 0.4 },
+    lights: [...lights, ...(day ? [{ x: 1600, y: 200, r: 1000, color: '#fff2d0', op: 0.22 }] : [])],
+    fx: { dust: 10, fog: day ? 0.1 : 0.22 }, shadows: true,
+  };
+}
+function tentInside({ shadow = false, zip = false } = {}) { // inside a dark tent: sleeping bags, a lantern, the door flap; a shadow on the wall
+  const back = `${R(-96, -54, LW, 1250, '#1a2a38')}<path d="M-96,1190 L300,-54 L1620,-54 L2016,1190 Z" fill="#24384a"/>
+    <path d="M300,-54 L960,200 L1620,-54" stroke="#0e1a24" stroke-width="10" fill="none"/>
+    <path d="M760,1190 L960,300 L1160,1190" stroke="#0e1a24" stroke-width="8" fill="none"/>${zip ? `<path d="M960,300 L960,${1190}" stroke="#c8ccd4" stroke-width="6" stroke-dasharray="10 8"/><path d="M930,700 L990,700" stroke="#c8ccd4" stroke-width="16" stroke-linecap="round"/>` : ''}
+    ${shadow ? `<g opacity=".7" filter="url(#b6)"><ellipse cx="1340" cy="420" rx="90" ry="110" fill="#05080c"/><path d="M1220,1000 L1250,560 Q1340,500 1430,560 L1460,1000 Z" fill="#05080c"/><path d="M1260,620 C1180,700 1160,760 1170,820" stroke="#05080c" stroke-width="40" fill="none"/></g>` : ''}
+    ${R(-96, 900, LW, 300, '#2a3a2a')}<path d="M-96,960 Q400,900 800,960 L800,1190 L-96,1190 Z" fill="#3a6a8a"/><path d="M1120,960 Q1600,900 2016,960 L2016,1190 L1120,1190 Z" fill="#8a3a3a"/>
+    ${R(900, 860, 60, 80, '#c8a040', 'rx="10"')}<circle cx="930" cy="880" r="20" fill="#ffe8a8"/>`;
+  return {
+    layers: [{ id: 'back', depth: 0.7, svg: back }, 'ACTORS'],
+    tint: { color: '#0a1428', op: 0.35 }, lights: [{ id: 'lamp', x: 930, y: 860, r: 600, color: '#ffd890', op: 0.3, flicker: shadow ? 0.4 : 0.1 }], fx: { dust: 8 }, shadows: true,
+  };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -1784,4 +1826,14 @@ export const LOCATIONS = {
   sithep_past: () => siThep({ mode: 'past' }),
   surya: () => suryaRoom(),
   map_sithep: () => mapOld({ cities: ['sithep', 'lopburi', 'nakhonpathom', 'angkor', 'sukhothai'], regions: false }),
+  camp_day: () => campsite({ time: 'day', fire: 'none', sign: true }),
+  camp_dusk: () => campsite({ time: 'dusk' }),
+  camp_n: () => campsite(),
+  camp_extra: () => campsite({ extra: true }),
+  camp_blue: () => campsite({ extra: true, fire: 'blue' }),
+  camp_dawn: () => campsite({ time: 'dawn', fire: 'none' }),
+  camp_dawn_extra: () => campsite({ time: 'dawn', fire: 'none', extra: true }),
+  tent: () => tentInside(),
+  tent_shadow: () => tentInside({ shadow: true }),
+  tent_zip: () => tentInside({ shadow: true, zip: true }),
 };
