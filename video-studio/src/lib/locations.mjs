@@ -2444,6 +2444,38 @@ function academy() { // Plato's Athens: a stone portico with columns and an oliv
   return { layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'mid', depth: 0.8, svg: mid }, 'ACTORS'], tint: { color: '#f0e0c0', op: 0.05 }, lights: [{ x: 1500, y: 150, r: 900, color: '#fff0d0', op: 0.22 }], fx: { dust: 25 }, shadows: true };
 }
 
+
+// ---- EP37 Songkran at Grandma's (fictional) ----
+function songkranYard({ time = 'day' } = {}) { // yard of an old wooden house: big water jars, silver bowls, flower strings; dusk / night (lantern only)
+  const dusk = time === 'dusk', night = time === 'night';
+  const far = `${grad('sky', night ? [[0, '#05070f'], [1, '#1a1c2c']] : dusk ? [[0, '#3d2a4a'], [0.5, '#c46a4a'], [1, '#f2b27a']] : [[0, '#6ab0e8'], [1, '#f4f0e0']])}${FULL('url(#sky)')}
+    <g filter="url(#b3)">${blobs(91, 24, [-96, 2016], [420, 520], [50, 90], night ? '#0e1410' : dusk ? '#3a3030' : '#4f8a4a')}</g>`;
+  const wood = night ? '#2a1e16' : dusk ? '#5a3a24' : '#8a5a30', wood2 = night ? '#1a120c' : '#6a4424';
+  const jar = (x, y, k) => `<g transform="translate(${x},${y}) scale(${k})"><path d="M-70,0 C-110,-60 -100,-160 -50,-190 L50,-190 C100,-160 110,-60 70,0 Z" fill="${night ? '#3a2418' : '#8a4a2a'}" stroke="#4a2414" stroke-width="5"/><ellipse cy="-190" rx="52" ry="14" fill="#2a4a5a"/></g>`;
+  const mid = `${R(180, 180, 1200, 460, wood, `stroke="${wood2}" stroke-width="6"`)}<path d="M120,190 L780,-20 L1440,190 Z" fill="${wood2}"/>
+    ${Array.from({ length: 6 }, (_, i) => R(260 + i * 190, 260, 110, 160, night ? (i === 2 ? '#c89a4a' : '#0a0806') : '#3a2a1a')).join('')}
+    ${Array.from({ length: 8 }, (_, i) => R(200 + i * 160, 640, 22, 240, wood2)).join('')}${R(180, 620, 1200, 30, wood2)}
+    <path d="M200,180 Q500,240 800,180 Q1100,240 1380,180" stroke="#e0b13a" stroke-width="5" fill="none"/>${Array.from({ length: 14 }, (_, i) => `<circle cx="${230 + i * 85}" cy="${200 + Math.sin(i) * 20}" r="10" fill="${['#f2f2ee', '#e0b13a', '#e88aa8'][i % 3]}"/>`).join('')}
+    ${grad('gr', night ? [[0, '#1a1c16'], [1, '#0e100c']] : [[0, '#c8b890'], [1, '#a89870']])}${R(-96, 880, LW, 320, 'url(#gr)')}
+    ${jar(1560, 960, 1.2)}${jar(1780, 990, 1.0)}<ellipse cx="1400" cy="990" rx="60" ry="16" fill="#d8dce0" stroke="#8a8e94" stroke-width="4"/>
+    ${night ? `<path d="M1700,520 L1700,620" stroke="#5a4a3a" stroke-width="4"/><circle cx="1700" cy="640" r="26" fill="#ffb040"/>` : ''}`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'mid', depth: 0.8, svg: mid }, 'ACTORS'],
+    tint: night ? { color: '#0a0c20', op: 0.35 } : dusk ? { color: '#4a2030', op: 0.15 } : { color: '#f0e0c0', op: 0.04 },
+    lights: night ? [{ x: 1700, y: 640, r: 500, color: '#ffb040', op: 0.25, flicker: 0.2 }, { x: 700, y: 340, r: 300, color: '#c89a4a', op: 0.15 }] : [{ x: 1600, y: dusk ? 450 : 150, r: 900, color: dusk ? '#ffb060' : '#fff0d0', op: 0.22 }],
+    fx: { dust: night ? 15 : 30 }, shadows: !night,
+  };
+}
+function photoWall({ mode = 'normal' } = {}) { // wooden wall with old family photos; 'empty' = the great-grandfather's frame is empty
+  const empty = mode === 'empty';
+  const far = `${R(-96, -54, LW, 1200, '#5a3a24')}${Array.from({ length: 14 }, (_, i) => R(-96 + i * 150, -54, 6, 1200, '#3a2414')).join('')}
+    ${[[420, 300, 300, 380, 'man'], [960, 260, 360, 440, 'great'], [1500, 320, 280, 340, 'couple']].map(([x, y, w, h, who]) => `<g transform="translate(${x},${y})">${R(-w / 2 - 20, -20, w + 40, h + 40, '#2a1a0c')}${R(-w / 2, 0, w, h, '#d8cca8')}
+      ${who === 'great' && empty ? '' : who === 'couple' ? `<circle cx="-50" cy="${h * 0.4}" r="44" fill="#8a7a5a"/><circle cx="50" cy="${h * 0.4}" r="44" fill="#8a7a5a"/><path d="M-110,${h} q60,-120 120,0 M-10,${h} q60,-120 120,0" fill="#6a5a40"/>` : `<circle cy="${h * 0.38}" r="${w * 0.2}" fill="#7a6a4a"/><path d="M${-w * 0.36},${h} q${w * 0.36},${-h * 0.5} ${w * 0.72},0" fill="#5a4a34"/>`}
+      ${who === 'great' ? `${FONT()}${T(0, h + 70, 30, '#e8dcc0', 'ทวด 2490', 'text-anchor="middle"')}` : ''}</g>`).join('')}
+    ${R(-96, 900, LW, 300, '#3a2414')}`;
+  return { layers: [{ id: 'far', depth: 0.5, svg: far }, 'ACTORS'], tint: { color: '#2a1a10', op: empty ? 0.3 : 0.15 }, lights: [{ x: 960, y: 400, r: 800, color: '#ffd8a0', op: 0.25, flicker: empty ? 0.2 : 0.05 }], fx: { dust: 20 }, shadows: false };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -2742,4 +2774,9 @@ export const LOCATIONS = {
   santorini_erupt: () => santorini({ mode: 'eruption' }),
   richat: () => richat(),
   academy: () => academy(),
+  sk_yard: () => songkranYard(),
+  sk_yard_dusk: () => songkranYard({ time: 'dusk' }),
+  sk_yard_night: () => songkranYard({ time: 'night' }),
+  sk_photos: () => photoWall(),
+  sk_photos_empty: () => photoWall({ mode: 'empty' }),
 };
