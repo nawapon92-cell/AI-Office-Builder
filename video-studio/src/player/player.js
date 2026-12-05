@@ -1,7 +1,7 @@
 // Canvas player: draws frame T of the timeline. Used headless for rendering and in a browser for preview.
 const W = 1920, H = 1080, MX = 96, MY = 54;
-const SPR = { scale: 2.4, ox: 210, oy: 390 };          // actor sprite anchor (local units)
-const PROP_ANCHOR = { cat: [120, 170, 2], shadow: [210, 680, 2], car: [320, 280, 2], candle: [30, 50, 2], lantern: [30, 50, 2], tree: [320, 660, 2], footprints: [300, 120, 2] };
+const SPR = { scale: 2.4, ox: 210, oy: 560 };          // actor sprite anchor (local units)
+const PROP_ANCHOR = { cat: [120, 170, 2], shadow: [210, 680, 2], car: [320, 280, 2], candle: [30, 50, 2], lantern: [30, 50, 2], tree: [320, 660, 2], footprints: [300, 120, 2], cannon: [160, 120, 2], tent: [200, 260, 2], boat: [360, 200, 2], junk: [260, 420, 2], fire: [80, 200, 2], banner: [20, 330, 2] };
 const THAI_NUM = '๐๑๒๓๔๕๖๗๘๙';
 
 let TL, MAN, ASSET_BASE, cvs, ctx, small, sctx, prev, pctx;
@@ -23,7 +23,7 @@ async function ensure(shot) {
   const srcs = [];
   for (const ly of L.layers) if (ly !== 'ACTORS') srcs.push(shot.dof ? ly.soft : ly.src);
   for (const a of shot.actors) srcs.push(...Object.values(a.sprites));
-  for (const p of shot.props) srcs.push(p.src);
+  for (const p of shot.props) if (p.src) srcs.push(p.src);
   await Promise.all(srcs.map(async (s) => { const p = load(s); p._img = await p; }));
 }
 function evict(keepShots) {
@@ -100,11 +100,29 @@ function candlePoints(shot, t, u) {
     let hx = c === 'L' ? -8 : 8; if (a.flip) hx = -hx;
     pts.push([x + hx * a.s, y - 98 * a.s, a.s]);
   });
-  shot.props.forEach((p) => { if (p.type === 'candle' || p.type === 'lantern') pts.push([val(p.x, u), val(p.y, u) - 28 * (p.s || 1), (p.s || 1) * 0.9]); });
+  shot.props.forEach((p) => { if (p.type === 'candle' || p.type === 'lantern') pts.push([val(p.x, u), val(p.y, u) - 28 * (p.s || 1), (p.s || 1) * 0.9]); if (p.type === 'fire') pts.push([val(p.x, u), val(p.y, u) - 70 * (p.s || 1), (p.s || 1) * 2.2]); });
   return pts;
 }
 
+function drawRoute(p, u) { // animated march arrow along a polyline (map scenes)
+  const pts = p.pts, a = p.from ?? 0.1, b = p.to ?? 0.75;
+  const k = Math.max(0, Math.min(1, (u - a) / (b - a))); if (k <= 0) return;
+  const seg = []; let L = 0;
+  for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(d); L += d; }
+  let left = L * k; const path = [pts[0]];
+  for (let i = 1; i < pts.length && left > 0; i++) { const d = seg[i - 1], f = Math.min(1, left / d); path.push([pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f]); left -= d; }
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const w = p.w || 16;
+  ctx.strokeStyle = 'rgba(20,10,5,.45)'; ctx.lineWidth = w + 8; ctx.beginPath(); path.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
+  ctx.strokeStyle = p.color || '#c0332a'; ctx.lineWidth = w; if (p.dash) ctx.setLineDash([w * 2, w * 1.4]); ctx.stroke(); ctx.setLineDash([]);
+  const [x1, y1] = path[path.length - 1], [x0, y0] = path.length > 1 ? path[path.length - 2] : pts[0];
+  const ang = Math.atan2(y1 - y0, x1 - x0), h = w * 2.6;
+  ctx.fillStyle = p.color || '#c0332a'; ctx.beginPath(); ctx.moveTo(x1 + Math.cos(ang) * h * 0.6, y1 + Math.sin(ang) * h * 0.6);
+  ctx.lineTo(x1 + Math.cos(ang + 2.4) * h, y1 + Math.sin(ang + 2.4) * h); ctx.lineTo(x1 + Math.cos(ang - 2.4) * h, y1 + Math.sin(ang - 2.4) * h); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
 function drawProp(p, t, u) {
+  if (p.type === 'route') return drawRoute(p, u);
   const im = img(p.src); if (!im) return;
   const [ax, ay, sc] = PROP_ANCHOR[p.type];
   let x = val(p.x, p.stop ? 1 - (1 - u) * (1 - u) : u), y = val(p.y, u);

@@ -7,12 +7,12 @@ import { chromium } from 'playwright';
 import { LOCATIONS, wrapLayer, LW, LH } from '../lib/locations.mjs';
 import { chibi, shadowFigure, candle } from '../lib/chibi.mjs';
 
-export const SPRITE = { scale: 2.4, x0: -210, y0: -390, w: 420, h: 430 }; // local box → px = box*scale
+export const SPRITE = { scale: 2.4, x0: -210, y0: -560, w: 420, h: 600 }; // local box → px = box*scale
 const hash = (s) => crypto.createHash('sha1').update(s).digest('hex').slice(0, 16);
 
 export function actorSpec(cast, a) {
   const base = { ...cast[a.id] };
-  for (const k of ['eyes', 'mouth', 'armL', 'armR', 'candle', 'flip']) if (a[k] !== undefined) base[k] = a[k];
+  for (const k of ['eyes', 'mouth', 'armL', 'armR', 'candle', 'flip', 'weapon', 'vein', 'sweat', 'hat', 'flagColor']) if (a[k] !== undefined) base[k] = a[k];
   delete base.name;
   return base;
 }
@@ -55,6 +55,42 @@ export function propSvg(p) {
         <path d="M-9,-46 Q-14,-28 -9,-10 M9,-46 Q14,-28 9,-10 M0,-47 L0,-9" stroke="#000" stroke-opacity=".25" stroke-width="1.5" fill="none"/>
         <rect x="-9" y="-49" width="18" height="5" fill="#2a1a14"/><rect x="-9" y="-12" width="18" height="5" fill="#2a1a14"/>
         <path d="M0,-7 L0,4" stroke="#e8b040" stroke-width="2.5"/></svg>`;
+    case 'cannon': // bronze siege cannon on a wooden carriage, barrel to the right
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="280" viewBox="-160 -120 320 140">
+        <path d="M-120,-30 L80,-30 L60,-6 L-110,-6 Z" fill="#6a4424" stroke="#3a2414" stroke-width="4"/>
+        <path d="M-110,-58 L130,-86 L134,-66 L-106,-28 Z" fill="#a8823a" stroke="#5a4218" stroke-width="4"/><circle cx="-112" cy="-44" r="16" fill="#a8823a" stroke="#5a4218" stroke-width="4"/>
+        <path d="M-40,-66 L-36,-40 M40,-76 L44,-50" stroke="#5a4218" stroke-width="5"/>
+        <circle cx="-70" cy="-6" r="26" fill="#4a3018" stroke="#2a1a0c" stroke-width="5"/><circle cx="50" cy="-6" r="26" fill="#4a3018" stroke="#2a1a0c" stroke-width="5"/>
+        <circle cx="-70" cy="-6" r="6" fill="#2a1a0c"/><circle cx="50" cy="-6" r="6" fill="#2a1a0c"/></svg>`;
+    case 'tent': // Burmese siege camp: cloth pavilion behind a log stockade
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="560" viewBox="-200 -260 400 280">
+        <path d="M-150,-120 L0,-240 L150,-120 Z" fill="${p.color || '#e8dcc0'}" stroke="#6a5a3a" stroke-width="4"/><rect x="-130" y="-120" width="260" height="90" fill="${p.color || '#e8dcc0'}" stroke="#6a5a3a" stroke-width="4"/>
+        <path d="M0,-240 L0,-270" stroke="#5a3a1a" stroke-width="5"/><path d="M0,-270 L46,-262 L0,-250 Z" fill="#2f7a4a"/>
+        <rect x="-26" y="-100" width="52" height="70" fill="#3a2a1a"/>
+        ${Array.from({ length: 17 }, (_, i) => `<path d="M${-190 + i * 24},10 L${-190 + i * 24},-60 L${-180 + i * 24},-74 L${-170 + i * 24},-60 L${-170 + i * 24},10 Z" fill="#7a5a32" stroke="#3a2414" stroke-width="3"/>`).join('')}
+        <path d="M-196,-36 L210,-36" stroke="#3a2414" stroke-width="6"/></svg>`;
+    case 'boat': // Siamese long war boat with rowers' oars and a curved prow
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="460" viewBox="-360 -200 720 230">
+        <path d="M-340,-60 C-300,-10 300,-10 330,-70 C340,-120 320,-170 300,-190 C310,-140 300,-100 280,-80 L-300,-80 C-320,-110 -330,-140 -340,-150 Z" fill="#8a2a22" stroke="#3a140e" stroke-width="5"/>
+        <path d="M-300,-80 L280,-80" stroke="#d9a531" stroke-width="7"/>
+        ${Array.from({ length: 12 }, (_, i) => `<path d="M${-250 + i * 44},-74 L${-280 + i * 44},10" stroke="#6a4424" stroke-width="6" stroke-linecap="round"/>`).join('')}
+        <path d="M-20,-80 L-20,-150 L40,-150 L40,-80" fill="#c0332a" stroke="#6a1a14" stroke-width="4"/></svg>`;
+    case 'junk': // Chinese-style junk with battened sails (Phraya Tak's fleet)
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="900" viewBox="-260 -420 520 450">
+        <path d="M-240,-90 L240,-110 C230,-40 160,10 0,14 C-150,10 -230,-30 -240,-90 Z" fill="#6a4424" stroke="#2a1a0c" stroke-width="5"/>
+        <path d="M-240,-90 L-250,-140 L-170,-100 Z M240,-110 L260,-160 L170,-104 Z" fill="#6a4424" stroke="#2a1a0c" stroke-width="5"/>
+        ${[[-60, 300, 150], [90, 250, 120]].map(([x, h, w]) => `<path d="M${x},-100 L${x},${-100 - h - 20}" stroke="#3a2414" stroke-width="7"/><path d="M${x},${-100 - h} L${x + w},${-100 - h + 30} L${x + w + 10},-130 L${x},-120 Z" fill="${p.color || '#c96a3a'}" stroke="#5a2a14" stroke-width="4"/>${Array.from({ length: 6 }, (_, i) => `<path d="M${x},${-120 - (i + 1) * h / 7} L${x + w + 4},${-130 - (i + 1) * (h - 30) / 7}" stroke="#5a2a14" stroke-width="3"/>`).join('')}`).join('')}
+        <circle cx="180" cy="-70" r="12" fill="#f2e6c8"/><circle cx="183" cy="-70" r="5" fill="#2a1a0c"/></svg>`;
+    case 'fire': // a cluster of flames; glow is added by the player
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="420" viewBox="-80 -200 160 210">
+        <path d="M-70,0 C-80,-60 -40,-90 -46,-140 C-20,-110 -10,-90 -4,-60 C0,-110 20,-150 10,-196 C50,-150 70,-100 60,-60 C70,-80 76,-90 74,-110 C90,-70 86,-20 70,0 Z" fill="#e8602a"/>
+        <path d="M-46,0 C-50,-40 -20,-60 -24,-96 C0,-70 6,-50 8,-30 C14,-60 30,-80 28,-110 C50,-80 56,-40 46,0 Z" fill="#f6b23a"/>
+        <path d="M-20,0 C-20,-24 0,-36 -2,-56 C16,-40 22,-20 18,0 Z" fill="#fff0a8"/></svg>`;
+    case 'banner': // war banner on a pole
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="680" viewBox="-20 -330 180 340">
+        <path d="M0,10 L0,-320" stroke="#5a3a1a" stroke-width="8" stroke-linecap="round"/><circle cx="0" cy="-322" r="8" fill="#d9a531"/>
+        <path d="M0,-310 L150,-290 L128,-250 L150,-210 L0,-220 Z" fill="${p.color || '#c0332a'}" stroke="#000" stroke-opacity=".25" stroke-width="3"/>
+        ${p.mark ? `<circle cx="62" cy="-262" r="24" fill="${p.mark}"/>` : ''}</svg>`;
     case 'car':
       return `<svg xmlns="http://www.w3.org/2000/svg" width="${640 * 2}" height="${300 * 2}" viewBox="-320 -280 640 300">
         <path d="M-290,-40 L-290,-150 Q-290,-170 -270,-175 L-150,-180 L-90,-255 Q-80,-265 -60,-265 L150,-265 Q175,-265 190,-245 L250,-170 L285,-160 Q300,-155 300,-135 L300,-40 Z" fill="#c9b48a" stroke="#2c2724" stroke-width="7"/>
@@ -109,7 +145,7 @@ export async function buildAssets({ shots, cast, outDir }) {
       for (const [k, svg] of Object.entries(v)) { const f = `A_${a.id}_${k}_${hash(svg)}.png`; jobs.set(f, svg); out[k] = f; }
       return { ...a, sprites: out };
     });
-    s._props = (s.props || []).map((p) => { const svg = propSvg(p); const f = `P_${p.type}_${hash(svg)}.png`; jobs.set(f, svg); return { ...p, src: f }; });
+    s._props = (s.props || []).map((p) => { if (p.type === 'route') return { ...p }; const svg = propSvg(p); const f = `P_${p.type}_${hash(svg)}.png`; jobs.set(f, svg); return { ...p, src: f }; });
   });
 
   const todo = [...jobs.entries()].filter(([f]) => !fs.existsSync(path.join(outDir, f)));

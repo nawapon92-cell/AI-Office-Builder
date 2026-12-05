@@ -13,6 +13,7 @@ const THUMB = {
   ep03: { loc: 'sala_dark', big: 'ห้ามตามไป!', sub: 'ถ้าได้ยินเสียงตาเรียก', tag: 'กฎข้อที่ ๗ ของงานศพ' },
   ep04: { loc: 'market', big: 'อย่าบอกชื่อ!', sub: 'ตลาดนัดตอนตีสาม', tag: 'กฎข้อที่ ๒ ของตลาดผี' },
   ep05: { loc: 'dorm_sleeper', big: 'ห้ามตอบว่าจำได้!', sub: 'ถ้ามีคนถามว่า จำเราได้ไหม', tag: 'กฎข้อที่ ๗ ของหอพัก' },
+  ep06: { loc: 'ayutthaya_fire', big: 'กรุงแตก!', sub: 'ล้อมเมือง 14 เดือน', tag: 'เสียกรุงศรีอยุธยาครั้งที่ 2', style: 'history' },
   ep02: { loc: 'counter_317', big: 'ห้ามทัก!', sub: 'ลูกค้าตอนตีสามสิบเจ็ด', tag: 'กฎข้อที่ ๑ ของกะดึก' },
 }[ep];
 const L = Object.fromEntries(man.layers[THUMB.loc].layers.filter((l) => l !== 'ACTORS').map((l) => [l.id, l.src]));
@@ -90,7 +91,25 @@ const ep05scene = () => {
   <rect x="-96" y="-54" width="2112" height="1188" fill="url(#v)"/>
 </svg>`;
 };
-const scene = ep === 'ep05' ? ep05scene() : ep === 'ep04' ? ep04scene() : ep === 'ep03' ? ep03scene() : ep === 'ep02' ? ep02scene() : `<img class="l" src="${b64(L.far)}" style="filter:brightness(.8)"><img class="l" src="${b64(L.mid)}">
+const ep06scene = () => {
+  const C = (id, o) => chibi({ ...strip(CAST[id]), ...o }, 'sticker');
+  const army = (id, x0, n, step, y, sc, o = {}) => Array.from({ length: n }, (_, i) => C(id, { x: x0 + i * step, y: y + (i % 2) * 12, scale: sc, ...o })).join('');
+  const flame = (x, y, k) => `<g transform="translate(${x},${y}) scale(${k})"><path d="M0,0 C-60,-20 -70,-120 -20,-200 C-10,-140 20,-150 10,-230 C70,-170 90,-60 50,0 Z" fill="#ff7a1a"/><path d="M0,0 C-30,-20 -30,-80 0,-130 C10,-90 40,-80 26,0 Z" fill="#ffd84a"/></g>`;
+  return `<img class="l" src="${b64(L.far)}" style="filter:brightness(1.3)"><img class="l" src="${b64(L.city)}" style="filter:brightness(1.35);transform:scale(1.15);transform-origin:50% 60%"><img class="l" src="${b64(L.water)}" style="transform:translateY(80px)">
+<svg class="l" viewBox="-96 -54 2112 1188" style="left:-96px;top:-54px">
+  <defs><radialGradient id="v" cx=".5" cy=".5" r=".75"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".8"/></radialGradient>
+  <radialGradient id="g"><stop offset="0" stop-color="#ff8a2a" stop-opacity=".8"/><stop offset="1" stop-color="#ff8a2a" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="1100" cy="560" r="800" fill="url(#g)" style="mix-blend-mode:screen" opacity=".55"/>
+  ${flame(700, 640, 1.3)}${flame(1150, 600, 1.7)}${flame(1900, 640, 1.2)}
+  ${army('bsol', 1020, 4, 120, 1000, 0.75, { flip: true })}${C('bflag', { x: 1500, y: 980, scale: 0.8, flip: true })}
+  ${army('tsol', 560, 3, 120, 1010, 0.75)}${C('tflag', { x: 470, y: 990, scale: 0.8 })}
+  ${C('tak', { x: 300, y: 1300, scale: 1.95, eyes: 'angry', mouth: 'shout' })}
+  ${C('mangra', { x: 1560, y: 1210, scale: 2.4, flip: true, vein: true, eyes: 'angry', mouth: 'shout', armR: 'point' })}
+  <rect x="-96" y="-54" width="2112" height="1188" fill="url(#v)"/>
+</svg>`;
+};
+const HIST = THUMB.style === 'history';
+const scene = ep === 'ep06' ? ep06scene() : ep === 'ep05' ? ep05scene() : ep === 'ep04' ? ep04scene() : ep === 'ep03' ? ep03scene() : ep === 'ep02' ? ep02scene() : `<img class="l" src="${b64(L.far)}" style="filter:brightness(.8)"><img class="l" src="${b64(L.mid)}">
 <svg class="l" viewBox="-96 -54 2112 1188" style="left:-96px;top:-54px">
   <defs><radialGradient id="g"><stop offset="0" stop-color="#ffb25e" stop-opacity=".95"/><stop offset=".35" stop-color="#ffb25e" stop-opacity=".35"/><stop offset="1" stop-color="#ffb25e" stop-opacity="0"/></radialGradient>
   <radialGradient id="v" cx=".5" cy=".5" r=".75"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".8"/></radialGradient>
@@ -123,11 +142,11 @@ ${scene}
       <feComposite in="d" in2="gm" operator="in"/>
     </filter>
     <filter id="glowR" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur stdDeviation="18"/></filter>
-    <linearGradient id="blood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff2a1f"/><stop offset=".55" stop-color="#c80d0d"/><stop offset="1" stop-color="#7a0505"/></linearGradient>
+    ${HIST ? '<linearGradient id="blood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a8"/><stop offset=".5" stop-color="#ffc21a"/><stop offset="1" stop-color="#e0700a"/></linearGradient>' : '<linearGradient id="blood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff2a1f"/><stop offset=".55" stop-color="#c80d0d"/><stop offset="1" stop-color="#7a0505"/></linearGradient>'}
   </defs>
   <!-- title: blood red, distressed, dripping -->
   <g id="title" style="filter:drop-shadow(0 8px 0 rgba(0,0,0,.7))">
-    <text x="70" y="215" font-family="Chonburi" font-size="190" fill="#ff1a10" opacity=".55" filter="url(#glowR)">${THUMB.big}</text>
+    <text x="70" y="215" font-family="Chonburi" font-size="190" fill="${HIST ? '#ff8a1a' : '#ff1a10'}" opacity=".55" filter="url(#glowR)">${THUMB.big}</text>
     <text x="70" y="215" font-family="Chonburi" font-size="190" fill="none" stroke="#0a0303" stroke-width="26" stroke-linejoin="round" filter="url(#rough)">${THUMB.big}</text>
     <g id="drips" filter="url(#rough)"></g>
     <text id="tt" x="70" y="215" font-family="Chonburi" font-size="190" fill="url(#blood)" filter="url(#rough)">${THUMB.big}</text>
@@ -147,6 +166,7 @@ window.layoutDrips = () => {
   const t = document.getElementById('tt'), bb = t.getBBox();
   const tag = document.getElementById('tag').getBBox(); const bg = document.getElementById('tagbg');
   bg.setAttribute('width', tag.width + 52);
+  if (${HIST}) return;
   // find the lowest inked pixel per column of the title (canvas copy of the same text)
   const c = document.createElement('canvas'); c.width = 1920; c.height = 400; const g = c.getContext('2d');
   g.font = '190px Chonburi'; g.fillStyle = '#000'; g.fillText(BIG, 70, 215);

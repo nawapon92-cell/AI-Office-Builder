@@ -1,0 +1,17 @@
+// Character sheet for episode 6 (history explainer): the second fall of Ayutthaya, 1765–1767.
+// Historical kings are drawn plainly and respectfully: no anger marks or comic sweat on Siamese royalty.
+export const CAST = {
+  mangra:    { name: 'พระเจ้ามังระ', hair: 'bun', hairColor: '#1a1414', hat: 'burmese_crown', eyes: 'angry', mouth: 'frown', outfit: 'royal', outfitColor: '#6a2a5a', innerColor: '#d9a531', pantsColor: '#3a1a34', skin: '#c8956a' },
+  nawrahta:  { name: 'มังมหานรธา', hair: 'bun', hairColor: '#1a1414', hat: 'gaungbaung', eyes: 'fierce', mouth: 'grit', outfit: 'burmese', outfitColor: '#8a3a2a', innerColor: '#d9a531', pantsColor: '#4a2a1a', skin: '#c08a60', weapon: 'sword', armR: 'hold' },
+  thihapate: { name: 'เนเมียวสีหบดี', hair: 'bun', hairColor: '#1a1414', hat: 'gaungbaung', hatColor: '#e8d8b0', eyes: 'angry', mouth: 'grit', outfit: 'burmese', outfitColor: '#2e4a7a', innerColor: '#c0332a', pantsColor: '#1e2a44', skin: '#c08a60', weapon: 'sword', armR: 'hold' },
+  ekkathat:  { name: 'สมเด็จพระเจ้าเอกทัศ', hair: 'bowl', hairColor: '#1a1414', hat: 'chada', eyes: 'worried', mouth: 'flat', outfit: 'royal', outfitColor: '#b8862a', innerColor: '#7a2a22', pantsColor: '#5a1a14', skin: '#e2b48c' },
+  uthumphon: { name: 'สมเด็จพระเจ้าอุทุมพร', hair: 'bowl', hairColor: '#2a2420', hat: 'lompok', eyes: 'sad', mouth: 'flat', outfit: 'noble', outfitColor: '#d8a048', innerColor: '#7a4a22', pantsColor: '#5a3a1a', skin: '#e2b48c' },
+  tak:       { name: 'พระยาตาก', hair: 'bowl', hairColor: '#1a1414', hat: 'helmet_thai', eyes: 'determined', mouth: 'grit', outfit: 'thai_soldier', outfitColor: '#7a2a22', innerColor: '#d9a531', pantsColor: '#3a1a14', skin: '#d9a070', weapon: 'sword', armR: 'hold' },
+  tsol:      { name: 'ทหารไทย', hair: 'bowl', hairColor: '#1a1414', hat: 'headband', eyes: 'determined', mouth: 'grit', outfit: 'thai_soldier', outfitColor: '#3a5a3a', innerColor: '#c0332a', pantsColor: '#2a2a24', skin: '#d9a070', weapon: 'spear', armR: 'hold' },
+  tflag:     { name: 'ทหารถือธง', hair: 'bowl', hairColor: '#1a1414', hat: 'headband', eyes: 'determined', mouth: 'shout', outfit: 'thai_soldier', outfitColor: '#3a5a3a', innerColor: '#c0332a', pantsColor: '#2a2a24', skin: '#d9a070', weapon: 'flag', flagColor: '#c0332a', armR: 'hold' },
+  bsol:      { name: 'ทหารพม่า', hair: 'bun', hairColor: '#1a1414', hat: 'gaungbaung', eyes: 'angry', mouth: 'grit', outfit: 'burmese', outfitColor: '#7a4a2a', innerColor: '#2a5a8a', pantsColor: '#3a2a1a', skin: '#c08a60', weapon: 'musket', armR: 'hold' },
+  bflag:     { name: 'ทหารพม่าถือธง', hair: 'bun', hairColor: '#1a1414', hat: 'gaungbaung', eyes: 'fierce', mouth: 'shout', outfit: 'burmese', outfitColor: '#7a4a2a', innerColor: '#2a5a8a', pantsColor: '#3a2a1a', skin: '#c08a60', weapon: 'flag', flagColor: '#e0b13a', armR: 'hold' },
+  villager:  { name: 'ชาวบ้าน', hair: 'messy', hairColor: '#2a1e18', hat: 'headband', hatColor: '#4a6a8a', eyes: 'determined', mouth: 'grit', outfit: 'tee', outfitColor: '#8a6a4a', pantsColor: '#3a2a1e', skin: '#d29a6a', weapon: 'spear', armR: 'hold' },
+  woman:     { name: 'ชาวกรุง', hair: 'bun', hairColor: '#1a1414', eyes: 'worried', mouth: 'flat', outfit: 'tee', outfitColor: '#a86a5a', pantsColor: '#4a2a2a', skin: '#e2b48c' },
+  kid:       { name: 'เด็ก', hair: 'bowl', hairColor: '#1a1414', eyes: 'wide', mouth: 'o', outfit: 'tee', outfitColor: '#c9a06a', pantsColor: '#5a3a2a', skin: '#e8b88c' },
+};
