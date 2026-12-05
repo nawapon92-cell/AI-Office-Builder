@@ -1532,6 +1532,42 @@ function wardRoom({ dark = false, shadow = false } = {}) { // a six-bed ward wit
   };
 }
 
+// ---- EP20 Mekong naga fireball kit ----
+function nagaStatue(x, y, s, color, crest) { // a rearing naga balustrade head seen from the side, facing right; y = base
+  const body = 'M-220,0 C-140,-10 -70,-50 -70,-150 C-70,-250 20,-270 30,-360';
+  const spikes = Array.from({ length: 7 }, (_, i) => { const t = i / 6, bx = -66 + t * 70, by = -170 - t * 220; return `<path d="M${bx - 24},${by + 14} L${bx - 70},${by - 36} L${bx},${by - 10} Z" fill="${crest}"/>`; }).join('');
+  return `<g transform="translate(${x},${y}) scale(${s})">${spikes}
+    <path d="${body}" stroke="${color}" stroke-width="86" fill="none" stroke-linecap="round"/><path d="${body}" stroke="#fff" stroke-opacity=".22" stroke-width="26" fill="none" stroke-linecap="round" transform="translate(16,4)"/>
+    ${Array.from({ length: 9 }, (_, i) => `<circle cx="${-190 + i * 24 + (i > 4 ? -i * 12 : 0)}" cy="${-8 - i * 38}" r="7" fill="${crest}" opacity=".5"/>`).join('')}
+    <path d="M-20,-400 C10,-450 110,-450 170,-410 C190,-396 186,-378 160,-374 L60,-360 C20,-356 -10,-370 -20,-400 Z" fill="${color}"/>
+    <path d="M60,-362 L168,-372 C160,-350 120,-336 70,-340 Z" fill="${crest}"/>
+    <circle cx="70" cy="-410" r="14" fill="#fff"/><circle cx="74" cy="-410" r="7" fill="#1a1414"/>
+    <path d="M-10,-430 C20,-500 60,-500 70,-450" stroke="${crest}" stroke-width="14" fill="none" stroke-linecap="round"/>
+    ${R(-260, 0, 400, 34, '#5a4a3a')}</g>`;
+}
+function mekong({ time = 'night', balls = 0, crowd = true } = {}) { // the Mekong at Nong Khai on the last night of Buddhist Lent
+  const dusk = time === 'dusk', day = time === 'day';
+  const far = `${grad('sky', day ? [[0, '#8ab8d8'], [1, '#f2ecdc']] : dusk ? [[0, '#2a2a4a'], [0.6, '#b8708a'], [1, '#f2a870']] : [[0, '#02040a'], [1, '#101a2e']])}${FULL('url(#sky)')}
+    ${day || dusk ? '' : '<circle cx="1480" cy="170" r="60" fill="#f4f0e0"/><circle cx="1480" cy="170" r="120" fill="#f4f0e0" opacity=".12"/>'}
+    <g filter="url(#b3)">${ridge(201, 470, 60, day ? '#6a8a6a' : dusk ? '#3a3448' : '#060a12')}</g>
+    ${day ? '' : [300, 520, 860, 1240, 1660].map((x) => `<circle cx="${x}" cy="${488 + (x % 7)}" r="4" fill="#ffd890" opacity=".8"/>`).join('')}`;
+  const water = `${grad('mk', day ? [[0, '#a8906a'], [1, '#7a6a4a']] : dusk ? [[0, '#8a6a7a'], [1, '#3a2e3e']] : [[0, '#1e2e48'], [1, '#0a1020']])}${R(-96, 500, LW, 700, 'url(#mk)')}
+    ${day || dusk ? '' : '<path d="M1480,520 L1480,760" stroke="#f4f0e0" stroke-width="40" opacity=".18" stroke-dasharray="14 18"/>'}
+    ${Array.from({ length: 18 }, (_, i) => `<path d="M${-60 + (i % 9) * 240},${560 + Math.floor(i / 9) * 110} q40,-10 80,0" stroke="${day ? '#d8c8a8' : '#4a5a7a'}" stroke-width="4" fill="none" opacity=".5"/>`).join('')}
+    ${Array.from({ length: balls }, (_, i) => { const x = 260 + ((i * 337) % 1400), y = 470 - ((i * 113) % 300); return `<circle cx="${x}" cy="${y}" r="60" fill="#ff7a4a" opacity=".45" filter="url(#b6)"/><circle cx="${x}" cy="${y}" r="22" fill="#ffd8b0"/><path d="M${x},${y + 20} L${x},${y + 140}" stroke="#ff7a4a" stroke-width="6" opacity=".25"/>`; }).join('')}`;
+  const bank = `${R(-96, 820, LW, 380, day ? '#b8ac94' : '#2a2620')}${R(-96, 800, LW, 30, day ? '#d8ccb0' : '#3a342c')}
+    ${Array.from({ length: 30 }, (_, i) => R(-96 + i * 72, 740, 10, 64, day ? '#e8e0c8' : '#4a443a')).join('')}${R(-96, 734, LW, 14, day ? '#e8e0c8' : '#4a443a')}
+    ${nagaStatue(240, 820, 1.0, day ? '#e0b040' : '#a8883a', day ? '#2a8a5a' : '#2a5a4a')}`;
+  const front = crowd ? `${Array.from({ length: 22 }, (_, i) => { const x = -60 + i * 96 + (i % 3) * 14, y = 1110 + (i % 2) * 30; return `<circle cx="${x}" cy="${y - 70}" r="44" fill="${day ? '#3a3430' : '#0a0a0e'}"/><path d="M${x - 70},${y + 120} Q${x},${y - 40} ${x + 70},${y + 120} Z" fill="${day ? '#3a3430' : '#0a0a0e'}"/>`; }).join('')}` : '';
+  const lights = balls ? Array.from({ length: Math.min(balls, 4) }, (_, i) => ({ x: 260 + ((i * 337) % 1400), y: 470 - ((i * 113) % 300), r: 220, color: '#ff8a4a', op: 0.35, flicker: 0.3 })) : [];
+  return {
+    layers: [{ id: 'far', depth: 0.2, svg: far }, { id: 'water', depth: 0.45, svg: water }, { id: 'bank', depth: 0.75, svg: bank }, 'ACTORS', ...(crowd ? [{ id: 'crowd', depth: 0.95, svg: front }] : [])],
+    tint: day ? { color: '#f0dcc0', op: 0.05 } : dusk ? { color: '#3a2a4a', op: 0.12 } : { color: '#0a1428', op: 0.12 },
+    lights: [...lights, ...(day ? [{ x: 1500, y: 200, r: 1000, color: '#fff2d0', op: 0.22 }] : dusk ? [{ x: 1500, y: 420, r: 900, color: '#ffb080', op: 0.25 }] : [{ x: 1480, y: 170, r: 900, color: '#e8ecf8', op: 0.25 }, { x: 960, y: 900, r: 900, color: '#ffc070', op: 0.12 }])],
+    fx: { dust: 12, fog: day ? 0 : 0.12, bokeh: dusk || !day ? 8 : 0 }, shadows: true,
+  };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -1682,4 +1718,10 @@ export const LOCATIONS = {
   ward: () => wardRoom(),
   ward_dark: () => wardRoom({ dark: true }),
   ward_shadow: () => wardRoom({ dark: true, shadow: true }),
+  mekong_day: () => mekong({ time: 'day', crowd: false }),
+  mekong_dusk: () => mekong({ time: 'dusk' }),
+  mekong_night: () => mekong(),
+  mekong_balls: () => mekong({ balls: 7 }),
+  mekong_empty: () => mekong({ crowd: false }),
+  mekong_balls_empty: () => mekong({ balls: 5, crowd: false }),
 };
