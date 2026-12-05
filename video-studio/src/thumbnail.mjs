@@ -21,6 +21,7 @@ const THUMB = {
   ep15: { loc: 'ferry', big: 'ห้ามนับคน!', sub: 'เรือข้ามฟากเที่ยวสุดท้าย คืนวันพระ', tag: 'กฎข้อที่ ๑ ของเรือข้ามฟาก' },
   ep23: { loc: 'rice_both', big: 'ทีมไหนดี?', sub: 'ข้าวเหนียว vs ข้าวเจ้า', tag: 'ทำไมคนไทยกินข้าวต่างภาค', style: 'history' },
   ep22: { loc: 'camp_blue', big: 'ห้ามนับเต็นท์!', sub: 'กฎ 7 ข้อ ของลานกางเต็นท์บนดอย', tag: 'ตื่นมามีเต็นท์เพิ่มมาหนึ่งหลัง' },
+  ep27: { loc: 'cc_desk_own', big: 'ห้ามรับสาย!', sub: 'กฎ 7 ข้อ ของคอลเซ็นเตอร์กะดึก', tag: 'สายเข้าจากเบอร์ของตัวเอง' },
   ep26: { loc: 'giza', big: 'สร้างยังไง?!', sub: 'ปิรามิด หิน 2.3 ล้านก้อน ไม่มีเครื่องจักร', tag: 'หลักฐานใหม่ที่เพิ่งค้นพบ', style: 'history' },
   ep25: { loc: 'g_krasue', big: 'ผีไทย 9 ตัว!', sub: 'กระสือ กระหัง ปอบ โพง ตะเคียน...', tag: 'ตัวไหนที่คุณกลัวที่สุด?' },
   ep24: { loc: 'alps', big: 'ช้างข้ามแอลป์!', sub: 'ฮันนิบาล แม่ทัพที่เลือกทางที่ไม่มีใครกล้า', tag: 'ปี 218 ก่อน ค.ศ. คาร์เธจ vs โรม', style: 'history' },
@@ -367,8 +368,19 @@ const ep26scene = () => {
   <rect x="-96" y="-54" width="2112" height="1188" fill="url(#v)"/>
 </svg>`;
 };
+const ep27scene = () => {
+  const C = (id, o) => chibi({ ...strip(CAST[id]), ...o }, 'sticker');
+  return `<img class="l" src="${b64(L.back)}" style="filter:brightness(1.2)"><img class="l" src="${b64(L.desk)}" style="transform:translate(-80px,120px) scale(1.15);transform-origin:1500px 500px">
+<svg class="l" viewBox="-96 -54 2112 1188" style="left:-96px;top:-54px">
+  <defs><radialGradient id="v" cx=".5" cy=".5" r=".75"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></radialGradient>
+  <radialGradient id="g"><stop offset="0" stop-color="#ff3a2a" stop-opacity=".7"/><stop offset="1" stop-color="#ff3a2a" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="1450" cy="620" r="600" fill="url(#g)" style="mix-blend-mode:screen"/>
+  ${C('fon', { x: 420, y: 1320, scale: 2.3, eyes: 'wide', mouth: 'o', sweat: true })}
+  <rect x="-96" y="-54" width="2112" height="1188" fill="url(#v)"/>
+</svg>`;
+};
 const HIST = THUMB.style === 'history';
-const scene = ep === 'ep26' ? ep26scene() : ep === 'ep25' ? ep25scene() : ep === 'ep24' ? ep24scene() : ep === 'ep23' ? ep23scene() : ep === 'ep22' ? ep22scene() : ep === 'ep21' ? ep21scene() : ep === 'ep20' ? ep20scene() : ep === 'ep19' ? ep19scene() : ep === 'ep18' ? ep18scene() : ep === 'ep17' ? ep17scene() : ep === 'ep16' ? ep16scene() : ep === 'ep15' ? ep15scene() : ep === 'ep14' ? ep14scene() : ep === 'ep13' ? ep13scene() : ep === 'ep12' ? ep12scene() : ep === 'ep11' ? ep11scene() : ep === 'ep10' ? ep10scene() : ep === 'ep09' ? ep09scene() : ep === 'ep08' ? ep08scene() : ep === 'ep07' ? ep07scene() : ep === 'ep06' ? ep06scene() : ep === 'ep05' ? ep05scene() : ep === 'ep04' ? ep04scene() : ep === 'ep03' ? ep03scene() : ep === 'ep02' ? ep02scene() : `<img class="l" src="${b64(L.far)}" style="filter:brightness(.8)"><img class="l" src="${b64(L.mid)}">
+const scene = ep === 'ep27' ? ep27scene() : ep === 'ep26' ? ep26scene() : ep === 'ep25' ? ep25scene() : ep === 'ep24' ? ep24scene() : ep === 'ep23' ? ep23scene() : ep === 'ep22' ? ep22scene() : ep === 'ep21' ? ep21scene() : ep === 'ep20' ? ep20scene() : ep === 'ep19' ? ep19scene() : ep === 'ep18' ? ep18scene() : ep === 'ep17' ? ep17scene() : ep === 'ep16' ? ep16scene() : ep === 'ep15' ? ep15scene() : ep === 'ep14' ? ep14scene() : ep === 'ep13' ? ep13scene() : ep === 'ep12' ? ep12scene() : ep === 'ep11' ? ep11scene() : ep === 'ep10' ? ep10scene() : ep === 'ep09' ? ep09scene() : ep === 'ep08' ? ep08scene() : ep === 'ep07' ? ep07scene() : ep === 'ep06' ? ep06scene() : ep === 'ep05' ? ep05scene() : ep === 'ep04' ? ep04scene() : ep === 'ep03' ? ep03scene() : ep === 'ep02' ? ep02scene() : `<img class="l" src="${b64(L.far)}" style="filter:brightness(.8)"><img class="l" src="${b64(L.mid)}">
 <svg class="l" viewBox="-96 -54 2112 1188" style="left:-96px;top:-54px">
   <defs><radialGradient id="g"><stop offset="0" stop-color="#ffb25e" stop-opacity=".95"/><stop offset=".35" stop-color="#ffb25e" stop-opacity=".35"/><stop offset="1" stop-color="#ffb25e" stop-opacity="0"/></radialGradient>
   <radialGradient id="v" cx=".5" cy=".5" r=".75"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".8"/></radialGradient>

@@ -143,6 +143,9 @@ function hat(c) {
         <path d="M-98,-250 Q0,-276 98,-250" stroke="#e0b13a" stroke-width="10" fill="none"/><path d="M-6,-280 C-14,-300 14,-300 6,-280 L4,-262 L-4,-262 Z" fill="#e0b13a"/>`;
     case 'headcloth': // simple white workman's headcloth
       return `<path d="M-96,-222 C-100,-300 100,-300 96,-222 L104,-180 L84,-176 L80,-224 L-80,-224 L-84,-176 L-104,-180 Z" fill="${c.hatColor || '#efe9dc'}"/>`;
+    case 'headset': // call-centre headset: band over the head, ear cup and mic boom
+      return `<path d="M-96,-200 C-100,-320 100,-320 96,-200" stroke="${c.hatColor || '#2a2a30'}" stroke-width="12" fill="none"/><rect x="-112" y="-214" width="26" height="50" rx="10" fill="${c.hatColor || '#2a2a30'}"/><rect x="86" y="-214" width="26" height="50" rx="10" fill="${c.hatColor || '#2a2a30'}"/>
+        <path d="M-100,-168 C-96,-120 -60,-100 -24,-104" stroke="${c.hatColor || '#2a2a30'}" stroke-width="7" fill="none"/><circle cx="-22" cy="-104" r="8" fill="#5a5a64"/>`;
     case 'helmet_thai': // conical lacquered helmet
       return `<path d="M-96,-232 C-90,-310 -40,-330 0,-372 C40,-330 90,-310 96,-232 Q0,-256 -96,-232 Z" fill="${c.hatColor || '#5a2a22'}" stroke="#2a1410" stroke-width="3"/><path d="M-96,-234 Q0,-258 96,-234" stroke="#d9a531" stroke-width="7" fill="none"/>`;
     default: return '';

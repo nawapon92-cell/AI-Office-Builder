@@ -1953,6 +1953,65 @@ function mapEgypt({ branch = false } = {}) { // the lower Nile: delta, Giza, Tur
   };
 }
 
+
+// ---- EP27 night call-centre kit ----
+function cubicleRow(y, k, n, glow, darkFrom = 99, who = -1) { // a row of cubicles with monitors; desks from index darkFrom are unlit
+  return Array.from({ length: n }, (_, i) => { const w = 2112 / n, x = -96 + i * w, lit = (i < darkFrom && glow) || i === who;
+    return `${R(x + 6, y - 90 * k, w - 12, 90 * k, lit ? '#3a4458' : '#1a1e28')}${R(x + w * 0.3, y - 150 * k, w * 0.4, 70 * k, '#0e1018', `rx="${4 * k}"`)}${R(x + w * 0.3 + 5 * k, y - 145 * k, w * 0.4 - 10 * k, 60 * k, lit ? '#8ac8f0' : '#10141c')}
+      ${R(x + 4, y - 100 * k, w - 8, 14 * k, lit ? '#5a6478' : '#22262e')}${i === who ? `<g opacity=".95" transform="translate(${x + w / 2},${y - 90 * k}) scale(1.3) translate(${-(x + w / 2)},${-(y - 90 * k)})"><ellipse cx="${x + w / 2}" cy="${y - 190 * k}" rx="${44 * k}" ry="${52 * k}" fill="#05060a"/><path d="M${x + w / 2 - 60 * k},${y - 90 * k} Q${x + w / 2},${y - 160 * k} ${x + w / 2 + 60 * k},${y - 90 * k} Z" fill="#05060a"/><path d="M${x + w / 2 - 46 * k},${y - 200 * k} C${x + w / 2 - 50 * k},${y - 260 * k} ${x + w / 2 + 50 * k},${y - 260 * k} ${x + w / 2 + 46 * k},${y - 200 * k}" stroke="#2a2a30" stroke-width="${6 * k}" fill="none"/></g>` : ''}`; }).join('');
+}
+function callFloor({ mode = 'normal' } = {}) { // open-plan call-centre floor at night: window city lights, ceiling panels, rows of desks; row 4 at the back
+  const dark4 = mode === 'dark4' || mode === 'who', who = mode === 'who', empty = mode === 'empty', dawn = mode === 'dawn';
+  const back = `${R(-96, -54, LW, 1260, dawn ? '#3a3a4a' : '#14161e')}
+    ${R(-96, 120, LW, 300, dawn ? '#8a7a9a' : '#0a0e1c')}${dawn ? '' : Array.from({ length: 80 }, (_, i) => R((i * 137) % 2100 - 96, 200 + (i * 53) % 200, 6, 10, ['#ffd890', '#a8d0ff', '#fff'][i % 3], 'opacity=".7"')).join('')}
+    ${Array.from({ length: 9 }, (_, i) => R(-96 + i * 240, 120, 10, 300, '#2a2e38')).join('')}
+    ${Array.from({ length: 6 }, (_, i) => R(-40 + i * 360, 20, 220, 26, dark4 && i % 2 ? '#2a2e38' : '#e8f0ff', 'rx="6"')).join('')}
+    ${cubicleRow(560, 0.6, 12, !empty, dark4 ? 0 : 99, who ? 8 : -1)}
+    ${R(1500, 420, 520, 260, '#1e2230')}${R(1520, 440, 480, 220, dawn ? '#5a6a7a' : '#c8d8e8', 'opacity=".25"')}${FONT()}${T(1760, 470, 26, '#8a96aa', 'ห้องหัวหน้าทีม', 'text-anchor="middle"')}`;
+  const floor = `${R(-96, 680, LW, 520, dawn ? '#3a3e4a' : '#1e2028')}${Array.from({ length: 10 }, (_, i) => `<path d="M${-96 + i * 230},1200 L${700 + i * 70},680" stroke="#000" stroke-opacity=".2" stroke-width="3"/>`).join('')}
+    ${cubicleRow(820, 0.9, 7, !empty)}`;
+  const front = `${cubicleRow(1210, 1.35, 4, !empty)}`;
+  return {
+    layers: [{ id: 'back', depth: 0.4, svg: back }, { id: 'floor', depth: 0.7, svg: floor }, 'ACTORS', { id: 'front', depth: 1.15, svg: front }],
+    tint: dawn ? { color: '#4a3a5a', op: 0.12 } : { color: '#0a1428', op: 0.3 },
+    lights: empty ? [] : [{ x: 960, y: 60, r: 1100, color: '#dfe8ff', op: dark4 ? 0.08 : 0.16 }, { x: 960, y: 760, r: 700, color: '#8ac8f0', op: 0.12 }],
+    fx: { dust: 12 }, shadows: false,
+  };
+}
+function agentDesk({ screen = 'idle', headset = 'none' } = {}) { // close-up of the agent's desk: monitor UI, desk phone, mug; ACTORS sit behind the desk
+  const scr = {
+    idle: ['พร้อมรับสาย', '#3aa860', 'คิวรอ: 0 สาย', ''],
+    call: ['กำลังสนทนา', '#e8a030', 'ลูกค้า: ไม่ระบุชื่อ', '02:14'],
+    own: ['สายเรียกเข้า', '#d83a3a', '089-000-0417', '(เบอร์ของคุณ)'],
+    log: ['ประวัติการโทร', '#3a6ab8', '03:00  รับแล้ว  07:00 นาที', '089-000-0417'],
+  }[screen];
+  const back = `${R(-96, -54, LW, 1260, '#14161e')}${R(-96, 300, LW, 420, '#1e222c')}${Array.from({ length: 4 }, (_, i) => R(80 + i * 520, 380, 360, 200, '#262a36', 'rx="8"')).join('')}`;
+  const desk = `${R(-96, 820, LW, 400, '#4a4038')}${R(-96, 800, LW, 30, '#5a5048')}
+    ${R(1180, 300, 640, 420, '#0e1018', 'rx="14"')}${R(1200, 320, 600, 360, '#eef2f8')}${R(1200, 320, 600, 60, scr[1])}${FONT()}
+    ${T(1500, 362, 34, '#fff', scr[0], 'text-anchor="middle"')}${T(1500, 470, screen === 'own' ? 56 : 36, '#1a1e28', scr[2], 'text-anchor="middle"')}${T(1500, 540, 30, screen === 'own' ? '#d83a3a' : '#5a6478', scr[3], 'text-anchor="middle"')}
+    ${screen === 'own' ? `${R(1260, 590, 220, 64, '#3aa860', 'rx="10"')}${T(1370, 634, 30, '#fff', 'รับสาย', 'text-anchor="middle"')}${R(1520, 590, 220, 64, '#d83a3a', 'rx="10"')}${T(1630, 634, 30, '#fff', 'ปฏิเสธ', 'text-anchor="middle"')}` : screen === 'log' ? `${R(1260, 590, 480, 64, '#3a6ab8', 'rx="10"')}${T(1500, 634, 30, '#fff', '▶ ฟังเสียงบันทึก', 'text-anchor="middle"')}` : ''}
+    ${R(1460, 720, 80, 100, '#0e1018')}${R(1380, 800, 240, 20, '#0e1018')}
+    ${R(160, 760, 220, 70, '#2a2a30', 'rx="12"')}${R(180, 740, 180, 30, '#3a3a40', 'rx="10"')}
+    ${R(500, 740, 70, 80, '#c8c8c0', 'rx="8"')}
+    ${headset === 'down' ? `<g transform="translate(760,780)"><path d="M-90,0 C-90,-80 90,-80 90,0" stroke="#2a2a30" stroke-width="12" fill="none" transform="scale(1,-1) translate(0,-30)"/><rect x="-104" y="-10" width="28" height="44" rx="10" fill="#2a2a30"/><rect x="76" y="-10" width="28" height="44" rx="10" fill="#2a2a30"/></g>` : ''}`;
+  return {
+    layers: [{ id: 'back', depth: 0.4, svg: back }, 'ACTORS', { id: 'desk', depth: 1.0, svg: desk }],
+    tint: { color: '#0a1428', op: 0.25 }, lights: [{ x: 1500, y: 500, r: 700, color: screen === 'own' ? '#ff6a5a' : '#cfe4ff', op: 0.22, flicker: screen === 'own' ? 0.3 : 0 }],
+    fx: { dust: 8 }, shadows: false,
+  };
+}
+function officeExt({ time = 'night' } = {}) { // office tower from the street; one floor lit at night
+  const dawn = time === 'dawn';
+  const far = `${grad('sky', dawn ? [[0, '#3a3a6a'], [0.6, '#d8889a'], [1, '#f4c08a']] : [[0, '#05070e'], [1, '#1a1e34']])}${FULL('url(#sky)')}
+    ${R(1500, 200, 300, 800, dawn ? '#4a4a64' : '#0e1018')}${R(80, 300, 260, 700, dawn ? '#4a4a64' : '#0e1018')}`;
+  const tower = `${R(560, -54, 800, 1100, dawn ? '#5a5a74' : '#161a26')}${Array.from({ length: 14 }, (_, r) => Array.from({ length: 8 }, (_, c) => R(600 + c * 96, 20 + r * 72, 70, 44, r === 6 ? (dawn ? '#f2e0b0' : '#bfe0ff') : dawn ? '#6a6a84' : '#0a0c14', r === 6 ? '' : 'opacity=".9"')).join('')).join('')}
+    ${R(-96, 1000, LW, 200, dawn ? '#4a4a54' : '#14161c')}${R(-96, 990, LW, 14, '#c8b040', 'opacity=".5"')}`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'tower', depth: 0.7, svg: tower }, 'ACTORS'],
+    tint: dawn ? { color: '#4a3a5a', op: 0.1 } : { color: '#0a1428', op: 0.3 }, lights: [{ x: 960, y: 470, r: 700, color: dawn ? '#ffd8a0' : '#bfe0ff', op: 0.2 }], fx: { dust: 10 }, shadows: false,
+  };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -2169,4 +2228,15 @@ export const LOCATIONS = {
   workers_town: () => workersTown(),
   map_egypt: () => mapEgypt(),
   map_egypt_branch: () => mapEgypt({ branch: true }),
+  cc_ext: () => officeExt(),
+  cc_ext_dawn: () => officeExt({ time: 'dawn' }),
+  cc_floor: () => callFloor(),
+  cc_floor_dark4: () => callFloor({ mode: 'dark4' }),
+  cc_floor_who: () => callFloor({ mode: 'who' }),
+  cc_floor_dawn: () => callFloor({ mode: 'dawn' }),
+  cc_desk: () => agentDesk(),
+  cc_desk_call: () => agentDesk({ screen: 'call' }),
+  cc_desk_own: () => agentDesk({ screen: 'own' }),
+  cc_desk_down: () => agentDesk({ screen: 'call', headset: 'down' }),
+  cc_desk_log: () => agentDesk({ screen: 'log' }),
 };
