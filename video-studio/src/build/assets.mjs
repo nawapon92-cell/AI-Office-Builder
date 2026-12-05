@@ -101,6 +101,13 @@ export function propSvg(p) {
         ${p.crown ? `<path d="M170,-100 L178,-136 L192,-112 L204,-146 L214,-112 L228,-134 L232,-100 Z" fill="#e0b13a" stroke="#8a6a1a" stroke-width="3"/><circle cx="204" cy="-118" r="6" fill="#b8282a"/>` : ''}
       </svg>`;
     }
+    case 'squirrel': // small white squirrel with a tiny gold bell, facing right, feet at y=0
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="-75 -140 150 150">
+        <path d="M-20,-20 C-70,-30 -80,-90 -50,-130 C-30,-100 -40,-60 -10,-50 Z" fill="#f6f4ee" stroke="#c8c4b8" stroke-width="3"/>
+        <ellipse cx="10" cy="-36" rx="30" ry="32" fill="#fbfaf6" stroke="#c8c4b8" stroke-width="3"/><circle cx="34" cy="-74" r="20" fill="#fbfaf6" stroke="#c8c4b8" stroke-width="3"/>
+        <path d="M28,-92 l4,-16 l8,14 Z" fill="#fbfaf6" stroke="#c8c4b8" stroke-width="2"/><circle cx="42" cy="-76" r="4" fill="#c83a4a"/><circle cx="54" cy="-70" r="3" fill="#e8a8a8"/>
+        <circle cx="26" cy="-52" r="7" fill="#e0b13a" stroke="#8a6a1a" stroke-width="2"/><path d="M0,-4 l6,-14 M24,-4 l4,-14" stroke="#c8c4b8" stroke-width="5" stroke-linecap="round"/>
+      </svg>`;
     case 'elephant': { // war elephant facing right, feet baseline y=0; rider sits at local (90,-220)
       const g = p.gray || '#85818e', d = '#615d6a', cap = p.color || '#b8282a', gold = '#e0b13a';
       return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="860" viewBox="-320 -420 640 430">

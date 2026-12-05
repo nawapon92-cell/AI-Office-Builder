@@ -1,7 +1,7 @@
 // Canvas player: draws frame T of the timeline. Used headless for rendering and in a browser for preview.
 const W = 1920, H = 1080, MX = 96, MY = 54;
 const SPR = { scale: 2.4, ox: 210, oy: 560 };          // actor sprite anchor (local units)
-const PROP_ANCHOR = { cat: [120, 170, 2], shadow: [210, 680, 2], car: [320, 280, 2], candle: [30, 50, 2], lantern: [30, 50, 2], tree: [320, 660, 2], footprints: [300, 120, 2], cannon: [160, 120, 2], elephant: [320, 420, 2], bag: [60, 130, 2], turmeric: [80, 60, 2], gold: [80, 60, 2], tent: [200, 260, 2], boat: [360, 200, 2], junk: [260, 420, 2], fire: [80, 200, 2], banner: [20, 330, 2], block: [160, 140, 2], croc: [300, 180, 2] };
+const PROP_ANCHOR = { cat: [120, 170, 2], shadow: [210, 680, 2], car: [320, 280, 2], candle: [30, 50, 2], lantern: [30, 50, 2], tree: [320, 660, 2], footprints: [300, 120, 2], cannon: [160, 120, 2], elephant: [320, 420, 2], bag: [60, 130, 2], turmeric: [80, 60, 2], gold: [80, 60, 2], tent: [200, 260, 2], boat: [360, 200, 2], junk: [260, 420, 2], fire: [80, 200, 2], banner: [20, 330, 2], block: [160, 140, 2], croc: [300, 180, 2], squirrel: [75, 140, 2] };
 const THAI_NUM = '๐๑๒๓๔๕๖๗๘๙';
 
 let TL, MAN, ASSET_BASE, cvs, ctx, small, sctx, prev, pctx;

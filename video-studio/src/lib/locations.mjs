@@ -2359,6 +2359,42 @@ function troyCity({ mode = 'day' } = {}) { // the walls of Troy on a hill above 
   };
 }
 
+
+// ---- EP35 Phadaeng & Nang Ai kit ----
+function bangFai({ mode = 'ready' } = {}) { // rocket festival field: bamboo launch towers, rockets on the ramp; launch (smoke trail up) / fail (rocket fizzles) / today (festival with banners)
+  const today = mode === 'today';
+  const far = `${grad('sky', [[0, '#5a9ad8'], [1, '#eef0e4']])}${FULL('url(#sky)')}<g filter="url(#b3)">${blobs(331, 30, [-96, 2016], [520, 600], [40, 80], '#5a8a4a')}</g>
+    ${mode === 'launch' ? `<path d="M1180,640 C1200,420 1260,200 1330,-60" stroke="#f2f2ee" stroke-width="60" fill="none" opacity=".85" filter="url(#b6)"/><path d="M1330,-40 l30,-60 l10,70 Z" fill="#c8402a"/>` : ''}
+    ${mode === 'fail' ? `<path d="M700,660 C760,620 820,640 860,700" stroke="#8a8a8a" stroke-width="60" fill="none" opacity=".7" filter="url(#b6)"/>` : ''}`;
+  const tower = (x, h) => `<path d="M${x - 60},900 L${x},${900 - h} L${x + 60},900" stroke="#b89a5a" stroke-width="14" fill="none"/><path d="M${x - 40},${900 - h * 0.4} L${x + 40},${900 - h * 0.4} M${x - 20},${900 - h * 0.75} L${x + 20},${900 - h * 0.75}" stroke="#b89a5a" stroke-width="8"/>
+    ${mode !== 'launch' || x !== 1180 ? `<g transform="translate(${x + 16},${900 - h * 0.6}) rotate(-8)">${R(-14, -200, 28, 200, '#e8d8a8', 'stroke="#8a6a3a" stroke-width="4"')}<path d="M-14,-200 L0,-240 L14,-200 Z" fill="#c8402a"/>${R(-3, 0, 6, 120, '#6a5a3a')}</g>` : ''}`;
+  const ground = `${grad('gr', [[0, '#c8b070'], [1, '#a89050']])}${R(-96, 620, LW, 580, 'url(#gr)')}${tower(700, 420)}${tower(1180, 520)}${tower(1600, 380)}
+    ${today ? Array.from({ length: 8 }, (_, i) => `<path d="M${40 + i * 250},620 L${40 + i * 250},380" stroke="#5a3a1e" stroke-width="6"/><path d="M${40 + i * 250},390 l90,20 l-90,24 Z" fill="${['#c8402a', '#e0b13a', '#2a7ab8', '#3a9a5a'][i % 4]}"/>`).join('') : ''}
+    ${mode === 'fail' ? `<g transform="translate(820,780) rotate(70)">${R(-14, -200, 28, 200, '#c8b888', 'stroke="#6a5a3a" stroke-width="4"')}</g>` : ''}`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'ground', depth: 0.8, svg: ground }, 'ACTORS'],
+    tint: { color: '#f0e0c0', op: 0.05 }, lights: [{ x: 1600, y: 150, r: 900, color: '#fff0d0', op: 0.22 }], fx: { dust: 40 }, shadows: true,
+  };
+}
+function nongHan({ mode = 'today' } = {}) { // the great lake; flood = night, a city sinking while a naga coils in the water; town = the old city by the lake
+  const flood = mode === 'flood', town = mode === 'town';
+  const far = `${grad('sky', flood ? [[0, '#05070f'], [1, '#1a2030']] : [[0, '#6aa8d8'], [1, '#f2f0e4']])}${FULL('url(#sky)')}${flood ? Array.from({ length: 5 }, (_, i) => `<path d="M${200 + i * 400},-40 l-30,200 l40,-20 l-40,220" stroke="#dfe8ff" stroke-width="5" fill="none" opacity=".35"/>`).join('') : `<g filter="url(#b3)">${blobs(77, 26, [-96, 2016], [470, 520], [30, 60], '#4f8a4a')}</g>`}`;
+  const house = (x, y, k, sink) => `<g transform="translate(${x},${y}) scale(${k})" opacity="${sink ? 0.8 : 1}">${R(-60, -70, 120, 70, flood ? '#3a2a20' : '#8a5a30')}<path d="M-80,-70 L0,-140 L80,-70 Z" fill="${flood ? '#2a1e18' : '#6a3a1e'}"/>${R(-50, 0, 10, 60, '#5a3a1e')}${R(40, 0, 10, 60, '#5a3a1e')}</g>`;
+  let mid = `${grad('lk', flood ? [[0, '#1a2a3a'], [1, '#0a141e']] : [[0, '#7ab8c8'], [1, '#4a8aa0']])}${R(-96, 520, LW, 680, 'url(#lk)')}`;
+  if (town) mid = `${grad('gr', [[0, '#a8b070'], [1, '#8a9a58']])}${R(-96, 560, LW, 640, 'url(#gr)')}${Array.from({ length: 9 }, (_, i) => house(80 + i * 220, 760 + (i % 2) * 40, 1.1, false)).join('')}${R(-96, 520, LW, 50, '#7ab8c8')}`;
+  else if (flood) mid += `${Array.from({ length: 7 }, (_, i) => house(180 + i * 260, 700 + (i % 2) * 30, 1.0, true)).join('')}${R(-96, 690, LW, 510, '#14283a', 'opacity=".75"')}
+    <path d="M300,900 C500,760 700,1000 900,860 C1100,720 1300,960 1500,820 C1620,740 1700,760 1760,700" stroke="#3a7a5a" stroke-width="70" fill="none" stroke-linecap="round"/>
+    <path d="M300,900 C500,760 700,1000 900,860 C1100,720 1300,960 1500,820 C1620,740 1700,760 1760,700" stroke="#7ac89a" stroke-width="14" fill="none" stroke-dasharray="20 30"/>
+    <path d="M1740,720 C1780,620 1860,600 1900,640 L1880,700 Z" fill="#3a7a5a"/><path d="M1760,640 l-20,-70 l40,40 l10,-80 l20,80 l40,-40 l-20,70 Z" fill="#e0b13a"/><circle cx="1860" cy="650" r="9" fill="#ff4a3a"/>`;
+  else mid += `${Array.from({ length: 22 }, (_, i) => `<g transform="translate(${(i * 197) % 2000 - 60},${640 + (i * 53) % 420})"><ellipse rx="46" ry="16" fill="#3a8a4a"/>${i % 3 === 0 ? `<path d="M0,-6 l-14,-30 l14,10 l14,-10 Z" fill="#e88aa8"/>` : ''}</g>`).join('')}${R(-96, 1040, LW, 160, '#6a5a3a')}`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'mid', depth: 0.8, svg: mid }, 'ACTORS'],
+    tint: flood ? { color: '#0a1428', op: 0.3 } : { color: '#f0e0c0', op: 0.05 },
+    lights: flood ? [{ x: 960, y: 200, r: 900, color: '#bcd0ff', op: 0.12, flicker: 0.4 }] : [{ x: 1600, y: 150, r: 900, color: '#fff0d0', op: 0.22 }],
+    fx: { dust: flood ? 10 : 25, rain: flood ? 0.6 : 0 }, shadows: !flood,
+  };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -2644,4 +2680,11 @@ export const LOCATIONS = {
   troy_horse_night: () => troyCity({ mode: 'horse_night' }),
   troy_beach: () => troyCity({ mode: 'beach' }),
   troy_ruins: () => troyCity({ mode: 'ruins' }),
+  bangfai: () => bangFai(),
+  bangfai_launch: () => bangFai({ mode: 'launch' }),
+  bangfai_fail: () => bangFai({ mode: 'fail' }),
+  bangfai_today: () => bangFai({ mode: 'today' }),
+  nonghan: () => nongHan(),
+  nonghan_town: () => nongHan({ mode: 'town' }),
+  nonghan_flood: () => nongHan({ mode: 'flood' }),
 };
