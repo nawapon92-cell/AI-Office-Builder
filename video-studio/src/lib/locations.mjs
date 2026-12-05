@@ -1254,6 +1254,38 @@ function memorialWW() { // a soldier memorial at a coastal base today, with wrea
   };
 }
 
+// ---- EP14 Jim Thompson kit ----
+function cottage({ time = 'day' } = {}) { // a white-and-black Tudor-style highland bungalow with a garden, jungle hills behind
+  const dusk = time === 'dusk';
+  const far = `${grad('sky', dusk ? [[0, '#4a3a6a'], [0.6, '#c88a7a'], [1, '#f0c090']] : [[0, '#a8c8dc'], [1, '#eef2ea']])}${FULL('url(#sky)')}
+    <g filter="url(#b6)" opacity=".9">${ridge(31, 420, 140, dusk ? '#7a6a8a' : '#a8c0b8')}</g><g filter="url(#b3)">${ridge(33, 520, 140, dusk ? '#4a4a5a' : '#6a8e74')}</g>
+    ${blobs(371, 40, [-96, 2016], [480, 620], [30, 80], dusk ? '#3a4a3a' : '#4a7a4a')}`;
+  const h = `${R(560, 380, 800, 340, '#f2efe6')}${[600, 760, 920, 1080, 1240].map((x) => R(x, 380, 18, 340, '#2a2420')).join('')}${R(560, 520, 800, 18, '#2a2420')}
+    <path d="M520,390 L960,190 L1400,390 Z" fill="#6a3a2a"/><path d="M760,290 L960,200 L1160,290 L1160,380 L760,380 Z" fill="#f2efe6"/><path d="M960,200 L960,380 M860,245 L1060,335 M1060,245 L860,335" stroke="#2a2420" stroke-width="14"/>
+    ${[640, 1120].map((x) => `${R(x, 560, 160, 110, dusk ? '#ffcf7a' : '#5a6a7a')}${R(x, 560, 160, 110, 'none', 'stroke="#2a2420" stroke-width="10"')}`).join('')}${R(890, 560, 140, 160, '#4a2a1a')}
+    ${R(1500, 260, 40, 200, '#8a6a5a')}
+    ${grad('gr', dusk ? [[0, '#4a5a3a'], [1, '#2a3a24']] : [[0, '#8ab06a'], [1, '#6a9050']])}${R(-96, 720, LW, 480, 'url(#gr)')}
+    ${blobs(372, 30, [-96, 2016], [700, 760], [20, 40], dusk ? '#6a4a5a' : '#d86a8a')}${blobs(373, 20, [-96, 2016], [700, 760], [14, 26], dusk ? '#8a7a5a' : '#f2d060')}`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'house', depth: 0.7, svg: h }, 'ACTORS'],
+    tint: dusk ? { color: '#3a2a4a', op: 0.12 } : { color: '#f0e8d8', op: 0.05 },
+    lights: [{ x: 1600, y: 200, r: 900, color: dusk ? '#ffb080' : '#fff6e0', op: 0.25 }], fx: { dust: 15, fog: dusk ? 0.15 : 0.1 }, shadows: true,
+  };
+}
+function silkCanal() { // a canal-side weaving community with bright silk drying on lines
+  const far = `${grad('sky', [[0, '#9cc0d8'], [1, '#f2ecdc']])}${FULL('url(#sky)')}${blobs(381, 24, [-96, 2016], [380, 480], [40, 90], '#6a8a5a')}`;
+  const silks = ['#d8285a', '#f2a020', '#2a8a7a', '#6a3aa8', '#e85a3a', '#2a5ab8', '#f2d030', '#c83a8a'];
+  const mid = `${[200, 900, 1600].map((x, i) => stiltHouse(x, 640, 520, '#6a3a24', i % 2 ? '#a8784a' : '#9a6a40')).join('')}
+    <path d="M-96,520 Q960,560 2016,520" stroke="#3a3a3a" stroke-width="3" fill="none"/>
+    ${silks.map((c, i) => `<path d="M${40 + i * 240},${528 + Math.sin(i) * 6} l120,0 l-6,150 l-108,0 Z" fill="${c}"/><path d="M${40 + i * 240},${560} l120,0" stroke="#fff" stroke-opacity=".35" stroke-width="5"/>`).join('')}
+    ${grad('wt', [[0, '#7a8a6a'], [1, '#4a5a44']])}${R(-96, 760, LW, 440, 'url(#wt)')}
+    ${Array.from({ length: 16 }, (_, i) => `<path d="M${-60 + (i % 8) * 260},${820 + Math.floor(i / 8) * 110} q40,-10 80,0" stroke="#c8d8c0" stroke-width="4" fill="none" opacity=".4"/>`).join('')}`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'mid', depth: 0.7, svg: mid }, 'ACTORS'],
+    tint: { color: '#f0dcc0', op: 0.05 }, lights: [{ x: 1500, y: 200, r: 1000, color: '#fff2d0', op: 0.25 }], fx: { dust: 15 }, shadows: true,
+  };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -1371,4 +1403,7 @@ export const LOCATIONS = {
   bridge: () => bridgeTha(),
   gov_room: () => govRoom(),
   memorial: () => memorialWW(),
+  cottage: () => cottage(),
+  cottage_dusk: () => cottage({ time: 'dusk' }),
+  silk_canal: () => silkCanal(),
 };
