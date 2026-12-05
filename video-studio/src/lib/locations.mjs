@@ -1087,6 +1087,88 @@ function trainWindow({ who = false } = {}) { // close-up of a carriage window at
   };
 }
 
+// ---- EP12 old standalone cinema kit ----
+const bulbs = (x0, x1, y, step, color = '#ffe8a0') => Array.from({ length: Math.floor((x1 - x0) / step) + 1 }, (_, i) => `<circle cx="${x0 + i * step}" cy="${y}" r="7" fill="${color}"/>`).join('');
+function cinemaFront({ time = 'night', gone = false } = {}) { // 1970s standalone cinema facade on a quiet street
+  const day = time === 'day';
+  const sky = `${grad('sky', day ? [[0, '#5a8ab8'], [1, '#a8c4d8']] : [[0, '#05070e'], [1, '#1a1e2e']])}${FULL('url(#sky)')}${day ? '' : `<circle cx="1640" cy="160" r="50" fill="#e8e4d0" opacity=".85"/>`}`;
+  const bld = gone ? `${R(-96, 760, LW, 440, day ? '#9a8a74' : '#2a2620')}${blobs(331, 12, [300, 1600], [720, 820], [30, 70], day ? '#7a8a5a' : '#2a3a2a')}
+      ${Array.from({ length: 24 }, (_, i) => `${R(140 + i * 70, 620, 10, 200, '#8a8a8a')}`).join('')}${R(130, 640, 1700, 12, '#a0a0a0')}${R(130, 720, 1700, 12, '#a0a0a0')}
+      ${R(760, 560, 400, 120, '#f2efe6', 'rx="8"')}<text x="960" y="636" font-family="Kanit" font-weight="700" font-size="46" fill="#b8282a" text-anchor="middle">เขตก่อสร้าง ห้ามเข้า</text>`
+    : `${R(420, 160, 1080, 700, day ? '#c8b89a' : '#3a3430')}${R(420, 160, 1080, 40, day ? '#a89878' : '#2a2420')}
+      ${Array.from({ length: 6 }, (_, i) => R(470 + i * 170, 220, 110, 150, day ? '#8a9aa8' : '#0e1018', 'rx="6"'))}
+      ${R(380, 420, 1160, 150, day ? '#e8e0cc' : '#1a1410')}${day ? '' : `${bulbs(400, 1520, 430, 40)}${bulbs(400, 1520, 560, 40)}`}
+      <text x="960" y="520" font-family="Kanit" font-weight="700" font-size="96" fill="${day ? '#8a2a2a' : '#ff5a4a'}" text-anchor="middle" ${day ? '' : 'filter="url(#b3)"'}>ศรีนคร</text>
+      ${day ? '' : '<text x="960" y="520" font-family="Kanit" font-weight="700" font-size="96" fill="#ffd0c0" text-anchor="middle">ศรีนคร</text>'}
+      ${R(520, 620, 880, 240, day ? '#6a5a4a' : '#120e0c')}${R(560, 650, 220, 210, day ? '#2a2a2a' : '#2a1a10', 'rx="4"')}${R(1140, 650, 220, 210, day ? '#2a2a2a' : '#2a1a10', 'rx="4"')}
+      ${R(840, 660, 240, 140, day ? '#8a7a6a' : '#ffcf7a', 'rx="10" opacity=".9"')}${R(860, 700, 200, 70, '#3a2a1a')}
+      ${[440, 1410].map((x) => `${R(x, 620, 70, 220, day ? '#f2efe6' : '#3a3020')}${R(x + 8, 630, 54, 90, day ? '#c87a5a' : '#6a3a2a')}`).join('')}`;
+  const street = `${R(-96, 860, LW, 340, day ? '#8a8682' : '#1a1a1e')}${R(-96, 860, LW, 14, day ? '#b0aca6' : '#3a3a3e')}
+    ${[-40, 1840].map((x) => `${R(x, 300, 18, 560, '#2a2a2a')}<ellipse cx="${x + 9}" cy="300" rx="50" ry="14" fill="#3a3a3a"/>`).join('')}`;
+  return {
+    layers: [{ id: 'sky', depth: 0.2, svg: sky }, { id: 'bld', depth: 0.6, svg: FONT() + bld + street }, 'ACTORS'],
+    tint: day ? { color: '#fff0d8', op: 0.04 } : { color: '#0a1028', op: 0.3 },
+    lights: day ? [{ x: 960, y: 200, r: 1300, color: '#fff6e0', op: 0.06 }] : gone ? [{ x: 1850, y: 300, r: 500, color: '#ffd890', op: 0.25 }] : [{ id: 'lamp', x: 960, y: 490, r: 700, color: '#ffcf7a', op: 0.35, flicker: 0.05 }, { x: 960, y: 730, r: 260, color: '#ffcf7a', op: 0.3 }],
+    fx: { dust: day ? 0 : 20, fog: day ? 0 : 0.15 }, shadows: true,
+  };
+}
+function cinemaLobby() { // dim lobby: ticket booth window, old posters, a single bulb
+  const back = `${R(-96, -54, LW, 1200, '#3a2a24')}${Array.from({ length: 14 }, (_, i) => R(-96 + i * 160, -54, 80, 940, '#341f1a'))}
+    ${R(620, 220, 680, 520, '#5a3a2a', 'rx="12"')}${R(680, 280, 560, 300, '#1a1410', 'rx="8"')}${R(680, 280, 560, 300, 'none', 'stroke="#c8a060" stroke-width="10" rx="8"')}
+    ${R(860, 520, 200, 40, '#0a0806', 'rx="14"')}${R(600, 740, 720, 30, '#8a5a3a')}
+    <text x="960" y="250" font-family="Kanit" font-weight="700" font-size="40" fill="#e0c080" text-anchor="middle">จำหน่ายบัตร</text>
+    ${[[120, 200, '#7a3a3a'], [360, 240, '#3a4a6a'], [1420, 210, '#5a6a3a'], [1660, 240, '#6a3a5a']].map(([x, y, c]) => `${R(x, y, 180, 270, c, 'rx="4"')}${R(x + 20, y + 30, 140, 140, '#000', 'opacity=".25"')}${R(x + 20, y + 190, 140, 20, '#e8d8b0', 'opacity=".6"')}${R(x + 20, y + 225, 100, 14, '#e8d8b0', 'opacity=".4"')}`).join('')}
+    ${grad('fl', [[0, '#5a2a24'], [1, '#2a1410']])}${R(-96, 860, LW, 340, 'url(#fl)')}${R(-96, 860, LW, 10, '#7a4a3a')}
+    ${R(956, -54, 8, 110, '#2a2a2a')}<circle cx="960" cy="70" r="22" fill="#fff2c0"/>`;
+  return {
+    layers: [{ id: 'back', depth: 0.7, svg: FONT() + back }, 'ACTORS'],
+    tint: { color: '#1a0e0a', op: 0.25 }, lights: [{ id: 'lamp', x: 960, y: 80, r: 620, color: '#ffd890', op: 0.4, flicker: 0.07 }, { x: 960, y: 430, r: 300, color: '#ffcf7a', op: 0.2 }],
+    fx: { dust: 30 }, shadows: true,
+  };
+}
+const seatRow = (y, w, color, n, x0 = -60, gap = 150) => Array.from({ length: n }, (_, i) => `${R(x0 + i * gap, y, w, 120, color, 'rx="18"')}${R(x0 + i * gap, y + 90, w, 40, '#000', 'opacity=".25" rx="10"')}`).join('');
+function cinemaHall({ mode = 'lit' } = {}) { // audience seen from the screen: rows of red seats, projector window at the back
+  const dark = mode !== 'lit', red = mode === 'red';
+  const beam = dark ? `<path d="M960,170 L-200,1134 L2120,1134 Z" fill="${red ? '#ff3a2a' : '#cfe0ff'}" opacity="${red ? 0.16 : 0.1}"/>` : '';
+  const back = `${R(-96, -54, LW, 1200, dark ? '#140c0c' : '#4a2a26')}${Array.from({ length: 14 }, (_, i) => R(-96 + i * 160, -54, 70, 700, dark ? '#100808' : '#3e2220'))}
+    ${R(900, 130, 120, 80, red ? '#ff5a4a' : dark ? '#e8f0ff' : '#5a4a3a', 'rx="6"')}${R(900, 130, 120, 80, 'none', 'stroke="#1a1010" stroke-width="10" rx="6"')}
+    ${[40, 1840].map((x) => `${R(x, 380, 46, 40, '#2a8a4a', 'rx="4"')}`).join('')}
+    ${seatRow(360, 120, dark ? '#3a1414' : '#8a2a2a', 14)}${seatRow(450, 130, dark ? '#401616' : '#962e2e', 14, -40, 150)}${seatRow(560, 140, dark ? '#461818' : '#a03232', 13, -80, 160)}${beam}`;
+  const front = `${seatRow(860, 170, dark ? '#4a1a1a' : '#a83434', 11, -100, 190)}${R(-96, 980, LW, 220, dark ? '#0e0808' : '#2a1414')}`;
+  return {
+    layers: [{ id: 'back', depth: 0.75, svg: back }, 'ACTORS', { id: 'front', depth: 1.05, svg: front }],
+    tint: red ? { color: '#3a0808', op: 0.4 } : dark ? { color: '#0a0a18', op: 0.45 } : { color: '#2a1410', op: 0.12 },
+    lights: dark ? [{ id: 'lamp', x: 960, y: 600, r: 900, color: red ? '#ff4a3a' : '#cfe0ff', op: red ? 0.25 : 0.18, flicker: 0.08 }] : [{ x: 960, y: 200, r: 1200, color: '#ffd8a0', op: 0.25 }],
+    fx: { dust: 40 }, shadows: !dark,
+  };
+}
+function cinemaScreen({ film = 'normal' } = {}) { // the big screen between red curtains, seen over the front row heads
+  const img = film === 'static' ? `${R(260, 120, 1400, 680, '#8a8a8a')}${blobs(341, 160, [260, 1660], [120, 800], [4, 10], '#e8e8e8')}${blobs(342, 120, [260, 1660], [120, 800], [4, 10], '#2a2a2a')}`
+    : film === 'self' ? `${R(260, 120, 1400, 680, '#2a2a30')}${seatRow(520, 150, '#4a2a2a', 8, 300, 170)}<g fill="#0a0a0c"><circle cx="1120" cy="470" r="44"/><path d="M1060,620 C1060,540 1080,510 1120,510 C1160,510 1180,540 1180,620 Z"/></g>${R(260, 120, 1400, 680, '#fff', 'opacity=".06"')}`
+    : film === 'off' ? R(260, 120, 1400, 680, '#0c0c10')
+    : `${grad('fs', [[0, '#c8b890'], [1, '#8a7a5a']])}${R(260, 120, 1400, 680, 'url(#fs)')}${R(260, 600, 1400, 200, '#6a5a3a')}<g fill="#3a2a1a" opacity=".8"><circle cx="760" cy="460" r="40"/><path d="M710,620 C710,540 730,500 760,500 C790,500 810,540 810,620 Z"/><circle cx="1160" cy="470" r="38"/><path d="M1110,620 C1110,540 1130,505 1160,505 C1190,505 1210,540 1210,620 Z"/></g>`;
+  const back = `${R(-96, -54, LW, 1200, '#0c0808')}${img}<g opacity=".18">${Array.from({ length: 8 }, (_, i) => `<path d="M${300 + i * 170},120 L${310 + i * 170},800" stroke="#fff" stroke-width="2"/>`).join('')}</g>
+    ${['M-96,-54 L300,-54 Q240,400 300,860 L-96,860 Z', 'M2016,-54 L1620,-54 Q1680,400 1620,860 L2016,860 Z'].map((d) => `<path d="${d}" fill="#7a1a1a"/>`).join('')}
+    ${Array.from({ length: 8 }, (_, i) => `<path d="M${-60 + i * 45},-54 L${-60 + i * 45},860" stroke="#4a0e0e" stroke-width="8" opacity=".5"/><path d="M${1660 + i * 45},-54 L${1660 + i * 45},860" stroke="#4a0e0e" stroke-width="8" opacity=".5"/>`).join('')}
+    ${R(-96, -54, LW, 90, '#5a1212')}`;
+  const heads = `<g fill="#050405">${[160, 420, 700, 1240, 1520, 1780].map((x, i) => `<circle cx="${x}" cy="${960 + (i % 2) * 20}" r="70"/>${R(x - 110, 1000 + (i % 2) * 20, 220, 200, '#050405', 'rx="60"')}`).join('')}</g>`;
+  return {
+    layers: [{ id: 'back', depth: 0.7, svg: back }, 'ACTORS', { id: 'front', depth: 1.05, svg: heads }],
+    tint: { color: '#0a0a18', op: 0.25 }, lights: film === 'off' ? [] : [{ id: 'lamp', x: 960, y: 460, r: 900, color: film === 'self' ? '#a0b0ff' : '#fff0d0', op: 0.22, flicker: 0.1 }],
+    fx: { dust: 35 }, shadows: false,
+  };
+}
+function exitDoor() { // side corridor with a glowing green exit sign and a heavy door
+  const back = `${R(-96, -54, LW, 1200, '#16100e')}${R(700, 200, 520, 680, '#2a1e18', 'rx="6"')}${R(720, 220, 480, 660, '#3a2a20')}${R(1130, 520, 40, 20, '#c8a060', 'rx="6"')}
+    ${R(810, 90, 300, 90, '#1a8a4a', 'rx="8"')}<text x="960" y="152" font-family="Kanit" font-weight="700" font-size="52" fill="#e8ffe8" text-anchor="middle">ทางออก</text>
+    ${R(-96, 880, LW, 320, '#0e0a08')}<path d="M720,880 L1200,880 L1500,1134 L420,1134 Z" fill="#1a8a4a" opacity=".12"/>`;
+  return {
+    layers: [{ id: 'back', depth: 0.75, svg: FONT() + back }, 'ACTORS'],
+    tint: { color: '#06100a', op: 0.3 }, lights: [{ id: 'lamp', x: 960, y: 140, r: 700, color: '#4aff8a', op: 0.3, flicker: 0.05 }],
+    fx: { dust: 20, fog: 0.15 }, shadows: false,
+  };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -1184,4 +1266,16 @@ export const LOCATIONS = {
   carriage_dawn: () => carriage({ mode: 'dawn' }),
   train_window: () => trainWindow(),
   train_window_who: () => trainWindow({ who: true }),
+  cinema_front: () => cinemaFront(),
+  cinema_gone: () => cinemaFront({ time: 'day', gone: true }),
+  cinema_gone_night: () => cinemaFront({ gone: true }),
+  lobby: () => cinemaLobby(),
+  hall: () => cinemaHall(),
+  hall_dark: () => cinemaHall({ mode: 'dark' }),
+  hall_red: () => cinemaHall({ mode: 'red' }),
+  screen: () => cinemaScreen(),
+  screen_static: () => cinemaScreen({ film: 'static' }),
+  screen_self: () => cinemaScreen({ film: 'self' }),
+  screen_off: () => cinemaScreen({ film: 'off' }),
+  exit_door: () => exitDoor(),
 };
