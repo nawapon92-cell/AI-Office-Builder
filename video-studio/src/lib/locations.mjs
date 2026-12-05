@@ -2511,6 +2511,40 @@ function mapEurasia({ phase = 1 } = {}) { // Eurasia 10E–135E, 60N–17N with 
   return { layers: [{ id: 'sea', depth: 0.98, svg: sea }, { id: 'land', depth: 1.0, svg: land }, 'ACTORS'], tint: { color: '#5a3a20', op: 0.08 }, lights: [{ x: 960, y: 540, r: 1100, color: '#fff0d0', op: 0.12 }], fx: { dust: 15 }, shadows: false };
 }
 
+
+// ---- EP40 Koh Nu Koh Maew kit ----
+function songkhla({ mode = 'bay' } = {}) { // bay (beach + rat & cat islands + hill) / dusk / today (statues) / deck (on a junk at sea) / swim (night sea, no ship)
+  const dusk = mode === 'dusk', today = mode === 'today', deck = mode === 'deck', swim = mode === 'swim';
+  const night = swim;
+  const skyC = night ? [[0, '#0e1430'], [1, '#2a3a5a']] : dusk ? [[0, '#3a2a5a'], [0.6, '#d0705a'], [1, '#f2b070']] : [[0, '#4a9ad8'], [1, '#dcecf2']];
+  const seaC = night ? [[0, '#1a2a48'], [1, '#0a1428']] : dusk ? [[0, '#c08070'], [1, '#3a4a6a']] : [[0, '#5ab0c8'], [1, '#2a7aa0']];
+  const isl = (x, y, k, cat) => cat
+    ? `<g transform="translate(${x},${y}) scale(${k})"><path d="M-260,0 C-240,-60 -160,-120 -60,-130 L-40,-170 L-10,-128 L30,-128 L60,-168 L70,-120 C160,-100 240,-50 270,0 Z" fill="${night ? '#1a2a24' : '#3a6a3a'}"/><path d="M-200,-10 C-120,-60 0,-80 120,-40" stroke="${night ? '#24342c' : '#4a8a4a'}" stroke-width="20" fill="none" opacity=".6"/></g>`
+    : `<g transform="translate(${x},${y}) scale(${k})"><path d="M-200,0 C-190,-40 -100,-80 40,-80 C100,-80 140,-60 160,-40 L190,-30 C200,-20 200,-6 196,0 Z" fill="${night ? '#1a2a24' : '#4a7a3a'}"/><path d="M-200,-4 C-250,-10 -290,10 -320,0" stroke="${night ? '#1a2a24' : '#4a7a3a'}" stroke-width="10" fill="none"/></g>`;
+  const far = `${grad('sky', skyC)}${FULL('url(#sky)')}${night ? Array.from({ length: 60 }, (_, i) => `<circle cx="${(i * 197) % 2100 - 90}" cy="${(i * 89) % 480}" r="${1 + (i % 3)}" fill="#fff" opacity=".7"/>`).join('') + '<circle cx="1600" cy="160" r="60" fill="#f2ecd0"/>' : ''}
+    ${grad('sea', seaC)}${R(-96, 560, LW, 700, 'url(#sea)')}
+    ${deck || swim ? '' : `${isl(1300, 590, 0.9, true)}${isl(620, 600, 0.75, false)}`}
+    ${swim ? `${isl(1500, 590, 0.55, true)}${isl(760, 596, 0.4, false)}` : ''}
+    ${Array.from({ length: 18 }, (_, i) => `<path d="M${-60 + (i % 6) * 360 + (i % 2) * 120},${640 + Math.floor(i / 6) * 120} q50,-14 100,0" stroke="${night ? '#6a7aa0' : '#e8f4f4'}" stroke-width="5" fill="none" opacity=".45"/>`).join('')}`;
+  let mid = '';
+  if (deck) {
+    mid = `<path d="M1500,900 L1500,40" stroke="#3a2414" stroke-width="22"/><path d="M1500,120 L1880,170 L1890,760 L1500,740 Z" fill="#c96a3a" stroke="#5a2a14" stroke-width="6"/>${Array.from({ length: 6 }, (_, i) => `<path d="M1500,${210 + i * 90} L1888,${250 + i * 86}" stroke="#5a2a14" stroke-width="5"/>`).join('')}
+      ${grad('dk', [[0, '#8a5a30'], [1, '#5a3a1c']])}<path d="M-96,820 L2016,820 L2016,1200 L-96,1200 Z" fill="url(#dk)"/>${Array.from({ length: 9 }, (_, i) => R(-96, 860 + i * 40, LW, 4, '#4a2a14')).join('')}
+      ${R(-96, 780, LW, 40, '#6a4424')}${Array.from({ length: 12 }, (_, i) => R(-60 + i * 180, 700, 16, 90, '#6a4424')).join('')}${R(-96, 690, LW, 18, '#6a4424')}
+      <g transform="translate(260,860)">${R(-90, -150, 180, 150, '#9a6a3a')}${R(-90, -150, 180, 20, '#7a4a24')}${R(60, -220, 140, 220, '#b8865a')}</g>`;
+  } else if (!swim) {
+    mid = `${grad('sand', dusk ? [[0, '#d8b890'], [1, '#b89870']] : [[0, '#fbf4e4'], [1, '#e8dcc0']])}<path d="M-96,860 C400,820 900,850 1300,830 C1600,820 1800,840 2016,830 L2016,1200 L-96,1200 Z" fill="url(#sand)"/>
+      <path d="M-96,860 C400,820 900,850 1300,830 C1600,820 1800,840 2016,830" stroke="#fff" stroke-width="8" fill="none" opacity=".7"/>
+      ${[0, 2, 4].map((i) => `<path d="M${80 + i * 420},${1000 + (i % 2) * 60} q30,-180 -10,-360" stroke="#7a5a3a" stroke-width="14" fill="none"/><path d="M${70 + i * 420},${640 + (i % 2) * 60} q-90,10 -130,70 M${70 + i * 420},${640 + (i % 2) * 60} q90,10 130,70 M${70 + i * 420},${640 + (i % 2) * 60} q-50,-40 -110,-30 M${70 + i * 420},${640 + (i % 2) * 60} q50,-40 110,-30" stroke="#2a6a3a" stroke-width="20" fill="none" stroke-linecap="round"/>`).join('')}
+      ${today ? `<g transform="translate(1560,920) scale(1.7)">${R(-120, -30, 240, 40, '#c8c0b0')}<path d="M-80,-30 C-90,-120 -40,-170 0,-170 L-6,-210 L20,-180 L44,-208 L44,-160 C70,-130 60,-60 50,-30 Z" fill="#d8d4cc" stroke="#8a8478" stroke-width="5"/></g><g transform="translate(1230,920) scale(1.7)">${R(-80, -24, 160, 34, '#c8c0b0')}<path d="M-60,-24 C-60,-70 -10,-90 30,-80 L60,-60 C40,-40 20,-30 0,-24 Z" fill="#d8d4cc" stroke="#8a8478" stroke-width="5"/></g>` : ''}`;
+  }
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'mid', depth: 0.8, svg: mid }, 'ACTORS'],
+    tint: night ? { color: '#0a1a40', op: 0.2 } : dusk ? { color: '#4a2030', op: 0.14 } : { color: '#f0e0c0', op: 0.04 },
+    lights: [{ x: 1600, y: night ? 160 : dusk ? 450 : 150, r: 900, color: night ? '#c8d8ff' : dusk ? '#ffb060' : '#fff0d0', op: night ? 0.16 : 0.22 }], fx: { dust: 20 }, shadows: !swim,
+  };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -2822,4 +2856,9 @@ export const LOCATIONS = {
   eurasia_1: () => mapEurasia({ phase: 1 }),
   eurasia_2: () => mapEurasia({ phase: 2 }),
   eurasia_3: () => mapEurasia({ phase: 3 }),
+  sk_bay: () => songkhla(),
+  sk_bay_dusk: () => songkhla({ mode: 'dusk' }),
+  sk_bay_today: () => songkhla({ mode: 'today' }),
+  sk_deck: () => songkhla({ mode: 'deck' }),
+  sk_swim: () => songkhla({ mode: 'swim' }),
 };

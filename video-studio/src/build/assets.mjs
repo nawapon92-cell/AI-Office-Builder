@@ -108,6 +108,37 @@ export function propSvg(p) {
         <path d="M28,-92 l4,-16 l8,14 Z" fill="#fbfaf6" stroke="#c8c4b8" stroke-width="2"/><circle cx="42" cy="-76" r="4" fill="#c83a4a"/><circle cx="54" cy="-70" r="3" fill="#e8a8a8"/>
         <circle cx="26" cy="-52" r="7" fill="#e0b13a" stroke="#8a6a1a" stroke-width="2"/><path d="M0,-4 l6,-14 M24,-4 l4,-14" stroke="#c8c4b8" stroke-width="5" stroke-linecap="round"/>
       </svg>`;
+    case 'kitty': // cute ginger cat standing, facing right, feet at y=0
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="360" viewBox="-100 -170 200 180">
+        <path d="M-60,-40 C-100,-50 -100,-110 -80,-120" stroke="${p.color || '#e08a3a'}" stroke-width="14" fill="none" stroke-linecap="round"/>
+        <ellipse cx="-10" cy="-40" rx="56" ry="34" fill="${p.color || '#e08a3a'}" stroke="#7a4a1a" stroke-width="4"/>
+        <path d="M-50,-10 l0,10 M-24,-10 l0,10 M10,-10 l0,10 M34,-10 l0,10" stroke="#7a4a1a" stroke-width="12" stroke-linecap="round"/>
+        <circle cx="44" cy="-86" r="40" fill="${p.color || '#e08a3a'}" stroke="#7a4a1a" stroke-width="4"/>
+        <path d="M14,-112 L18,-150 L40,-122 Z M56,-122 L78,-148 L78,-108 Z" fill="${p.color || '#e08a3a'}" stroke="#7a4a1a" stroke-width="4" stroke-linejoin="round"/>
+        <circle cx="34" cy="-90" r="6" fill="#2a1a10"/><circle cx="62" cy="-90" r="6" fill="#2a1a10"/><circle cx="36" cy="-92" r="2" fill="#fff"/><circle cx="64" cy="-92" r="2" fill="#fff"/>
+        <path d="M46,-76 l6,0 l-3,5 Z" fill="#e87a8a"/><path d="M30,-74 l-30,-4 M30,-70 l-30,4 M66,-74 l30,-4 M66,-70 l30,4" stroke="#7a4a1a" stroke-width="2"/>
+        <path d="M-40,-66 l10,20 M-20,-72 l8,22 M0,-72 l4,20" stroke="#b8602a" stroke-width="6" stroke-linecap="round"/></svg>`;
+    case 'dog': // friendly brown dog standing, facing right, feet at y=0
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="400" viewBox="-120 -190 240 200">
+        <path d="M-80,-70 C-110,-90 -110,-120 -96,-130" stroke="${p.color || '#a8743a'}" stroke-width="16" fill="none" stroke-linecap="round"/>
+        <ellipse cx="-14" cy="-56" rx="74" ry="40" fill="${p.color || '#a8743a'}" stroke="#4a2a10" stroke-width="4"/>
+        <path d="M-66,-24 l0,22 M-36,-24 l0,22 M20,-24 l0,22 M46,-24 l0,22" stroke="#4a2a10" stroke-width="16" stroke-linecap="round"/>
+        <ellipse cx="58" cy="-112" rx="42" ry="38" fill="${p.color || '#a8743a'}" stroke="#4a2a10" stroke-width="4"/><ellipse cx="96" cy="-100" rx="24" ry="18" fill="#e8d0a8" stroke="#4a2a10" stroke-width="4"/>
+        <ellipse cx="22" cy="-112" rx="14" ry="30" fill="#6a4020" transform="rotate(20 22 -112)"/><circle cx="110" cy="-108" r="8" fill="#1a1010"/>
+        <circle cx="66" cy="-122" r="6" fill="#1a1010"/><circle cx="68" cy="-124" r="2" fill="#fff"/><path d="M96,-88 q8,10 0,16" stroke="#c84a4a" stroke-width="6" fill="none"/></svg>`;
+    case 'rat': // small gray rat, facing right, feet at y=0; p.orb puts a glowing crystal in its mouth
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="220" viewBox="-80 -80 180 110">
+        <path d="M-40,-14 C-70,-14 -76,10 -60,20" stroke="#c8a0a0" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="0" cy="-22" rx="42" ry="24" fill="${p.color || '#8a8a92'}" stroke="#3a3a42" stroke-width="3"/>
+        <path d="M36,-34 C50,-46 66,-30 72,-20 C60,-14 44,-12 36,-16 Z" fill="${p.color || '#8a8a92'}" stroke="#3a3a42" stroke-width="3"/>
+        <circle cx="34" cy="-46" r="12" fill="#c8a0a8" stroke="#3a3a42" stroke-width="3"/><circle cx="52" cy="-32" r="4" fill="#1a1a1a"/><circle cx="72" cy="-22" r="4" fill="#e87a8a"/>
+        <path d="M-20,-2 l0,6 M16,-2 l0,6" stroke="#3a3a42" stroke-width="6" stroke-linecap="round"/>
+        ${p.orb ? '<circle cx="78" cy="-16" r="13" fill="#e8f8ff" stroke="#7ac8e8" stroke-width="3"/><circle cx="74" cy="-20" r="4" fill="#fff"/>' : ''}</svg>`;
+    case 'orb': // glowing magic crystal ball on a small stand, base at y=0
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="280" viewBox="-60 -140 120 140">
+        <defs><radialGradient id="og" cx=".4" cy=".35"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#bfe8ff"/><stop offset="1" stop-color="#5ab0e0"/></radialGradient></defs>
+        <circle cx="0" cy="-130" r="0" fill="none"/>${p.stand === false ? '' : '<path d="M-36,0 L36,0 L24,-24 L-24,-24 Z" fill="#b8862e" stroke="#5a3a14" stroke-width="4"/>'}
+        <circle cx="0" cy="-70" r="46" fill="url(#og)" stroke="#3a8ac0" stroke-width="4"/><circle cx="-16" cy="-86" r="10" fill="#fff" opacity=".9"/></svg>`;
     case 'elephant': { // war elephant facing right, feet baseline y=0; rider sits at local (90,-220)
       const g = p.gray || '#85818e', d = '#615d6a', cap = p.color || '#b8282a', gold = '#e0b13a';
       return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="860" viewBox="-320 -420 640 430">
