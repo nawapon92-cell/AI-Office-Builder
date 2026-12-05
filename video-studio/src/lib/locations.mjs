@@ -1804,6 +1804,72 @@ function italyPlain({ mode = 'winter' } = {}) { // north Italian river valley: w
   };
 }
 
+
+// ---- EP25 Thai ghosts kit: each ghost is an overlay layer on an existing night scene ----
+const glowC = (x, y, r, c, op = 0.45) => `<g filter="url(#b24)"><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="${op}"/></g>`;
+const ghostFace = (x, y, k = 1, o = {}) => { // pale chibi-ghost face with hollow eyes
+  const sk = o.skin || '#e8e6de';
+  return `<ellipse cx="${x}" cy="${y}" rx="${78 * k}" ry="${88 * k}" fill="${sk}"/>
+    <ellipse cx="${x - 28 * k}" cy="${y + 4 * k}" rx="${13 * k}" ry="${17 * k}" fill="#1a1414"/><ellipse cx="${x + 28 * k}" cy="${y + 4 * k}" rx="${13 * k}" ry="${17 * k}" fill="#1a1414"/>
+    <circle cx="${x - 24 * k}" cy="${y - 2 * k}" r="${4 * k}" fill="${o.eye || '#fff'}"/><circle cx="${x + 32 * k}" cy="${y - 2 * k}" r="${4 * k}" fill="${o.eye || '#fff'}"/>
+    ${o.mouth === 'pin' ? `<circle cx="${x}" cy="${y + 44 * k}" r="${3 * k}" fill="#1a1414"/>` : `<path d="M${x - 12 * k},${y + 44 * k} Q${x},${y + 52 * k} ${x + 12 * k},${y + 44 * k}" stroke="${o.lip || '#a8282a'}" stroke-width="${6 * k}" fill="none" stroke-linecap="round"/>`}
+    <ellipse cx="${x - 46 * k}" cy="${y + 30 * k}" rx="${12 * k}" ry="${6 * k}" fill="#b8a8c0" opacity=".35"/><ellipse cx="${x + 46 * k}" cy="${y + 30 * k}" rx="${12 * k}" ry="${6 * k}" fill="#b8a8c0" opacity=".35"/>`;
+};
+const longHair = (x, y, k, len, c = '#120e10') => `<path d="M${x - 88 * k},${y + 10 * k} C${x - 100 * k},${y - 90 * k} ${x + 100 * k},${y - 90 * k} ${x + 88 * k},${y + 10 * k} L${x + 84 * k},${y + len * k} C${x + 60 * k},${y + (len - 20) * k} ${x + 50 * k},${y + (len + 10) * k} ${x + 30 * k},${y + len * k} L${x + 56 * k},${y - 20 * k} C${x + 20 * k},${y - 50 * k} ${x - 20 * k},${y - 50 * k} ${x - 56 * k},${y - 20 * k} L${x - 30 * k},${y + len * k} C${x - 50 * k},${y + (len + 10) * k} ${x - 60 * k},${y + (len - 20) * k} ${x - 84 * k},${y + len * k} Z" fill="${c}"/>`;
+const GHOSTS = {
+  krasue: (x = 1300, y = 420) => `${glowC(x, y + 120, 260, '#9aff7a', 0.4)}
+    ${[-34, -12, 12, 34].map((d, i) => `<path d="M${x + d},${y + 80} C${x + d - 20},${y + 160} ${x + d + 24},${y + 230} ${x + d - 10},${y + 320 + i * 20}" stroke="#c8ff9a" stroke-width="12" fill="none" stroke-linecap="round" opacity=".85"/>`).join('')}
+    <g filter="url(#b6)" opacity=".7">${[-34, 34].map((d) => `<path d="M${x + d},${y + 80} C${x + d - 20},${y + 160} ${x + d + 24},${y + 230} ${x + d - 10},${y + 330}" stroke="#eaffd0" stroke-width="18" fill="none"/>`).join('')}</g>
+    ${longHair(x, y, 1, 90)}${ghostFace(x, y)}`,
+  krahang: (x = 1250, y = 380) => `${glowC(x, y + 60, 220, '#ffd08a', 0.25)}
+    <path d="M${x - 300},${y + 260} L${x + 260},${y + 120}" stroke="#8a6a3a" stroke-width="22" stroke-linecap="round"/>
+    ${[-1, 1].map((sd) => `<g transform="translate(${x + sd * 200},${y + 40}) rotate(${sd * -14})"><ellipse rx="150" ry="120" fill="#c8a060" stroke="#7a5a2a" stroke-width="8"/>${Array.from({ length: 9 }, (_, i) => `<path d="M${-140 + i * 35},-100 L${-140 + i * 35},100" stroke="#a8803a" stroke-width="4" opacity=".6"/><path d="M-140,${-100 + i * 25} L140,${-100 + i * 25}" stroke="#a8803a" stroke-width="4" opacity=".6"/>`).join('')}</g>`).join('')}
+    <path d="M${x - 50},${y + 60} L${x + 50},${y + 60} L${x + 44},${y + 190} L${x - 44},${y + 190} Z" fill="#6a4a3a"/><path d="M${x - 50},${y + 150} L${x + 50},${y + 150} L${x + 40},${y + 200} L${x - 40},${y + 200} Z" fill="#a8282a"/>
+    ${[-1, 1].map((sd) => `<path d="M${x + sd * 40},${y + 80} L${x + sd * 110},${y + 50}" stroke="#a87a5a" stroke-width="22" stroke-linecap="round"/>`).join('')}
+    <path d="M${x - 30},${y + 196} L${x - 40},${y + 270} M${x + 30},${y + 196} L${x + 40},${y + 270}" stroke="#a87a5a" stroke-width="22" stroke-linecap="round"/>
+    <circle cx="${x}" cy="${y - 10}" r="80" fill="#a87a5a"/><path d="M${x - 80},${y - 20} C${x - 80},${y - 110} ${x + 80},${y - 110} ${x + 80},${y - 20} C${x + 40},${y - 60} ${x - 40},${y - 60} ${x - 80},${y - 20} Z" fill="#1a1414"/>
+    <ellipse cx="${x - 26}" cy="${y}" rx="11" ry="9" fill="#ffd84a"/><ellipse cx="${x + 26}" cy="${y}" rx="11" ry="9" fill="#ffd84a"/><path d="M${x - 16},${y + 38} L${x + 16},${y + 38}" stroke="#2a1a14" stroke-width="6" stroke-linecap="round"/>`,
+  pop: (x = 1380, y = 560) => `<g opacity=".95"><path d="M${x - 90},${y + 420} L${x - 70},${y + 80} Q${x},${y + 20} ${x + 70},${y + 80} L${x + 90},${y + 420} Z" fill="#0a0808"/><circle cx="${x}" cy="${y}" r="84" fill="#0a0808"/>
+    <path d="M${x - 90},${y - 10} C${x - 110},${y + 80} ${x - 100},${y + 160} ${x - 80},${y + 200} M${x + 90},${y - 10} C${x + 110},${y + 80} ${x + 100},${y + 160} ${x + 80},${y + 200}" stroke="#0a0808" stroke-width="30"/></g>
+    ${glowC(x - 26, y, 40, '#ff2a2a', 0.8)}${glowC(x + 26, y, 40, '#ff2a2a', 0.8)}<ellipse cx="${x - 26}" cy="${y}" rx="12" ry="8" fill="#ff5a4a"/><ellipse cx="${x + 26}" cy="${y}" rx="12" ry="8" fill="#ff5a4a"/>`,
+  phong: (x = 1300, y = 600) => `<g opacity=".9"><path d="M${x - 70},${y + 420} L${x - 56},${y + 80} Q${x},${y + 30} ${x + 56},${y + 80} L${x + 70},${y + 420} Z" fill="#0c0a0a"/><circle cx="${x}" cy="${y}" r="70" fill="#0c0a0a"/></g>
+    ${glowC(x + 70, y + 10, 160, '#ffd06a', 0.6)}<circle cx="${x + 70}" cy="${y + 10}" r="22" fill="#fff4c8"/><circle cx="${x + 70}" cy="${y + 10}" r="40" fill="#ffd06a" opacity=".5"/>`,
+  takhian: (x = 1380, y = 520) => `${glowC(x, y + 200, 280, '#9adcff', 0.25)}<g opacity=".88">
+    <path d="M${x - 80},${y + 520} L${x - 60},${y + 110} Q${x},${y + 80} ${x + 60},${y + 110} L${x + 80},${y + 520} Z" fill="#3a7a5a"/><path d="M${x - 62},${y + 130} L${x + 62},${y + 200} L${x + 60},${y + 230} L${x - 64},${y + 160} Z" fill="#d9a531"/>
+    <path d="M${x - 60},${y + 260} L${x + 60},${y + 260}" stroke="#d9a531" stroke-width="10"/>
+    ${longHair(x, y, 0.9, 170)}${ghostFace(x, y, 0.9, { skin: '#eef0ea' })}</g>`,
+  phrai: (x = 1200, y = 600) => `${glowC(x, y + 160, 260, '#7ac8ff', 0.35)}<g opacity=".85">
+    <path d="M${x - 80},${y + 260} L${x - 64},${y + 110} Q${x},${y + 80} ${x + 64},${y + 110} L${x + 80},${y + 260} Z" fill="#c8d8e0"/>
+    <path d="M${x - 64},${y + 120} C${x - 130},${y + 60} ${x - 160},${y + 40} ${x - 170},${y + 10}" stroke="#d8e4e8" stroke-width="24" stroke-linecap="round" fill="none"/>
+    ${longHair(x, y, 0.95, 200, '#0e1418')}${ghostFace(x, y, 0.95, { skin: '#dce8ec', lip: '#5a7a8a' })}</g>
+    ${[0, 1, 2].map((i) => `<ellipse cx="${x}" cy="${y + 262}" rx="${130 + i * 70}" ry="${20 + i * 10}" fill="none" stroke="#c8e8f4" stroke-width="5" opacity="${0.7 - i * 0.2}"/>`).join('')}`,
+  kongkoi: (x = 1300, y = 820) => `<g transform="translate(${x},${y})">
+    <path d="M0,40 L-6,200 M-6,200 L-40,210" stroke="#5a3a24" stroke-width="22" stroke-linecap="round"/>
+    <path d="M-110,40 C-130,-80 -60,-150 0,-150 C60,-150 130,-80 110,40 C80,70 -80,70 -110,40 Z" fill="#6a4a2a"/>${Array.from({ length: 16 }, (_, i) => `<path d="M${-110 + i * 14},${44 + (i % 2) * 8} l6,22" stroke="#6a4a2a" stroke-width="8" stroke-linecap="round"/>`).join('')}
+    <circle cx="-36" cy="-60" r="30" fill="#ffe07a"/><circle cx="36" cy="-60" r="30" fill="#ffe07a"/><circle cx="-32" cy="-58" r="12" fill="#1a1414"/><circle cx="40" cy="-58" r="12" fill="#1a1414"/>
+    <path d="M-20,0 Q0,16 20,0" stroke="#2a1a10" stroke-width="6" fill="none"/>${[-1, 1].map((sd) => `<path d="M${sd * 100},-20 C${sd * 150},10 ${sd * 160},50 ${sd * 140},80" stroke="#6a4a2a" stroke-width="18" fill="none" stroke-linecap="round"/>`).join('')}</g>`,
+  pret: (x = 1400, y = 150) => `${glowC(x, y + 300, 300, '#b8c8d8', 0.2)}<g opacity=".9">
+    <path d="M${x - 40},1090 L${x - 26},${y + 80} Q${x},${y + 60} ${x + 26},${y + 80} L${x + 40},1090 Z" fill="#8a8a94"/>
+    <path d="M${x - 26},${y + 140} C${x - 70},${y + 300} ${x - 80},${y + 460} ${x - 70},${y + 620} M${x + 26},${y + 140} C${x + 70},${y + 300} ${x + 80},${y + 460} ${x + 70},${y + 620}" stroke="#8a8a94" stroke-width="16" fill="none" stroke-linecap="round"/>
+    ${Array.from({ length: 6 }, (_, i) => `<path d="M${x - 24},${y + 160 + i * 20} L${x + 24},${y + 160 + i * 20}" stroke="#6a6a74" stroke-width="4"/>`).join('')}
+    <ellipse cx="${x}" cy="${y}" rx="56" ry="66" fill="#9a9aa4"/><path d="M${x - 50},${y - 30} C${x - 40},${y - 80} ${x + 40},${y - 80} ${x + 50},${y - 30}" stroke="#4a4a54" stroke-width="10" fill="none"/>
+    <ellipse cx="${x - 20}" cy="${y + 2}" rx="9" ry="12" fill="#1a1a20"/><ellipse cx="${x + 20}" cy="${y + 2}" rx="9" ry="12" fill="#1a1a20"/><circle cx="${x}" cy="${y + 34}" r="3" fill="#1a1a20"/>
+    <path d="M${x - 30},${y - 16} L${x - 10},${y - 10} M${x + 30},${y - 16} L${x + 10},${y - 10}" stroke="#3a3a44" stroke-width="4"/></g>`,
+  shrine: (x = 1400, y = 1060) => `${R(x - 16, y - 380, 32, 380, '#8a6a4a')}${R(x - 150, y - 400, 300, 24, '#a8805a')}
+    ${R(x - 120, y - 600, 240, 200, '#c89a5a')}<path d="M${x - 170},${y - 590} L${x},${y - 720} L${x + 170},${y - 590} Z" fill="#a8402a"/><path d="M${x - 170},${y - 590} L${x},${y - 720} L${x + 170},${y - 590}" stroke="#d9a531" stroke-width="8" fill="none"/>
+    ${R(x - 60, y - 560, 120, 140, '#5a3a24')}<circle cx="${x - 24}" cy="${y - 480}" r="16" fill="#e8d8c0"/><circle cx="${x + 24}" cy="${y - 480}" r="16" fill="#e8d8c0"/>${R(x - 36, y - 466, 24, 30, '#e8e0d0')}${R(x + 12, y - 466, 24, 30, '#e8e0d0')}
+    ${[-1, 1].map((sd) => `<path d="M${x + sd * 110},${y - 590} C${x + sd * 120},${y - 520} ${x + sd * 110},${y - 470} ${x + sd * 100},${y - 430}" stroke="#f2e8c8" stroke-width="12" stroke-dasharray="4 10" stroke-linecap="round" fill="none"/>`).join('')}
+    ${R(x - 130, y - 440, 26, 40, '#c8282a', 'rx="6"')}${R(x + 104, y - 440, 26, 40, '#c8282a', 'rx="6"')}${[-50, 0, 50].map((d) => `<path d="M${x + d},${y - 400} L${x + d},${y - 450}" stroke="#a8282a" stroke-width="4"/><circle cx="${x + d}" cy="${y - 452}" r="4" fill="#ffb060"/>`).join('')}`,
+};
+function ghostOver(baseKey, ghost, { gx, gy, light = null, tint = null, k = 1, ax = 1300, ay = 600 } = {}) {
+  const b = LOCATIONS[baseKey]();
+  const i = b.layers.indexOf('ACTORS');
+  const raw = GHOSTS[ghost](gx, gy);
+  const svg = k === 1 ? raw : `<g transform="translate(${ax},${ay}) scale(${k}) translate(${-ax},${-ay})">${raw}</g>`;
+  const layers = [...b.layers.slice(0, i), { id: 'ghost', depth: 0.8, svg }, ...b.layers.slice(i)];
+  return { ...b, layers, lights: [...(b.lights || []), ...(light ? [light] : [])], tint: tint || b.tint };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -2000,4 +2066,14 @@ export const LOCATIONS = {
   italy_winter: () => italyPlain({ mode: 'winter' }),
   italy_fog: () => italyPlain({ mode: 'fog' }),
   italy_summer: () => italyPlain({ mode: 'summer' }),
+  g_krasue: () => ghostOver('yard_night', 'krasue', { k: 1.35, ax: 1300, ay: 420, light: { x: 1300, y: 560, r: 600, color: '#9aff7a', op: 0.25, flicker: 0.2 } }),
+  g_krahang: () => ghostOver('yard_night', 'krahang', { light: { x: 1250, y: 420, r: 600, color: '#ffd08a', op: 0.15 } }),
+  g_pop: () => ghostOver('house_night', 'pop'),
+  g_phong: () => ghostOver('forest_dusk', 'phong', { light: { x: 1370, y: 610, r: 500, color: '#ffd06a', op: 0.35, flicker: 0.3 }, tint: { color: '#0a1428', op: 0.45 } }),
+  g_takhian: () => ghostOver('big_tree', 'takhian', { tint: { color: '#0a1428', op: 0.4 } }),
+  g_phrai: () => ghostOver('water', 'phrai', { light: { x: 1200, y: 700, r: 600, color: '#7ac8ff', op: 0.25 } }),
+  g_kongkoi: () => ghostOver('forest_dusk', 'kongkoi', { k: 1.4, ax: 1300, ay: 1000, tint: { color: '#0a1428', op: 0.4 } }),
+  g_pret: () => ghostOver('wat_night', 'pret', { light: { x: 1400, y: 400, r: 600, color: '#b8c8d8', op: 0.2 } }),
+  g_shrine: () => ghostOver('house_day', 'shrine', { gx: 1500, gy: 1060 }),
+  forest_night: () => { const b = LOCATIONS.forest_dusk(); return { ...b, tint: { color: '#0a1428', op: 0.45 } }; },
 };
