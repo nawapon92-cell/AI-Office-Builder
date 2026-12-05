@@ -1332,6 +1332,30 @@ function riverSurface({ extra = false } = {}) { // looking down at dark water: t
   };
 }
 
+// ---- EP16 temple kit ----
+const ubosot = (x, y, w, c = '#f2efe6', roof = '#b8402a', trim = '#e0b13a') => `${R(x - w / 2, y - 260, w, 260, c)}${R(x - w / 2 - 20, y - 20, w + 40, 30, '#d8d0c0')}
+  ${[0.2, 0.4, 0.6, 0.8].map((k) => R(x - w / 2 + w * k - 14, y - 220, 28, 150, '#5a3a20', 'rx="4"')).join('')}
+  <path d="M${x - w / 2 - 60},${y - 250} L${x - w * 0.18},${y - 470} L${x + w * 0.18},${y - 470} L${x + w / 2 + 60},${y - 250} Z" fill="${roof}"/>
+  <path d="M${x - w / 2 + 10},${y - 330} L${x - w * 0.12},${y - 560} L${x + w * 0.12},${y - 560} L${x + w / 2 - 10},${y - 330} Z" fill="${roof}" opacity=".9"/>
+  <path d="M${x - w / 2 - 60},${y - 250} L${x - w * 0.18},${y - 470} L${x + w * 0.18},${y - 470} L${x + w / 2 + 60},${y - 250}" stroke="${trim}" stroke-width="10" fill="none"/>
+  <path d="M${x - w * 0.12},${y - 560} q-20,-50 -50,-60 M${x + w * 0.12},${y - 560} q20,-50 50,-60" stroke="${trim}" stroke-width="12" fill="none" stroke-linecap="round"/>
+  <path d="M${x - w * 0.12},${y - 556} L${x},${y - 620} L${x + w * 0.12},${y - 556} Z" fill="${trim}" opacity=".85"/>`;
+function wat({ time = 'day' } = {}) { // a canal-side temple with an ordination hall, big bodhi tree and a small shrine
+  const night = time === 'night';
+  const far = `${grad('sky', night ? [[0, '#05070e'], [1, '#1a2232']] : [[0, '#8ab8d8'], [1, '#f0ecdc']])}${FULL('url(#sky)')}${night ? '<circle cx="1660" cy="150" r="46" fill="#f2ecd8" opacity=".9"/>' : ''}
+    ${blobs(391, 20, [-96, 700], [200, 420], [80, 140], night ? '#0e1a14' : '#4a7a4a')}${R(240, 380, 50, 400, night ? '#0e0a08' : '#5a3a24')}`;
+  const mid = `${ubosot(1180, 780, 620, night ? '#2a2a34' : '#f2efe6', night ? '#3a1a14' : '#b8402a', night ? '#6a5a30' : '#e0b13a')}
+    ${R(380, 600, 260, 180, night ? '#3a2a20' : '#c8a070')}<path d="M360,610 L510,520 L660,610 Z" fill="${night ? '#2a1a14' : '#8a3a2a'}"/>
+    ${['#d8285a', '#f2a020', '#2a8a7a', '#c83a8a', '#e85a3a'].map((c, i) => `<path d="M${400 + i * 46},620 l36,0 l-4,70 l-28,0 Z" fill="${c}" opacity="${night ? 0.5 : 0.9}"/>`).join('')}
+    ${grad('gr', night ? [[0, '#2a2a26'], [1, '#14140e']] : [[0, '#d8ccb0'], [1, '#b8a888']])}${R(-96, 780, LW, 420, 'url(#gr)')}`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'mid', depth: 0.7, svg: mid }, 'ACTORS'],
+    tint: night ? { color: '#0a1028', op: 0.25 } : { color: '#f0e0c8', op: 0.05 },
+    lights: night ? [{ id: 'lamp', x: 510, y: 650, r: 400, color: '#ffd890', op: 0.4, flicker: 0.08 }] : [{ x: 1500, y: 200, r: 1000, color: '#fff2d0', op: 0.25 }],
+    fx: { dust: night ? 20 : 15, fog: night ? 0.2 : 0 }, shadows: true,
+  };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -1458,4 +1482,6 @@ export const LOCATIONS = {
   ferry_chant: () => ferryDeck({ mode: 'chant' }),
   water: () => riverSurface(),
   water_extra: () => riverSurface({ extra: true }),
+  wat: () => wat(),
+  wat_night: () => wat({ time: 'night' }),
 };

@@ -17,6 +17,7 @@ const THUMB = {
   ep06: { loc: 'ayutthaya_fire', big: 'กรุงแตก!', sub: 'ล้อมเมือง 14 เดือน', tag: 'เสียกรุงศรีอยุธยาครั้งที่ 2', style: 'history' },
   ep07: { loc: 'battle_tree', big: 'ยุทธหัตถี!', sub: 'ชนช้างตัวต่อตัว', tag: 'ศึกหนองสาหร่าย ปี 2135', style: 'history' },
   ep08: { loc: 'lablae_dusk', big: 'ห้ามโกหก!', sub: 'แม้แต่ครั้งเดียว', tag: 'ตำนานเมืองลับแล', style: 'history' },
+  ep16: { loc: 'house_night', big: 'แม่นาค!', sub: 'ตำนานผีที่คนไทยรู้จักมากที่สุด', tag: 'เรื่องจริง หรือเรื่องเล่า?' },
   ep15: { loc: 'ferry', big: 'ห้ามนับคน!', sub: 'เรือข้ามฟากเที่ยวสุดท้าย คืนวันพระ', tag: 'กฎข้อที่ ๑ ของเรือข้ามฟาก' },
   ep14: { loc: 'cottage_dusk', big: 'หายไปเฉยๆ!', sub: 'ราชาผ้าไหมไทย จิม ทอมป์สัน', tag: 'ปี 1967 · ไม่เคยพบร่องรอยจนถึงวันนี้', style: 'history' },
   ep13: { loc: 'beach_dawn', big: 'ญี่ปุ่นบุกไทย!', sub: '8 ธันวาคม 2484', tag: 'สู้ได้ไม่กี่ชั่วโมง แล้วทำไมต้องหยุดยิง?', style: 'history' },
@@ -231,8 +232,20 @@ const ep15scene = () => {
   <rect x="-96" y="-54" width="2112" height="1188" fill="url(#v)"/>
 </svg>`;
 };
+const ep16scene = () => {
+  const C = (id, o) => chibi({ ...strip(CAST[id]), ...o }, 'sticker');
+  return `<img class="l" src="${b64(L.far)}"><img class="l" src="${b64(L.mid)}"><img class="l" src="${b64(L.ground)}">
+<svg class="l" viewBox="-96 -54 2112 1188" style="left:-96px;top:-54px">
+  <defs><radialGradient id="v" cx=".5" cy=".5" r=".75"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></radialGradient>
+  <filter id="gl"><feGaussianBlur stdDeviation="14"/></filter></defs>
+  <g opacity=".85"><g filter="url(#gl)" opacity=".6">${C('nak', { x: 1500, y: 1250, scale: 2.6, eyes: 'closed', mouth: 'smile' })}</g>${C('nak', { x: 1500, y: 1250, scale: 2.6, eyes: 'closed', mouth: 'smile' })}</g>
+  ${C('mak', { x: 900, y: 1220, scale: 1.7, eyes: 'wide', mouth: 'o', sweat: true })}
+  <rect x="-96" y="-54" width="2112" height="1188" fill="#0a1830" opacity=".3" style="mix-blend-mode:multiply"/>
+  <rect x="-96" y="-54" width="2112" height="1188" fill="url(#v)"/>
+</svg>`;
+};
 const HIST = THUMB.style === 'history';
-const scene = ep === 'ep15' ? ep15scene() : ep === 'ep14' ? ep14scene() : ep === 'ep13' ? ep13scene() : ep === 'ep12' ? ep12scene() : ep === 'ep11' ? ep11scene() : ep === 'ep10' ? ep10scene() : ep === 'ep09' ? ep09scene() : ep === 'ep08' ? ep08scene() : ep === 'ep07' ? ep07scene() : ep === 'ep06' ? ep06scene() : ep === 'ep05' ? ep05scene() : ep === 'ep04' ? ep04scene() : ep === 'ep03' ? ep03scene() : ep === 'ep02' ? ep02scene() : `<img class="l" src="${b64(L.far)}" style="filter:brightness(.8)"><img class="l" src="${b64(L.mid)}">
+const scene = ep === 'ep16' ? ep16scene() : ep === 'ep15' ? ep15scene() : ep === 'ep14' ? ep14scene() : ep === 'ep13' ? ep13scene() : ep === 'ep12' ? ep12scene() : ep === 'ep11' ? ep11scene() : ep === 'ep10' ? ep10scene() : ep === 'ep09' ? ep09scene() : ep === 'ep08' ? ep08scene() : ep === 'ep07' ? ep07scene() : ep === 'ep06' ? ep06scene() : ep === 'ep05' ? ep05scene() : ep === 'ep04' ? ep04scene() : ep === 'ep03' ? ep03scene() : ep === 'ep02' ? ep02scene() : `<img class="l" src="${b64(L.far)}" style="filter:brightness(.8)"><img class="l" src="${b64(L.mid)}">
 <svg class="l" viewBox="-96 -54 2112 1188" style="left:-96px;top:-54px">
   <defs><radialGradient id="g"><stop offset="0" stop-color="#ffb25e" stop-opacity=".95"/><stop offset=".35" stop-color="#ffb25e" stop-opacity=".35"/><stop offset="1" stop-color="#ffb25e" stop-opacity="0"/></radialGradient>
   <radialGradient id="v" cx=".5" cy=".5" r=".75"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".8"/></radialGradient>
