@@ -113,6 +113,10 @@ function hat(c) {
         <path d="M-60,-282 Q0,-296 60,-282 M-44,-322 Q0,-334 44,-322" stroke="${g}" stroke-width="8" fill="none"/>
         <path d="M-8,-396 L0,-440 L8,-396 Z" fill="${g}"/><circle cx="0" cy="-300" r="10" fill="${g}"/>`;
     }
+    case 'chonmage': // samurai topknot: shaved crown band + folded knot on top
+      return `<path d="M-60,-262 Q0,-282 60,-262 L54,-236 Q0,-252 -54,-236 Z" fill="${c.skin || '#e2b48c'}" opacity=".9"/><path d="M-14,-262 C-16,-300 -4,-318 6,-318 L40,-312 C46,-306 44,-298 36,-296 L10,-298 C8,-288 12,-276 14,-262 Z" fill="${c.hairColor || '#1a1414'}"/><path d="M-12,-282 L14,-282" stroke="#f2efe6" stroke-width="4"/>`;
+    case 'jingasa': // flat conical lacquered war hat (ashigaru)
+      return `<path d="M-130,-232 Q0,-330 130,-232 Q0,-250 -130,-232 Z" fill="${c.hatColor || '#2a2a2a'}" stroke="#111" stroke-width="3"/><circle cx="0" cy="-272" r="10" fill="#d9a531"/>`;
     case 'helmet_thai': // conical lacquered helmet
       return `<path d="M-96,-232 C-90,-310 -40,-330 0,-372 C40,-330 90,-310 96,-232 Q0,-256 -96,-232 Z" fill="${c.hatColor || '#5a2a22'}" stroke="#2a1410" stroke-width="3"/><path d="M-96,-234 Q0,-258 96,-234" stroke="#d9a531" stroke-width="7" fill="none"/>`;
     default: return '';
@@ -217,6 +221,10 @@ function outfit(c, s, patId) {
     case 'burmese': // high-collared jacket, gold buttons, sash
       out += `<path d="${top}" fill="${o}"/><path d="M-22,-148 L0,-128 L22,-148" stroke="#000" stroke-opacity=".25" stroke-width="4" fill="none"/>
         ${[-118, -98, -78].map((y) => `<circle cx="-14" cy="${y}" r="4.5" fill="#d9a531"/>`).join('')}<path d="M-72,-66 L72,-66" stroke="${c.innerColor || '#a8302a'}" stroke-width="12"/>`;
+      break;
+    case 'kimono': // crossed-collar robe with a wide obi, optional crest
+      out += `<path d="${top}" fill="${o}"/><path d="M-30,-148 L22,-80 M30,-148 L-8,-100" stroke="${c.innerColor || '#efe9dc'}" stroke-width="10"/>
+        <path d="M-72,-80 L72,-80" stroke="${c.pantsColor || '#2a2a3a'}" stroke-width="16"/><circle cx="-44" cy="-118" r="9" fill="none" stroke="#f2efe6" stroke-width="3"/>`;
       break;
     case 'noble': // white court jacket with a gold-edged sash
       out += `<path d="${top}" fill="${o || '#f2efe6'}"/><path d="M-26,-148 L0,-124 L26,-148" stroke="#bdb6a6" stroke-width="3" fill="none"/><path d="M50,-144 L-46,-66" stroke="${c.innerColor || '#3a5a8a'}" stroke-width="14"/><path d="M50,-144 L-46,-66" stroke="#d9a531" stroke-width="3"/>`;
