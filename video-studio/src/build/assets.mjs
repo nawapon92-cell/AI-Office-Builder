@@ -106,6 +106,11 @@ export function propSvg(p) {
         ${[-110, 164].map((x) => `<rect x="${x}" y="-34" width="70" height="12" fill="${gold}"/>`).join('')}
         ${[-104, -84, -64, 170, 190, 210].map((x) => `<path d="M${x},2 a8,8 0 0 1 16,0" fill="#ece4d4"/>`).join('')}</svg>`;
     }
+    case 'block': // limestone block on a wooden sledge, with tow ropes to the left
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="-160 -140 320 160">
+        <path d="M-130,-10 L120,-10 L140,-24 L150,-24 L130,4 L-130,4 Z" fill="#6a4424" stroke="#3a2414" stroke-width="3"/>
+        <rect x="-110" y="-120" width="210" height="110" fill="#e8d4a4" stroke="#a8905e" stroke-width="4"/><path d="M-110,-80 L100,-80 M-40,-120 L-40,-80 M40,-80 L40,-10" stroke="#c8b07e" stroke-width="3"/>
+        <path d="M-130,-4 L-170,-30 M-130,-2 L-170,10" stroke="#a8845a" stroke-width="5"/></svg>`;
     case 'bag': // woven cloth shoulder bag
       return `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="280" viewBox="-60 -130 120 140">
         <path d="M-30,-70 C-40,-130 40,-130 30,-70" stroke="#8a4a2a" stroke-width="7" fill="none"/>

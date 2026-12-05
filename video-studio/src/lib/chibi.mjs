@@ -137,6 +137,12 @@ function hat(c) {
       return `${Array.from({ length: 7 }, (_, i) => `<ellipse cx="${-90 + i * 14}" cy="${-236 - i * 6}" rx="14" ry="7" fill="#5a8a3a" transform="rotate(${-40 + i * 6} ${-90 + i * 14} ${-236 - i * 6})"/><ellipse cx="${90 - i * 14}" cy="${-236 - i * 6}" rx="14" ry="7" fill="#5a8a3a" transform="rotate(${40 - i * 6} ${90 - i * 14} ${-236 - i * 6})"/>`).join('')}`;
     case 'fur': // fur hood of an Alpine tribesman
       return `<path d="M-104,-210 C-110,-320 110,-320 104,-210 L84,-216 C80,-290 -80,-290 -84,-216 Z" fill="${c.hatColor || '#8a6a4a'}"/><path d="M-104,-210 C-90,-200 -70,-214 -60,-204 M104,-210 C90,-200 70,-214 60,-204" stroke="${c.hatColor || '#8a6a4a'}" stroke-width="12" stroke-linecap="round"/>`;
+    case 'nemes': // Egyptian striped royal headcloth with lappets
+      return `<path d="M-100,-224 C-104,-310 104,-310 100,-224 L120,-150 L92,-140 L84,-220 L-84,-220 L-92,-140 L-120,-150 Z" fill="${c.hatColor || '#2a4a9a'}"/>
+        ${[-260, -240, -220, -200, -180, -160].map((y, i) => `<path d="M${-104 - i * 3},${y} L${-84},${y + 4} M${104 + i * 3},${y} L${84},${y + 4}" stroke="#e0b13a" stroke-width="7"/>`).join('')}
+        <path d="M-98,-250 Q0,-276 98,-250" stroke="#e0b13a" stroke-width="10" fill="none"/><path d="M-6,-280 C-14,-300 14,-300 6,-280 L4,-262 L-4,-262 Z" fill="#e0b13a"/>`;
+    case 'headcloth': // simple white workman's headcloth
+      return `<path d="M-96,-222 C-100,-300 100,-300 96,-222 L104,-180 L84,-176 L80,-224 L-80,-224 L-84,-176 L-104,-180 Z" fill="${c.hatColor || '#efe9dc'}"/>`;
     case 'helmet_thai': // conical lacquered helmet
       return `<path d="M-96,-232 C-90,-310 -40,-330 0,-372 C40,-330 90,-310 96,-232 Q0,-256 -96,-232 Z" fill="${c.hatColor || '#5a2a22'}" stroke="#2a1410" stroke-width="3"/><path d="M-96,-234 Q0,-258 96,-234" stroke="#d9a531" stroke-width="7" fill="none"/>`;
     default: return '';
@@ -259,6 +265,10 @@ function outfit(c, s, patId) {
     case 'cuirass': // bronze muscle cuirass over a tunic, leather strips at the hem
       out += `<path d="${top}" fill="${o || '#c8962e'}"/><path d="M-30,-128 Q-16,-116 -2,-126 M30,-128 Q16,-116 2,-126 M-20,-100 Q0,-92 20,-100" stroke="#000" stroke-opacity=".22" stroke-width="4" fill="none"/>
         ${Array.from({ length: 7 }, (_, i) => `<rect x="${-66 + i * 19}" y="-72" width="15" height="22" rx="3" fill="#6a4a2a"/>`).join('')}${c.innerColor ? `<path d="M50,-148 C78,-120 80,-90 74,-60 L56,-60 C60,-100 40,-130 -30,-150 Z" fill="${c.innerColor}"/>` : ''}`;
+      break;
+    case 'kilt': // bare chest with a white linen kilt (shendyt) and optional broad collar (innerColor)
+      out += `<path d="${top}" fill="${c.skin || '#b8804a'}"/><path d="M-30,-128 Q-16,-120 -4,-126 M30,-128 Q16,-120 4,-126" stroke="#000" stroke-opacity=".15" stroke-width="3" fill="none"/>
+        <path d="M-74,-74 L74,-74 L80,-26 L-80,-26 Z" fill="${o || '#f2efe6'}"/><path d="M-10,-74 L20,-28" stroke="#000" stroke-opacity=".12" stroke-width="4"/>${c.innerColor ? `<path d="M-52,-148 Q0,-100 52,-148 L46,-126 Q0,-84 -46,-126 Z" fill="${c.innerColor}" stroke="#e0b13a" stroke-width="3"/>` : ''}`;
       break;
     case 'noble': // white court jacket with a gold-edged sash
       out += `<path d="${top}" fill="${o || '#f2efe6'}"/><path d="M-26,-148 L0,-124 L26,-148" stroke="#bdb6a6" stroke-width="3" fill="none"/><path d="M50,-144 L-46,-66" stroke="${c.innerColor || '#3a5a8a'}" stroke-width="14"/><path d="M50,-144 L-46,-66" stroke="#d9a531" stroke-width="3"/>`;

@@ -21,6 +21,7 @@ const THUMB = {
   ep15: { loc: 'ferry', big: 'ห้ามนับคน!', sub: 'เรือข้ามฟากเที่ยวสุดท้าย คืนวันพระ', tag: 'กฎข้อที่ ๑ ของเรือข้ามฟาก' },
   ep23: { loc: 'rice_both', big: 'ทีมไหนดี?', sub: 'ข้าวเหนียว vs ข้าวเจ้า', tag: 'ทำไมคนไทยกินข้าวต่างภาค', style: 'history' },
   ep22: { loc: 'camp_blue', big: 'ห้ามนับเต็นท์!', sub: 'กฎ 7 ข้อ ของลานกางเต็นท์บนดอย', tag: 'ตื่นมามีเต็นท์เพิ่มมาหนึ่งหลัง' },
+  ep26: { loc: 'giza', big: 'สร้างยังไง?!', sub: 'ปิรามิด หิน 2.3 ล้านก้อน ไม่มีเครื่องจักร', tag: 'หลักฐานใหม่ที่เพิ่งค้นพบ', style: 'history' },
   ep25: { loc: 'g_krasue', big: 'ผีไทย 9 ตัว!', sub: 'กระสือ กระหัง ปอบ โพง ตะเคียน...', tag: 'ตัวไหนที่คุณกลัวที่สุด?' },
   ep24: { loc: 'alps', big: 'ช้างข้ามแอลป์!', sub: 'ฮันนิบาล แม่ทัพที่เลือกทางที่ไม่มีใครกล้า', tag: 'ปี 218 ก่อน ค.ศ. คาร์เธจ vs โรม', style: 'history' },
   ep21: { loc: 'sithep_dusk', big: 'เมืองที่ถูกลืม!', sub: 'ศรีเทพ มรดกโลกที่ไม่มีใครรู้ชื่อจริง', tag: 'ทิ้งร้างมาหลายร้อยปี เพราะอะไร?', style: 'history' },
@@ -354,8 +355,20 @@ const ep25scene = () => {
   <rect x="-96" y="-54" width="2112" height="1188" fill="url(#v)"/>
 </svg>`;
 };
+const ep26scene = () => {
+  const C = (id, o) => chibi({ ...strip(CAST[id]), ...o }, 'sticker');
+  const blk = (x, y, k) => `<g transform="translate(${x},${y}) scale(${k})">${propSvg({ type: 'block' }).replace('width="640" height="320"', 'x="-160" y="-140" width="320" height="160"')}</g>`;
+  return `<img class="l" src="${b64(L.far)}" style="filter:saturate(1.2);transform:translate(260px,30px) scale(1.25);transform-origin:1180px 660px"><img class="l" src="${b64(L.ground)}">
+<svg class="l" viewBox="-96 -54 2112 1188" style="left:-96px;top:-54px">
+  <defs><radialGradient id="v" cx=".5" cy=".5" r=".75"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient></defs>
+  ${blk(1180, 1010, 2.2)}${Array.from({ length: 3 }, (_, i) => C('worker', { x: 300 + i * 170, y: 1090, scale: 1.0, armR: 'hold' })).join('')}
+  ${C('arch', { x: 1760, y: 1300, scale: 2.0, flip: true, eyes: 'wide', mouth: 'o' })}
+  <text x="1500" y="640" font-family="Kanit" font-weight="700" font-size="220" fill="#ffd060" stroke="#2a1a10" stroke-width="12" paint-order="stroke">?</text>
+  <rect x="-96" y="-54" width="2112" height="1188" fill="url(#v)"/>
+</svg>`;
+};
 const HIST = THUMB.style === 'history';
-const scene = ep === 'ep25' ? ep25scene() : ep === 'ep24' ? ep24scene() : ep === 'ep23' ? ep23scene() : ep === 'ep22' ? ep22scene() : ep === 'ep21' ? ep21scene() : ep === 'ep20' ? ep20scene() : ep === 'ep19' ? ep19scene() : ep === 'ep18' ? ep18scene() : ep === 'ep17' ? ep17scene() : ep === 'ep16' ? ep16scene() : ep === 'ep15' ? ep15scene() : ep === 'ep14' ? ep14scene() : ep === 'ep13' ? ep13scene() : ep === 'ep12' ? ep12scene() : ep === 'ep11' ? ep11scene() : ep === 'ep10' ? ep10scene() : ep === 'ep09' ? ep09scene() : ep === 'ep08' ? ep08scene() : ep === 'ep07' ? ep07scene() : ep === 'ep06' ? ep06scene() : ep === 'ep05' ? ep05scene() : ep === 'ep04' ? ep04scene() : ep === 'ep03' ? ep03scene() : ep === 'ep02' ? ep02scene() : `<img class="l" src="${b64(L.far)}" style="filter:brightness(.8)"><img class="l" src="${b64(L.mid)}">
+const scene = ep === 'ep26' ? ep26scene() : ep === 'ep25' ? ep25scene() : ep === 'ep24' ? ep24scene() : ep === 'ep23' ? ep23scene() : ep === 'ep22' ? ep22scene() : ep === 'ep21' ? ep21scene() : ep === 'ep20' ? ep20scene() : ep === 'ep19' ? ep19scene() : ep === 'ep18' ? ep18scene() : ep === 'ep17' ? ep17scene() : ep === 'ep16' ? ep16scene() : ep === 'ep15' ? ep15scene() : ep === 'ep14' ? ep14scene() : ep === 'ep13' ? ep13scene() : ep === 'ep12' ? ep12scene() : ep === 'ep11' ? ep11scene() : ep === 'ep10' ? ep10scene() : ep === 'ep09' ? ep09scene() : ep === 'ep08' ? ep08scene() : ep === 'ep07' ? ep07scene() : ep === 'ep06' ? ep06scene() : ep === 'ep05' ? ep05scene() : ep === 'ep04' ? ep04scene() : ep === 'ep03' ? ep03scene() : ep === 'ep02' ? ep02scene() : `<img class="l" src="${b64(L.far)}" style="filter:brightness(.8)"><img class="l" src="${b64(L.mid)}">
 <svg class="l" viewBox="-96 -54 2112 1188" style="left:-96px;top:-54px">
   <defs><radialGradient id="g"><stop offset="0" stop-color="#ffb25e" stop-opacity=".95"/><stop offset=".35" stop-color="#ffb25e" stop-opacity=".35"/><stop offset="1" stop-color="#ffb25e" stop-opacity="0"/></radialGradient>
   <radialGradient id="v" cx=".5" cy=".5" r=".75"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".8"/></radialGradient>

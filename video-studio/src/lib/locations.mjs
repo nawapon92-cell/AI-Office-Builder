@@ -1870,6 +1870,89 @@ function ghostOver(baseKey, ghost, { gx, gy, light = null, tint = null, k = 1, a
   return { ...b, layers, lights: [...(b.lights || []), ...(light ? [light] : [])], tint: tint || b.tint };
 }
 
+
+// ---- EP26 pyramid kit ----
+function pyramid(x, y, w, h, lit = '#e8c98a', dark = '#b8935a', top = 1) { // finished (top=1) or unfinished (top<1, flat top) pyramid
+  const ty = y - h * top, hw = w / 2 * (1 - top);
+  return top < 1
+    ? `<path d="M${x - w / 2},${y} L${x - hw},${ty} L${x},${ty} L${x},${y} Z" fill="${lit}"/><path d="M${x},${y} L${x},${ty} L${x + hw},${ty} L${x + w / 2},${y} Z" fill="${dark}"/>
+       ${Array.from({ length: Math.floor(h * top / 26) }, (_, i) => { const yy = y - i * 26, ww = w / 2 * (1 - (i * 26) / h); return `<path d="M${x - ww},${yy} L${x + ww},${yy}" stroke="#000" stroke-opacity=".1" stroke-width="3"/>`; }).join('')}`
+    : `<path d="M${x - w / 2},${y} L${x},${y - h} L${x},${y} Z" fill="${lit}"/><path d="M${x},${y} L${x},${y - h} L${x + w / 2},${y} Z" fill="${dark}"/>`;
+}
+function giza({ mode = 'today' } = {}) { // today / dusk / build (unfinished pyramid with a ramp and workers' blocks) / night
+  const dusk = mode === 'dusk', build = mode === 'build', night = mode === 'night';
+  const sky = night ? [[0, '#0a0c1a'], [1, '#2a2a40']] : dusk ? [[0, '#3a2a5a'], [0.55, '#d0705a'], [1, '#f4b070']] : [[0, '#6aa0d8'], [0.7, '#e8dcc0'], [1, '#f4e4c0']];
+  const far = `${grad('sky', sky)}${FULL('url(#sky)')}${night ? Array.from({ length: 70 }, (_, i) => `<circle cx="${(i * 173) % 2000 - 40}" cy="${(i * 97) % 500}" r="${1 + (i % 3)}" fill="#fff" opacity=".7"/>`).join('') : `<circle cx="1640" cy="${dusk ? 560 : 160}" r="${dusk ? 80 : 60}" fill="${dusk ? '#ffd08a' : '#fff6dc'}" opacity=".9"/>`}
+    <g filter="url(#b1)">${build ? `${pyramid(1300, 660, 900, 560, '#e8c98a', '#c8a46a', 0.55)}` : `${pyramid(560, 660, 760, 470, night ? '#3a3448' : dusk ? '#d0905a' : '#e8c98a', night ? '#24202e' : dusk ? '#8a5a3a' : '#b8935a')}${pyramid(1180, 660, 680, 420, night ? '#34304a' : dusk ? '#c8885a' : '#e2c28a', night ? '#201c2a' : dusk ? '#7a5034' : '#b08a56')}${pyramid(1640, 660, 360, 220, night ? '#302c44' : dusk ? '#c08050' : '#dcbc84', night ? '#1c1828' : dusk ? '#704a30' : '#a8844e')}`}</g>`;
+  const sand = night ? '#4a4258' : dusk ? '#c8885a' : '#e8cc98', sand2 = night ? '#3a3448' : dusk ? '#a86a44' : '#d8b880';
+  const ground = `${grad('gr', [[0, sand], [1, sand2]])}${R(-96, 640, LW, 560, 'url(#gr)')}
+    ${Array.from({ length: 10 }, (_, i) => `<path d="M${-96 + i * 230},${720 + (i % 3) * 90} q60,-16 120,0" stroke="${sand2}" stroke-width="6" fill="none" opacity=".7"/>`).join('')}
+    ${build ? `<path d="M300,900 L1010,640 L1090,640 L420,900 Z" fill="#c8a46a" stroke="#8a6a3a" stroke-width="4"/>${Array.from({ length: 6 }, (_, i) => R(160 + i * 150, 920 + (i % 2) * 40, 120, 80, '#e2c48e', 'stroke="#a8844e" stroke-width="4"')).join('')}` : ''}`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'ground', depth: 0.8, svg: ground }, 'ACTORS'],
+    tint: night ? { color: '#101430', op: 0.4 } : dusk ? { color: '#5a2a3a', op: 0.12 } : { color: '#f4e0b8', op: 0.06 },
+    lights: night ? [] : [{ x: 1640, y: dusk ? 560 : 160, r: 1000, color: '#fff0c8', op: 0.28 }],
+    fx: { dust: night ? 10 : 50 }, shadows: !night,
+  };
+}
+function quarry({ water = false } = {}) { // limestone quarry: stepped cut faces and half-cut blocks; or (water) a wet-sand sledge track
+  const far = `${grad('sky', [[0, '#6aa0d8'], [1, '#f4e4c0']])}${FULL('url(#sky)')}${water ? `<g filter="url(#b3)">${pyramid(1400, 620, 700, 380, '#e8c98a', '#c8a46a', 0.7)}${pyramid(500, 620, 420, 260, '#e2c28a', '#b08a56')}</g>` : ''}`;
+  const mid = water
+    ? `${grad('gr', [[0, '#e8cc98'], [1, '#d8b880']])}${R(-96, 600, LW, 600, 'url(#gr)')}<path d="M-96,860 L2016,860 L2016,1000 L-96,1000 Z" fill="#b8925e"/><path d="M700,860 L2016,860 L2016,1000 L700,1000 Z" fill="#9a7a4e" opacity=".8"/>
+       ${Array.from({ length: 14 }, (_, i) => R(-60 + i * 150, 990, 110, 16, '#8a6a3a', 'rx="6"')).join('')}`
+    : `<path d="M-96,1200 L-96,240 L300,240 L300,380 L760,380 L760,520 L1300,520 L1300,640 L2016,640 L2016,1200 Z" fill="#d8c090"/>
+       ${[[300, 380], [760, 520], [1300, 640]].map(([x, y]) => R(x - 10, y - 140, 14, 140, '#b8a070')).join('')}
+       ${Array.from({ length: 20 }, (_, i) => `<path d="M${-96 + i * 110},${240 + (i > 3 ? 140 : 0) + (i > 7 ? 140 : 0) + (i > 12 ? 120 : 0)} l0,${60 + (i % 3) * 30}" stroke="#a8905e" stroke-width="4"/>`).join('')}
+       ${R(980, 700, 300, 160, '#e8d4a4', 'stroke="#a8905e" stroke-width="5"')}<path d="M980,700 L1280,700" stroke="#7a6a44" stroke-width="10" stroke-dasharray="20 14"/>
+       ${R(1440, 760, 260, 140, '#e8d4a4', 'stroke="#a8905e" stroke-width="5"')}${R(-96, 900, LW, 300, '#e0c898')}`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'mid', depth: 0.75, svg: mid }, 'ACTORS'],
+    tint: { color: '#f4e0b8', op: 0.06 }, lights: [{ x: 1600, y: 120, r: 1000, color: '#fff0c8', op: 0.28 }], fx: { dust: 70 }, shadows: true,
+  };
+}
+function nileBoat({ boat = true } = {}) { // the Nile with papyrus banks; a wooden cargo boat carrying a stone block
+  const far = `${grad('sky', [[0, '#6aa0d8'], [1, '#f2e8cc']])}${FULL('url(#sky)')}<g filter="url(#b3)">${pyramid(1500, 520, 300, 170, '#e2c28a', '#b08a56')}${pyramid(1760, 520, 220, 130, '#dcbc84', '#a8844e')}${[200, 420, 860].map((x, i) => palm(x, 540, 200 + i * 20, '#4a6a3a')).join('')}${R(-96, 500, LW, 40, '#8aa05a')}</g>`;
+  const water = `${grad('nl', [[0, '#5a90a0'], [1, '#3a6a7a']])}${R(-96, 540, LW, 380, 'url(#nl)')}
+    ${Array.from({ length: 20 }, (_, i) => `<path d="M${-60 + (i % 8) * 270},${580 + Math.floor(i / 8) * 110} q40,-10 80,0" stroke="#e8f0f0" stroke-width="4" fill="none" opacity=".45"/>`).join('')}
+    ${boat ? `<path d="M460,820 C600,900 1300,900 1460,820 L1400,860 C1200,920 700,920 520,860 Z" fill="#7a5a34"/><path d="M500,800 L1420,800 L1460,820 C1300,890 600,890 460,820 Z" fill="#9a7444"/>${R(820, 690, 280, 120, '#e8d4a4', 'stroke="#a8905e" stroke-width="5"')}<path d="M1240,800 L1240,420" stroke="#5a3a20" stroke-width="12"/><path d="M1240,440 L1240,760 L1060,700 Z" fill="#f2ead8" opacity=".9"/>` : ''}
+    ${grad('bank', [[0, '#a8a06a'], [1, '#7a7a44']])}<path d="M-96,920 C400,900 1200,940 2016,910 L2016,1200 L-96,1200 Z" fill="url(#bank)"/>
+    ${Array.from({ length: 18 }, (_, i) => `<path d="M${-80 + i * 120},940 L${-70 + i * 120},${820 - (i % 3) * 30}" stroke="#5a7a3a" stroke-width="6"/><ellipse cx="${-70 + i * 120}" cy="${812 - (i % 3) * 30}" rx="26" ry="14" fill="#6a8a3a"/>`).join('')}`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'water', depth: 0.85, svg: water }, 'ACTORS'],
+    tint: { color: '#f4e0b8', op: 0.05 }, lights: [{ x: 1600, y: 160, r: 900, color: '#fff0c8', op: 0.25 }], fx: { dust: 25 }, shadows: true,
+  };
+}
+function workersTown() { // the workers' town: mud-brick houses, bread ovens, beer jars, the pyramids behind
+  const far = `${grad('sky', [[0, '#6aa0d8'], [1, '#f4e4c0']])}${FULL('url(#sky)')}<g filter="url(#b3)">${pyramid(1300, 600, 700, 420, '#e8c98a', '#c8a46a', 0.8)}</g>`;
+  const mid = `${R(-96, 600, LW, 600, '#d8b880')}${[[-40, 520], [360, 540], [1500, 530]].map(([x, y]) => `${R(x, y, 340, 220, '#b88a5a')}${R(x + 130, y + 110, 70, 110, '#5a3a24')}${R(x - 10, y - 20, 360, 26, '#a87a4a')}`).join('')}
+    ${[780, 960].map((x) => `<path d="M${x - 80},900 C${x - 80},780 ${x + 80},780 ${x + 80},900 Z" fill="#9a6a44"/><circle cx="${x}" cy="860" r="24" fill="#ff8a3a"/>`).join('')}
+    ${[1160, 1230, 1300].map((x, i) => `<path d="M${x - 30},${930 - (i % 2) * 6} C${x - 50},860 ${x - 20},820 ${x},820 C${x + 20},820 ${x + 50},860 ${x + 30},${930 - (i % 2) * 6} Z" fill="#c07a4a" stroke="#7a4a2a" stroke-width="4"/>`).join('')}
+    ${R(-96, 930, LW, 270, '#d0ae78')}`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'mid', depth: 0.75, svg: mid }, 'ACTORS'],
+    tint: { color: '#f4e0b8', op: 0.06 }, lights: [{ x: 870, y: 860, r: 400, color: '#ff9a4a', op: 0.2, flicker: 0.2 }, { x: 1600, y: 120, r: 900, color: '#fff0c8', op: 0.25 }], fx: { dust: 40 }, shadows: true,
+  };
+}
+const EG = (lon, lat) => [Math.round((lon - 28.5) * 300), Math.round((31.8 - lat) * 300)];
+function mapEgypt({ branch = false } = {}) { // the lower Nile: delta, Giza, Tura quarries across the river, Wadi al-Jarf on the Red Sea
+  const P2 = (a) => a.map(([lo, la]) => EG(lo, la).join(',')).join(' ');
+  const sea = `${grad('sea', [[0, '#a9c3c0'], [1, '#8fb0ae']])}${FULL('url(#sea)')}`;
+  const desert = `<polygon points="${P2([[28, 31.0], [29.6, 31.0], [30.4, 31.5], [31.4, 31.6], [32.3, 31.3], [32.6, 30.0], [32.5, 29.5], [32.7, 28.9], [33.3, 27.8], [35, 27.8], [35, 25], [28, 25]])}" fill="#e6d3a8" stroke="#6a5232" stroke-width="5"/>
+    <polygon points="${P2([[30.1, 31.4], [31.2, 31.55], [32.1, 31.2], [31.3, 30.4], [31.15, 30.0], [30.9, 30.4], [30.2, 30.9]])}" fill="#b8c88a" opacity=".8"/>
+    <polyline points="${P2([[31.0, 25], [31.1, 26.5], [30.9, 28.0], [31.2, 29.2], [31.25, 30.05]])}" fill="none" stroke="#6a9ab0" stroke-width="12" stroke-linecap="round"/>
+    <polyline points="${P2([[31.0, 25], [31.1, 26.5], [30.9, 28.0], [31.2, 29.2], [31.25, 30.05]])}" fill="none" stroke="#9ac07a" stroke-width="40" stroke-linecap="round" opacity=".35"/>
+    ${branch ? `<polyline points="${P2([[30.95, 29.0], [31.0, 29.5], [31.05, 29.85], [31.1, 30.1]])}" fill="none" stroke="#3a8ac8" stroke-width="10" stroke-dasharray="18 10"/>` : ''}`;
+  const cities = { giza: [31.13, 29.98], tura: [31.28, 29.93], jarf: [32.63, 29.03], cairo: [31.24, 30.04] };
+  const th = { giza: 'กีซา', tura: 'เหมืองหินตูรา', jarf: 'วาดีอัลจาร์ฟ', cairo: '' };
+  const lab = `${FONT()}${Object.entries(cities).filter(([k]) => th[k]).map(([k, c]) => { const [x, y] = EG(...c); const dx = k === 'tura' ? 24 : k === 'giza' ? -24 : 24; return `<circle cx="${x}" cy="${y}" r="12" fill="${k === 'giza' ? '#b23a2a' : '#3a2a1e'}" stroke="#f6ecd2" stroke-width="4"/><text x="${x + dx}" y="${y + 12}" font-family="Kanit" font-weight="700" font-size="34" fill="#2a1a10" stroke="#f6ecd2" stroke-width="8" paint-order="stroke" text-anchor="${k === 'giza' ? 'end' : 'start'}">${th[k]}</text>`; }).join('')}
+    ${T(...EG(29.3, 28.7), 46, '#5a3a24', 'อียิปต์', 'opacity=".75"')}${T(...EG(31.0, 31.75), 34, '#3a5a5a', 'ทะเลเมดิเตอร์เรเนียน', 'opacity=".8"')}${T(...EG(33.3, 28.6), 30, '#3a5a5a', 'ทะเลแดง', 'opacity=".8"')}${T(...EG(31.35, 28.5), 34, '#2a5a7a', 'แม่น้ำไนล์', 'opacity=".8"')}`;
+  const paper = `<rect x="-80" y="-40" width="2080" height="1160" fill="none" stroke="#4a3220" stroke-width="16" opacity=".6"/>`;
+  return {
+    layers: [{ id: 'sea', depth: 0.98, svg: sea }, { id: 'land', depth: 1.0, svg: desert + lab + paper }, 'ACTORS'],
+    tint: { color: '#5a3a20', op: 0.08 }, lights: [{ x: 960, y: 540, r: 1100, color: '#fff0d0', op: 0.12 }], fx: { dust: 15 }, shadows: false,
+  };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -2076,4 +2159,14 @@ export const LOCATIONS = {
   g_pret: () => ghostOver('wat_night', 'pret', { light: { x: 1400, y: 400, r: 600, color: '#b8c8d8', op: 0.2 } }),
   g_shrine: () => ghostOver('house_day', 'shrine', { gx: 1500, gy: 1060 }),
   forest_night: () => { const b = LOCATIONS.forest_dusk(); return { ...b, tint: { color: '#0a1428', op: 0.45 } }; },
+  giza: () => giza(),
+  giza_dusk: () => giza({ mode: 'dusk' }),
+  giza_night: () => giza({ mode: 'night' }),
+  giza_build: () => giza({ mode: 'build' }),
+  quarry: () => quarry(),
+  sledge: () => quarry({ water: true }),
+  nile_boat: () => nileBoat(),
+  workers_town: () => workersTown(),
+  map_egypt: () => mapEgypt(),
+  map_egypt_branch: () => mapEgypt({ branch: true }),
 };
