@@ -1663,6 +1663,40 @@ function tentInside({ shadow = false, zip = false } = {}) { // inside a dark ten
   };
 }
 
+// ---- EP23 rice kit ----
+function paddy({ time = 'day', gold = false } = {}) { // green (or golden) paddy fields with dikes, a field hut and palms
+  const dusk = time === 'dusk';
+  const far = `${grad('sky', dusk ? [[0, '#3a3058'], [0.6, '#d08a6a'], [1, '#f2c090']] : [[0, '#8ab8d8'], [1, '#f2ecdc']])}${FULL('url(#sky)')}
+    <g filter="url(#b3)">${ridge(231, 470, 70, dusk ? '#5a4a6a' : '#9ab0b8')}</g>${[180, 520, 1480, 1800].map((x, i) => palm(x, 520, 200 + i * 20, dusk ? '#2a2a24' : '#3a5a34')).join('')}`;
+  const c1 = gold ? '#d8b040' : '#7ac04a', c2 = gold ? '#c8a030' : '#6ab040';
+  const mid = `${R(-96, 520, LW, 680, c1)}${Array.from({ length: 8 }, (_, i) => `<path d="M-96,${560 + i * i * 10} L2016,${560 + i * i * 10}" stroke="#8a7a4a" stroke-width="${4 + i * 2}" opacity=".7"/>`).join('')}
+    ${Array.from({ length: 7 }, (_, j) => Array.from({ length: 26 }, (_, i) => { const y = 580 + j * j * 11 + j * 20, h = 10 + j * 6; return `<path d="M${-80 + i * 80 + (j % 2) * 40},${y} l-${h / 3},-${h} M${-80 + i * 80 + (j % 2) * 40},${y} l0,-${h * 1.2} M${-80 + i * 80 + (j % 2) * 40},${y} l${h / 3},-${h}" stroke="${c2}" stroke-width="${2 + j}" stroke-linecap="round"/>`; }).join('')).join('')}
+    ${R(1300, 470, 220, 110, '#a8784a')}<path d="M1270,480 L1410,400 L1550,480 Z" fill="#8a6a3a"/>${R(1320, 580, 12, 60, '#5a3a20')}${R(1490, 580, 12, 60, '#5a3a20')}`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'mid', depth: 0.7, svg: mid }, 'ACTORS'],
+    tint: dusk ? { color: '#3a2a4a', op: 0.12 } : { color: '#f0e8d8', op: 0.05 },
+    lights: [{ x: 1600, y: 200, r: 1000, color: dusk ? '#ffb080' : '#fff6e0', op: 0.25 }], fx: { dust: 15 }, shadows: true,
+  };
+}
+function riceTable({ kind = 'sticky' } = {}) { // close on a meal: sticky rice in a woven basket with jaew and som tam, or a plate of steamed rice with spoon and fork
+  const sticky = kind === 'sticky', both = kind === 'both';
+  const far = `${R(-96, -54, LW, 1250, sticky ? '#6a4a2a' : '#c8b898')}${sticky ? Array.from({ length: 14 }, (_, i) => R(-96 + i * 150, -54, 8, 700, '#000', 'opacity=".15"')).join('') : R(-96, 380, LW, 12, '#a89878')}
+    <g filter="url(#b6)">${[400, 1500].map((x) => `<circle cx="${x}" cy="260" r="70" fill="#ffd890" opacity=".4"/>`).join('')}</g>`;
+  const basket = (x, y, k = 1) => `<g transform="translate(${x},${y}) scale(${k})"><path d="M-90,-150 Q0,-190 90,-150 L80,40 Q0,60 -80,40 Z" fill="#c89a5a"/>${Array.from({ length: 8 }, (_, i) => `<path d="M-88,${-130 + i * 22} Q0,${-150 + i * 22} 88,${-130 + i * 22}" stroke="#8a6a3a" stroke-width="5" fill="none"/>`).join('')}
+    <path d="M-60,-160 Q0,-260 60,-160" stroke="#8a6a3a" stroke-width="10" fill="none"/><ellipse cx="0" cy="-150" rx="80" ry="22" fill="#a87a44"/><ellipse cx="0" cy="-154" rx="60" ry="14" fill="#f4f0e4"/></g>`;
+  const plateRice = (x, y, k = 1) => `<g transform="translate(${x},${y}) scale(${k})"><ellipse cx="0" cy="0" rx="200" ry="70" fill="#f4f4f0"/><ellipse cx="0" cy="0" rx="170" ry="56" fill="none" stroke="#6a9ac8" stroke-width="5"/>
+    <ellipse cx="-20" cy="-14" rx="110" ry="40" fill="#fbfaf4"/>${Array.from({ length: 18 }, (_, i) => `<ellipse cx="${-110 + (i * 37) % 200}" cy="${-30 + (i * 13) % 34}" rx="7" ry="3" fill="#e8e4d8"/>`).join('')}
+    <path d="M230,-60 L250,60" stroke="#c8ccd0" stroke-width="12" stroke-linecap="round"/><ellipse cx="226" cy="-80" rx="20" ry="30" fill="#c8ccd0"/><path d="M-240,-70 L-250,60 M-230,-70 L-236,-30 M-250,-70 L-254,-30 M-240,-70 L-244,-30" stroke="#c8ccd0" stroke-width="8" stroke-linecap="round"/></g>`;
+  const table = `${grad('tb', [[0, sticky ? '#8a5a34' : '#a87a4a'], [1, sticky ? '#5a3a20' : '#7a5232']])}${R(-96, 620, LW, 580, 'url(#tb)')}
+    ${sticky || both ? basket(both ? 560 : 700, 800, both ? 1.8 : 2.0) : ''}${!sticky ? plateRice(both ? 1340 : 960, 800, both ? 1.6 : 2.0) : ''}
+    ${sticky ? `<g transform="translate(-60,-90) scale(1.1)"><ellipse cx="1280" cy="880" rx="170" ry="60" fill="#f4f0e4"/><ellipse cx="1280" cy="870" rx="130" ry="40" fill="#e88a3a"/>${Array.from({ length: 14 }, (_, i) => `<path d="M${1180 + i * 14},${860 + (i % 3) * 8} l40,-6" stroke="#e8e0a0" stroke-width="6"/>`).join('')}<circle cx="1230" cy="860" r="12" fill="#e83a2a"/><circle cx="1320" cy="874" r="12" fill="#e83a2a"/>
+      <ellipse cx="1560" cy="900" rx="80" ry="30" fill="#f4f0e4"/><ellipse cx="1560" cy="894" rx="60" ry="20" fill="#8a3a1a"/></g>` : ''}`;
+  return {
+    layers: [{ id: 'far', depth: 0.2, svg: far }, { id: 'table', depth: 0.65, svg: table }, 'ACTORS'],
+    tint: { color: '#f2c890', op: 0.06 }, lights: [{ x: 960, y: 500, r: 900, color: '#ffe0b0', op: 0.22 }], fx: { dust: 8, bokeh: 6 }, shadows: false,
+  };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -1836,4 +1870,10 @@ export const LOCATIONS = {
   tent: () => tentInside(),
   tent_shadow: () => tentInside({ shadow: true }),
   tent_zip: () => tentInside({ shadow: true, zip: true }),
+  paddy: () => paddy(),
+  paddy_gold: () => paddy({ gold: true }),
+  paddy_dusk: () => paddy({ time: 'dusk', gold: true }),
+  rice_sticky: () => riceTable({ kind: 'sticky' }),
+  rice_steamed: () => riceTable({ kind: 'steamed' }),
+  rice_both: () => riceTable({ kind: 'both' }),
 };
