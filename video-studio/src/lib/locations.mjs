@@ -2395,6 +2395,55 @@ function nongHan({ mode = 'today' } = {}) { // the great lake; flood = night, a 
   };
 }
 
+
+// ---- EP36 Atlantis kit ----
+function atlantisCity({ mode = 'glory' } = {}) { // Plato's ring city seen from above at an angle: rings of land and water, a temple at the centre; sink = storm and waves swallowing it
+  const sink = mode === 'sink';
+  const far = `${grad('sky', sink ? [[0, '#0a0c18'], [1, '#2a2a3a']] : [[0, '#5aa0e0'], [1, '#e8f4f0']])}${FULL('url(#sky)')}
+    ${grad('sea', sink ? [[0, '#1a2a3a'], [1, '#0a1420']] : [[0, '#3a8ac0'], [1, '#1a5a90']])}${R(-96, 360, LW, 840, 'url(#sea)')}`;
+  const rings = [[700, 300, '#c8b888'], [600, 258, sink ? '#1a2a3a' : '#3a8ac0'], [500, 215, '#a8c070'], [400, 172, sink ? '#1a2a3a' : '#3a8ac0'], [300, 130, '#d8c8a0'], [200, 86, sink ? '#1a2a3a' : '#3a8ac0'], [120, 52, '#e8dcc0']];
+  let mid = `<g transform="translate(960,720)">${rings.map(([rx, ry, c]) => `<ellipse rx="${rx}" ry="${ry}" fill="${c}"/>`).join('')}
+    ${R(-40, -300, 80, 600, sink ? '#1a2a3a' : '#3a8ac0', 'opacity=".9"')}
+    ${Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * Math.PI * 2, x = Math.cos(a) * 450, y = Math.sin(a) * 194; return `${R(x - 18, y - 40, 36, 40, '#f2ece0')}<path d="M${x - 22},${y - 40} L${x},${y - 60} L${x + 22},${y - 40} Z" fill="#b8402a"/>`; }).join('')}
+    <path d="M-80,-10 L80,-10 L70,-90 L-70,-90 Z" fill="#f2ece0"/><path d="M-90,-90 L0,-140 L90,-90 Z" fill="#e0b13a"/>${[-55, -20, 20, 55].map((x) => R(x - 6, -88, 12, 76, '#d8d0c0')).join('')}</g>`;
+  if (sink) mid += `${Array.from({ length: 10 }, (_, i) => `<path d="M${-96 + i * 220},${820 + (i % 2) * 60} q110,-140 220,0" fill="#2a4a6a" opacity=".85"/><path d="M${-96 + i * 220},${820 + (i % 2) * 60} q110,-140 220,0" stroke="#dfe8f0" stroke-width="6" fill="none" opacity=".5"/>`).join('')}${R(-96, 860, LW, 340, '#14283a', 'opacity=".8"')}`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'mid', depth: 0.8, svg: mid }, 'ACTORS'],
+    tint: sink ? { color: '#0a1428', op: 0.3 } : { color: '#f0e0c0', op: 0.04 },
+    lights: sink ? [{ x: 960, y: 300, r: 900, color: '#bcd0ff', op: 0.12, flicker: 0.4 }] : [{ x: 1500, y: 100, r: 1000, color: '#fff4d8', op: 0.25 }],
+    fx: { dust: sink ? 10 : 20 }, shadows: false,
+  };
+}
+function santorini({ mode = 'today' } = {}) { // the caldera: a broken ring of cliffs around a bay; eruption = ash column over the island
+  const erupt = mode === 'eruption';
+  const far = `${grad('sky', erupt ? [[0, '#3a2a2a'], [1, '#8a5a4a']] : [[0, '#5aa0e0'], [1, '#eef4f8']])}${FULL('url(#sky)')}
+    ${erupt ? `<path d="M900,620 C860,400 700,200 760,-60 L1200,-60 C1260,200 1060,400 1020,620 Z" fill="#4a3a3a" opacity=".9" filter="url(#b6)"/>${Array.from({ length: 8 }, (_, i) => `<circle cx="${780 + (i * 97) % 380}" cy="${80 + (i * 61) % 360}" r="${80 + (i % 3) * 30}" fill="#5a4a48" opacity=".8" filter="url(#b6)"/>`).join('')}` : ''}
+    ${grad('sea', [[0, erupt ? '#3a4a5a' : '#2a7ac0'], [1, erupt ? '#1a2a3a' : '#1a4a80']])}${R(-96, 560, LW, 640, 'url(#sea)')}`;
+  const mid = erupt ? `<path d="M700,640 L860,520 L1060,520 L1220,640 Z" fill="#3a2a24"/><path d="M880,530 L1040,530 L980,470 L940,470 Z" fill="#ff7a2a" opacity=".8"/>`
+    : `<path d="M-96,620 C200,520 500,480 760,540 L760,700 C500,640 200,700 -96,760 Z" fill="#8a5a4a"/><path d="M1160,540 C1420,470 1760,500 2016,560 L2016,720 C1760,660 1420,640 1160,700 Z" fill="#8a5a4a"/>
+      ${Array.from({ length: 18 }, (_, i) => { const x = i < 9 ? 40 + i * 80 : 1200 + (i - 9) * 90, y = i < 9 ? 520 - Math.sin(i / 3) * 30 : 500 + Math.sin(i) * 10; return `${R(x, y, 50, 36, '#f6f6f2')}${i % 3 === 0 ? `<path d="M${x},${y} q25,-30 50,0" fill="#2a6ab8"/>` : ''}`; }).join('')}
+      <path d="M860,760 C900,720 1020,720 1060,760 L1040,780 L880,780 Z" fill="#3a2a24"/>`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'mid', depth: 0.8, svg: mid }, 'ACTORS'],
+    tint: erupt ? { color: '#3a1a10', op: 0.25 } : { color: '#f0e0c0', op: 0.04 },
+    lights: erupt ? [{ x: 960, y: 520, r: 500, color: '#ff7a2a', op: 0.3, flicker: 0.3 }] : [{ x: 1500, y: 100, r: 1000, color: '#fff4d8', op: 0.25 }],
+    fx: { dust: erupt ? 80 : 15 }, shadows: false,
+  };
+}
+function richat() { // the Eye of the Sahara seen from orbit
+  const far = `${R(-96, -54, LW, 1200, '#c89a5a')}${Array.from({ length: 40 }, (_, i) => `<ellipse cx="${(i * 233) % 2100 - 60}" cy="${(i * 151) % 1180 - 40}" rx="${60 + (i % 5) * 30}" ry="${20 + (i % 4) * 10}" fill="${i % 2 ? '#b8884a' : '#d8aa6a'}" opacity=".5"/>`).join('')}
+    <g transform="translate(960,540)">${[[420, '#8a6a4a'], [360, '#c8a070'], [300, '#7a5a3a'], [230, '#b8905a'], [160, '#6a4a30'], [90, '#a8804a'], [40, '#5a3a24']].map(([r, c]) => `<ellipse rx="${r}" ry="${r * 0.92}" fill="${c}" stroke="#4a3220" stroke-width="3" opacity=".9"/>`).join('')}</g>
+    ${R(-96, -54, LW, 1200, 'none', 'stroke="#000" stroke-width="0"')}${FONT()}${T(1700, 1040, 32, '#2a1a10', 'ภาพจำลองมุมมองจากอวกาศ', 'text-anchor="middle" opacity=".7"')}`;
+  return { layers: [{ id: 'far', depth: 0.5, svg: far }, 'ACTORS'], tint: { color: '#5a3a20', op: 0.08 }, lights: [{ x: 960, y: 540, r: 900, color: '#fff0d0', op: 0.15 }], fx: { dust: 10 }, shadows: false };
+}
+function academy() { // Plato's Athens: a stone portico with columns and an olive tree
+  const far = `${grad('sky', [[0, '#7aa8d8'], [1, '#f0ece0']])}${FULL('url(#sky)')}`;
+  const mid = `${R(200, 260, 1520, 60, '#e8e0cc', 'stroke="#a89a80" stroke-width="5"')}<path d="M180,260 L960,140 L1740,260 Z" fill="#e8e0cc" stroke="#a89a80" stroke-width="5"/>
+    ${Array.from({ length: 9 }, (_, i) => `${R(260 + i * 175, 320, 60, 560, '#f2ece0', 'stroke="#c8bca0" stroke-width="4"')}${R(245 + i * 175, 860, 90, 30, '#d8ccb0')}`).join('')}
+    ${R(-96, 880, LW, 320, '#c8b898')}<circle cx="1820" cy="640" r="160" fill="#7a8a5a"/>${R(1810, 760, 24, 140, '#5a4a3a')}`;
+  return { layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'mid', depth: 0.8, svg: mid }, 'ACTORS'], tint: { color: '#f0e0c0', op: 0.05 }, lights: [{ x: 1500, y: 150, r: 900, color: '#fff0d0', op: 0.22 }], fx: { dust: 25 }, shadows: true };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -2687,4 +2736,10 @@ export const LOCATIONS = {
   nonghan: () => nongHan(),
   nonghan_town: () => nongHan({ mode: 'town' }),
   nonghan_flood: () => nongHan({ mode: 'flood' }),
+  atlantis: () => atlantisCity(),
+  atlantis_sink: () => atlantisCity({ mode: 'sink' }),
+  santorini: () => santorini(),
+  santorini_erupt: () => santorini({ mode: 'eruption' }),
+  richat: () => richat(),
+  academy: () => academy(),
 };
