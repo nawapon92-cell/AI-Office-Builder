@@ -2216,6 +2216,90 @@ function mingHall({ mode = 'court' } = {}) { // Ming palace hall: red pillars, g
   };
 }
 
+
+// ---- EP32 old tutoring building kit (fictional) ----
+function tutorExt({ time = 'night' } = {}) { // old 5-storey shophouse tutoring school, only the 5th floor lit
+  const dawn = time === 'dawn';
+  const far = `${grad('sky', dawn ? [[0, '#6a7aa8'], [1, '#f2c8a0']] : [[0, '#05070f'], [1, '#1a1c2c']])}${FULL('url(#sky)')}
+    ${[[-96, 300, 360], [1500, 200, 520]].map(([x, y, w]) => R(x, y, w, 900, dawn ? '#5a5a6a' : '#0c0e16')).join('')}`;
+  const win = (x, y, lit) => R(x, y, 120, 90, lit ? '#f2e8a8' : dawn ? '#8a8a9a' : '#141620', 'stroke="#2a2a30" stroke-width="5"');
+  const mid = `${R(420, 80, 1080, 900, dawn ? '#b8a890' : '#3a3630')}${R(420, 80, 1080, 30, dawn ? '#8a7a64' : '#24201c')}
+    ${Array.from({ length: 5 }, (_, f) => Array.from({ length: 6 }, (_, i) => win(470 + i * 170, 130 + f * 160, !dawn && f === 0 && i !== 4)).join('')).join('')}
+    ${R(540, 560, 840, 90, dawn ? '#2a4a8a' : '#1a2440', 'rx="8"')}${FONT()}${T(960, 625, 56, dawn ? '#f2e8c0' : '#c8c0a0', 'สถาบันกวดวิชารุ่งอรุณ', 'text-anchor="middle" opacity=".9"')}
+    ${R(820, 800, 280, 180, dawn ? '#5a5048' : '#0a0a0c')}${R(-96, 970, LW, 230, dawn ? '#6a6a6a' : '#1a1a1e')}
+    ${dawn ? '' : `<circle cx="1530" cy="430" r="10" fill="#ffd860"/>`}`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'mid', depth: 0.8, svg: mid }, 'ACTORS'],
+    tint: dawn ? { color: '#f0c8a0', op: 0.08 } : { color: '#0a0c20', op: 0.3 },
+    lights: dawn ? [{ x: 960, y: 900, r: 1000, color: '#ffd8a0', op: 0.2 }] : [{ x: 960, y: 170, r: 700, color: '#f2e8a8', op: 0.18, flicker: 0.05 }], fx: { dust: 15 }, shadows: dawn,
+  };
+}
+function tutorRoom({ mode = 'normal' } = {}) { // classroom seen from the front: back wall with clock and door, rows of desks; dark / who (21st student) / empty
+  const dark = mode === 'dark' || mode === 'who', who = mode === 'who', empty = mode === 'empty';
+  const far = `${grad('wl', dark ? [[0, '#1a2026'], [1, '#10141a']] : [[0, '#d8dcd0'], [1, '#b8bcb0']])}${FULL('url(#wl)')}
+    ${R(160, 180, 220, 440, dark ? '#2a2420' : '#8a6a4a', 'stroke="#3a2a1a" stroke-width="6"')}${R(200, 220, 140, 100, dark ? '#0a0c10' : '#c8d8e0')}
+    <circle cx="960" cy="200" r="70" fill="${dark ? '#2a2a2a' : '#f2f2ee'}" stroke="#2a2a2a" stroke-width="8"/><path d="M960,200 L960,150 M960,200 L1000,215" stroke="#1a1a1a" stroke-width="7" stroke-linecap="round"/>
+    ${R(1300, 140, 520, 300, dark ? '#20242a' : '#e8ecd8', 'stroke="#5a5a5a" stroke-width="5"')}${FONT()}${T(1560, 230, 40, dark ? '#5a6050' : '#3a5a3a', 'เป้าหมาย: ติดคณะในฝัน', 'text-anchor="middle"')}
+    ${Array.from({ length: 12 }, (_, i) => R(1330 + (i % 6) * 82, 270 + Math.floor(i / 6) * 70, 64, 48, dark ? '#3a3a40' : ['#f2d060', '#8ac0e8', '#f29a9a'][i % 3])).join('')}`;
+  const desk = (x, y, k, lamp) => `${R(x - 120 * k, y, 240 * k, 26 * k, dark ? '#2a2420' : '#c8a878')}${R(x - 110 * k, y + 26 * k, 14 * k, 120 * k, '#3a3a3a')}${R(x + 96 * k, y + 26 * k, 14 * k, 120 * k, '#3a3a3a')}${lamp ? `<ellipse cx="${x}" cy="${y}" rx="${100 * k}" ry="${20 * k}" fill="#f2e8a8" opacity=".35"/>` : ''}`;
+  const back = `${Array.from({ length: 5 }, (_, i) => desk(300 + i * 330, 700, 0.75, false)).join('')}
+    ${who ? `<g opacity=".75"><circle cx="1660" cy="610" r="56" fill="#c8ccd0"/><path d="M1608,690 q52,-40 104,0 L1720,700 L1600,700 Z" fill="#c8ccd0"/><path d="M1620,580 q40,-60 84,0 L1710,650 L1610,650 Z" fill="#1a1a1e"/><circle cx="1660" cy="620" r="70" fill="#dff" opacity=".12"/></g>` : ''}`;
+  const front = `${Array.from({ length: 4 }, (_, i) => desk(260 + i * 470, 1010, 1.25, !empty && dark && i === 1)).join('')}`;
+  return {
+    layers: [{ id: 'far', depth: 0.4, svg: far }, { id: 'back', depth: 0.6, svg: back }, 'ACTORS', { id: 'front', depth: 1.05, svg: front }],
+    tint: dark ? { color: '#0a1020', op: 0.35 } : { color: '#e8f0e0', op: 0.04 },
+    lights: dark ? [{ x: 730, y: 900, r: 420, color: '#f2e8a8', op: 0.25 }, ...(who ? [{ x: 1660, y: 620, r: 240, color: '#bfe8ff', op: 0.18 }] : [])] : [{ x: 960, y: 0, r: 1200, color: '#ffffff', op: 0.15 }],
+    fx: { dust: dark ? 20 : 10 }, shadows: false,
+  };
+}
+function tutorScreen({ mode = 'teach' } = {}) { // the recorded video lecture on a TV: teach / look (the teacher stops and stares) / static
+  const look = mode === 'look', stat = mode === 'static';
+  const far = `${R(-96, -54, LW, 1200, '#1a1c22')}${R(260, 100, 1400, 800, '#0a0a0a', 'rx="20"')}${R(300, 140, 1320, 720, stat ? '#4a4a4a' : '#e8ecf0')}
+    ${stat ? Array.from({ length: 120 }, (_, i) => R(300 + ((i * 397) % 1300), 140 + ((i * 211) % 700), 20 + (i % 5) * 8, 4, i % 2 ? '#fff' : '#111', 'opacity=".7"')).join('') : `
+    ${R(340, 180, 760, 440, '#f8f8f4', 'stroke="#c8c8c0" stroke-width="4"')}${FONT()}${T(720, 280, 52, '#2a4a8a', 'sin²θ + cos²θ = 1', 'text-anchor="middle"')}${T(720, 380, 40, '#b23a2a', 'ออกสอบทุกปี!', 'text-anchor="middle"')}
+    <g transform="translate(1340,${look ? 560 : 600})"><circle cy="-120" r="${look ? 130 : 110}" fill="#e2b48c"/><path d="M-110,-150 q110,-110 220,0 q-110,-60 -220,0" fill="#1a1414"/>
+      ${look ? `<circle cx="-40" cy="-120" r="16" fill="#1a1a1a"/><circle cx="40" cy="-120" r="16" fill="#1a1a1a"/><path d="M-20,-60 L20,-60" stroke="#5a3a2a" stroke-width="6"/>` : `<path d="M-50,-120 q10,-10 20,0 M30,-120 q10,-10 20,0" stroke="#1a1a1a" stroke-width="6" fill="none"/><path d="M-24,-70 q24,20 48,0" stroke="#5a3a2a" stroke-width="6" fill="none"/>`}
+      <path d="M-150,40 q150,-110 300,0 L160,260 L-160,260 Z" fill="#3a5a8a"/></g>`}
+    ${R(-96, 900, LW, 300, '#2a2420')}${R(860, 900, 200, 30, '#3a3a3a')}`;
+  return {
+    layers: [{ id: 'far', depth: 0.5, svg: far }, 'ACTORS'],
+    tint: { color: '#0a1020', op: look || stat ? 0.25 : 0.12 },
+    lights: [{ x: 960, y: 500, r: 900, color: stat ? '#c8c8c8' : '#d8e8ff', op: 0.25, flicker: stat ? 0.4 : 0.05 }], fx: { dust: 10 }, shadows: false,
+  };
+}
+function tutorDesk({ mode = 'desk' } = {}) { // ground-floor reception counter with the sign-out book; book / book_own close-ups
+  if (mode !== 'desk') {
+    const own = mode === 'book_own';
+    const rows = [['ภูมิ', '20:58'], ['ฟ้า', '21:01'], ['ต้นข้าว', '21:02'], ['เมย์', '21:05']];
+    const far = `${R(-96, -54, LW, 1200, '#3a2a1e')}<g transform="rotate(-3 960 540)">${R(300, 80, 1320, 900, '#f2ead6', 'stroke="#c8b890" stroke-width="6"')}${FONT()}
+      ${T(960, 170, 50, '#3a2a1e', 'สมุดลงชื่อออก — ชั้น 5', 'text-anchor="middle"')}${R(360, 200, 1200, 4, '#8a7a60')}
+      ${Array.from({ length: 7 }, (_, i) => R(360, 300 + i * 100, 1200, 3, '#c8b8a0')).join('')}
+      ${(own ? rows : rows.slice(0, 3)).map(([n, t], i) => `${T(440, 280 + i * 100, 48, i === 3 ? '#8a1a1a' : '#2a3a6a', n, 'font-style="italic"')}${T(1400, 280 + i * 100, 44, i === 3 ? '#8a1a1a' : '#2a3a6a', t)}`).join('')}</g>`;
+    return { layers: [{ id: 'far', depth: 0.5, svg: far }, 'ACTORS'], tint: { color: '#2a1a10', op: 0.2 }, lights: [{ x: 960, y: 400, r: 800, color: '#ffe0a0', op: 0.3 }], fx: { dust: 15 }, shadows: false };
+  }
+  const far = `${R(-96, -54, LW, 1200, '#3a3a34')}${R(-96, 700, LW, 500, '#2a2a26')}${R(1300, 120, 420, 560, '#1a1a1a', 'stroke="#5a5a50" stroke-width="8"')}${R(1330, 150, 360, 500, '#4a4a44')}
+    ${FONT()}${T(400, 220, 46, '#d8d0b0', 'ประชาสัมพันธ์', 'text-anchor="middle"')}${R(200, 250, 400, 6, '#8a8270')}
+    <circle cx="960" cy="200" r="60" fill="#f2f2ee" stroke="#2a2a2a" stroke-width="7"/><path d="M960,200 L960,160 M960,200 L990,212" stroke="#1a1a1a" stroke-width="6"/>`;
+  const counter = `${R(-96, 820, 1300, 380, '#6a4a30', 'stroke="#3a2a1a" stroke-width="6"')}${R(-96, 800, 1300, 30, '#8a6a48')}${R(560, 770, 260, 40, '#f2ead6', 'stroke="#c8b890" stroke-width="4"')}<path d="M820,780 l60,-30" stroke="#2a2a6a" stroke-width="8"/>`;
+  return {
+    layers: [{ id: 'far', depth: 0.5, svg: far }, 'ACTORS', { id: 'counter', depth: 1.02, svg: counter }],
+    tint: { color: '#1a1810', op: 0.2 }, lights: [{ x: 700, y: 300, r: 700, color: '#f2e8b0', op: 0.25, flicker: 0.05 }], fx: { dust: 15 }, shadows: false,
+  };
+}
+function tutorHall({ mode = 'hall' } = {}) { // 5th-floor corridor: doors 501–504, 504 closed with a chained door; lift at the end
+  const lift = mode === 'lift';
+  const far = `${grad('hw', [[0, '#2a2e34'], [1, '#14161a']])}${FULL('url(#hw)')}
+    <path d="M-96,-54 L700,300 L1220,300 L2016,-54 Z" fill="#20242a"/><path d="M-96,1200 L700,760 L1220,760 L2016,1200 Z" fill="#3a3630"/>
+    ${R(700, 300, 520, 460, lift ? '#1a1c20' : '#262a30')}
+    ${lift ? `${R(780, 360, 360, 400, '#8a8a90', 'stroke="#4a4a50" stroke-width="6"')}${R(950, 360, 20, 400, '#4a4a50')}${R(1180, 480, 30, 60, '#2a2a2a')}<circle cx="1195" cy="510" r="10" fill="#ffd860"/>${FONT()}${T(960, 345, 40, '#f2a020', '5', 'text-anchor="middle"')}` : `${R(860, 430, 200, 330, '#4a3a2a')}${FONT()}${T(960, 410, 34, '#c8c0a0', 'ลิฟต์', 'text-anchor="middle"')}`}
+    ${[[160, 380, 1.6, '501'], [460, 420, 1.15, '502'], [1500, 420, 1.15, '503'], [1780, 380, 1.6, '504']].map(([x, y, k, n]) => `<g transform="translate(${x},${y}) scale(${k})">${R(-70, -40, 140, 300, n === '504' ? '#3a2a20' : '#5a4a3a', 'stroke="#2a1a10" stroke-width="5"')}${R(-36, -80, 72, 30, '#d8d0b0')}${T(0, -56, 24, '#2a1a10', n, 'text-anchor="middle"')}${n === '504' ? '<path d="M-70,60 L70,140 M-70,140 L70,60" stroke="#8a8a8a" stroke-width="8"/>' : ''}</g>`).join('')}
+    ${Array.from({ length: 4 }, (_, i) => `<rect x="${860 - i * 60}" y="${-20 + i * 70}" width="${200 + i * 120}" height="14" fill="#e8f0e0" opacity="${i === 2 ? 0.15 : 0.6}"/>`).join('')}`;
+  return {
+    layers: [{ id: 'far', depth: 0.5, svg: far }, 'ACTORS'],
+    tint: { color: '#0a1018', op: 0.3 }, lights: [{ x: 960, y: 200, r: 800, color: '#d8f0e0', op: 0.2, flicker: 0.15 }], fx: { dust: 15 }, shadows: false,
+  };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -2476,4 +2560,18 @@ export const LOCATIONS = {
   ming_court: () => mingHall(),
   ming_archive: () => mingHall({ mode: 'archive' }),
   ming_fire: () => mingHall({ mode: 'fire' }),
+  tu_ext: () => tutorExt(),
+  tu_ext_dawn: () => tutorExt({ time: 'dawn' }),
+  tu_room: () => tutorRoom(),
+  tu_room_dark: () => tutorRoom({ mode: 'dark' }),
+  tu_room_who: () => tutorRoom({ mode: 'who' }),
+  tu_room_empty: () => tutorRoom({ mode: 'empty' }),
+  tu_screen: () => tutorScreen(),
+  tu_screen_look: () => tutorScreen({ mode: 'look' }),
+  tu_screen_static: () => tutorScreen({ mode: 'static' }),
+  tu_desk: () => tutorDesk(),
+  tu_book: () => tutorDesk({ mode: 'book' }),
+  tu_book_own: () => tutorDesk({ mode: 'book_own' }),
+  tu_hall: () => tutorHall(),
+  tu_lift: () => tutorHall({ mode: 'lift' }),
 };
