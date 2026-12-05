@@ -1697,6 +1697,113 @@ function riceTable({ kind = 'sticky' } = {}) { // close on a meal: sticky rice i
   };
 }
 
+
+// ---- EP24 Hannibal kit ----
+export const MG = (lon, lat) => [Math.round((lon + 9.5) * 64), Math.round((46.5 - lat) * 86)];
+const MPTS = (a) => a.map(([lo, la]) => MG(lo, la).join(',')).join(' ');
+const EUROPE = [[-1.8, 47.5], [-1.2, 44.5], [-1.8, 43.4], [-4.5, 43.4], [-9, 43.6], [-9.3, 43], [-8.8, 41.5], [-9.5, 39.4], [-8.8, 38.7], [-8.9, 37], [-7.4, 37.2], [-6.3, 36.6], [-5.6, 36], [-4.4, 36.7], [-2.2, 36.7], [-1.5, 37.5], [-0.4, 38.4], [0.2, 38.8], [-0.3, 39.5], [0.9, 41], [3.2, 41.9], [3.1, 43], [4.5, 43.4], [6, 43.1], [7.5, 43.8], [8.8, 44.4], [10.2, 43.9], [10.5, 42.9], [11.2, 42.4], [12.4, 41.7], [13.6, 41.2], [14.3, 40.8], [15.6, 40.1], [16.0, 39.0], [15.7, 38.0], [16.1, 38.0], [17.1, 38.9], [16.6, 39.8], [17.2, 40.4], [18.5, 40.1], [18.4, 40.6], [16.0, 41.4], [15.2, 41.9], [14.0, 42.7], [13.6, 43.5], [12.3, 44.5], [12.4, 45.4], [13.6, 45.7], [14.5, 45.3], [15.9, 43.6], [17.5, 43.0], [18.6, 42.4], [19.4, 41.8], [19.5, 40.5], [19.9, 39.6], [21.5, 39.6], [21.5, 47.5]];
+const AFRICA = [[-9.5, 33], [-6.8, 34], [-6.0, 35.8], [-5.3, 35.9], [-2, 35.1], [1, 36.5], [3, 36.8], [6.5, 37.1], [8.6, 36.9], [9.9, 37.3], [10.3, 36.8], [11.1, 37.1], [10.6, 35.8], [11.1, 35.2], [10.1, 34.2], [10.5, 33], [-9.5, 33]];
+const ISLES = [[[12.4, 37.8], [13.4, 38.2], [15.6, 38.3], [15.1, 37.3], [15.2, 36.7], [14.3, 37.0], [12.6, 37.6]], [[8.4, 39.0], [9.0, 39.0], [9.6, 39.2], [9.8, 40.9], [9.2, 41.2], [8.2, 40.9], [8.4, 40.0]], [[9.4, 43.0], [9.6, 42.2], [9.2, 41.4], [8.6, 41.8], [8.6, 42.6]]];
+export const MCITY = { carthage: [10.32, 36.85], rome: [12.5, 41.9], cartagena: [-0.98, 37.6], saguntum: [-0.27, 39.68], cannae: [16.13, 41.3], trebia: [9.7, 45.05], trasimene: [12.1, 43.13], zama: [9.4, 36.3], rhone: [4.7, 44.1] };
+const MCITY_TH = { carthage: 'คาร์เธจ', rome: 'โรม', cartagena: 'คาร์เธจใหม่', saguntum: 'ซากุนตุม', cannae: 'คานเน', trebia: 'เทรเบีย', trasimene: 'ทราซิเมเน', zama: 'ซามา', rhone: 'แม่น้ำโรน' };
+function mapMed({ cities = [], labels = true } = {}) {
+  const sea = `${grad('sea', [[0, '#a9c3c0'], [1, '#8fb0ae']])}${FULL('url(#sea)')}
+    ${Array.from({ length: 30 }, (_, i) => `<path d="M${-96 + (i % 6) * 380 + (i % 2) * 120},${-20 + Math.floor(i / 6) * 240} q30,-14 60,0 t60,0" stroke="#7a9e9c" stroke-width="3" fill="none" opacity=".6"/>`).join('')}`;
+  const poly = (a) => `<polygon points="${MPTS(a)}" fill="#e6d3a8" stroke="#6a5232" stroke-width="5" stroke-linejoin="round"/>`;
+  const mtn = (pts, h, snow) => pts.map(([lo, la], i) => { const [x, y] = MG(lo, la), hh = h + (i % 2) * 14; return `<path d="M${x - hh},${y + hh * 0.4} L${x},${y - hh} L${x + hh},${y + hh * 0.4} Z" fill="#a8885a" stroke="#6a5232" stroke-width="3"/>${snow ? `<path d="M${x - hh * 0.35},${y - hh * 0.4} L${x},${y - hh} L${x + hh * 0.35},${y - hh * 0.4} Z" fill="#fff"/>` : ''}`; }).join('');
+  const river = (a) => `<polyline points="${MPTS(a)}" fill="none" stroke="#7fa8b8" stroke-width="8" stroke-linecap="round"/>`;
+  const land = `${poly(EUROPE)}${poly(AFRICA)}${ISLES.map(poly).join('')}<circle cx="${MG(2.9, 39.6)[0]}" cy="${MG(2.9, 39.6)[1]}" r="16" fill="#e6d3a8" stroke="#6a5232" stroke-width="4"/>
+    ${river([[4.8, 43.4], [4.8, 44.9], [4.9, 45.8], [5.5, 46.4]])}${river([[7.6, 45.0], [9.7, 45.1], [11.6, 45.0], [12.4, 44.9]])}
+    ${mtn([[-1.4, 43.0], [-0.2, 42.8], [1.0, 42.7], [2.2, 42.5]], 30, false)}
+    ${mtn([[6.2, 44.2], [6.6, 44.8], [6.9, 45.4], [7.4, 45.9], [8.3, 46.3], [9.3, 46.4], [10.3, 46.4], [11.3, 46.5], [12.3, 46.4]], 40, true)}`;
+  const T2 = (lo, la, size, fill, text, extra = '') => { const [x, y] = MG(lo, la); return `<text x="${x}" y="${y}" font-family="Kanit" font-weight="600" font-size="${size}" fill="${fill}" text-anchor="middle" ${extra}>${text}</text>`; };
+  const lab = `${FONT()}${labels ? `${T2(-4.6, 40.3, 46, '#5a3a24', 'ไอบีเรีย', 'opacity=".75"')}${T2(-4.6, 39.8, 32, '#5a3a24', '(สเปน)', 'opacity=".7"')}
+    ${T2(2.4, 45.6, 44, '#5a3a24', 'กอล', 'opacity=".75"')}${T2(2.4, 45.1, 30, '#5a3a24', '(ฝรั่งเศส)', 'opacity=".7"')}
+    ${T2(15.6, 42.4, 40, '#5a3a24', 'อิตาลี', 'opacity=".75"')}${T2(2.6, 34.5, 40, '#5a3a24', 'แอฟริกาเหนือ', 'opacity=".75"')}
+    ${T2(5.6, 38.9, 36, '#3a5a5a', 'ทะเลเมดิเตอร์เรเนียน', 'opacity=".8"')}
+    ${T2(9.2, 45.75, 30, '#3a2414', 'เทือกเขาแอลป์', 'stroke="#f6ecd2" stroke-width="6" paint-order="stroke"')}${T2(0.4, 42.1, 26, '#3a2414', 'พิเรนีส', 'stroke="#f6ecd2" stroke-width="6" paint-order="stroke"')}` : ''}
+    ${cities.map((k) => { const [x, y] = MG(...MCITY[k]); const cap = k === 'carthage' || k === 'rome', col = k === 'rome' ? '#2a4a8a' : k === 'carthage' || k === 'cartagena' ? '#b23a2a' : '#3a2a1e';
+      return `<circle cx="${x}" cy="${y}" r="${cap ? 15 : 10}" fill="${col}" stroke="#f6ecd2" stroke-width="4"/>${cap ? `<circle cx="${x}" cy="${y}" r="26" fill="none" stroke="${col}" stroke-width="4"/>` : ''}
+        <text x="${x + 22}" y="${y + 12}" font-family="Kanit" font-weight="700" font-size="${cap ? 40 : 32}" fill="#2a1a10" stroke="#f6ecd2" stroke-width="8" paint-order="stroke">${MCITY_TH[k]}</text>`; }).join('')}`;
+  const paper = `<g opacity=".35">${blobs(83, 40, [-96, 2016], [-54, 1134], [40, 140], '#8a6a3a').replaceAll('<circle', '<circle opacity=".12"')}</g>
+    <rect x="-80" y="-40" width="2080" height="1160" fill="none" stroke="#4a3220" stroke-width="16" opacity=".6"/>`;
+  return {
+    layers: [{ id: 'sea', depth: 0.98, svg: sea }, { id: 'land', depth: 1.0, svg: land + lab + paper }, 'ACTORS'],
+    tint: { color: '#5a3a20', op: 0.08 }, lights: [{ x: 960, y: 540, r: 1100, color: '#fff0d0', op: 0.12 }], fx: { dust: 15 }, shadows: false,
+  };
+}
+function snowPeak(x, y, w, h, rock, snow) {
+  return `<path d="M${x - w},${y} L${x - w * 0.2},${y - h * 0.8} L${x},${y - h} L${x + w * 0.3},${y - h * 0.7} L${x + w},${y} Z" fill="${rock}"/>
+    <path d="M${x - w * 0.42},${y - h * 0.52} L${x - w * 0.2},${y - h * 0.8} L${x},${y - h} L${x + w * 0.3},${y - h * 0.7} L${x + w * 0.5},${y - h * 0.45} L${x + w * 0.2},${y - h * 0.55} L${x},${y - h * 0.42} L${x - w * 0.18},${y - h * 0.58} Z" fill="${snow}"/>`;
+}
+function alps({ mode = 'climb' } = {}) { // Alpine pass: climb / snow (storm) / summit (view to Italy) / rock (boulder blocks the path) / today
+  const storm = mode === 'snow', summit = mode === 'summit', today = mode === 'today';
+  const sky = storm ? [[0, '#5a6070'], [1, '#b8c0c8']] : summit ? [[0, '#7aa8d8'], [0.7, '#e8e4d8'], [1, '#f2e8d0']] : [[0, '#8ab4dc'], [1, '#eef2f4']];
+  const far = `${grad('sky', sky)}${FULL('url(#sky)')}
+    <g filter="url(#b3)" opacity="${storm ? 0.5 : 0.9}">${snowPeak(200, 640, 360, 420, '#8a94a8', '#f4f6fa')}${snowPeak(760, 640, 420, 520, '#7a8498', '#f4f6fa')}${snowPeak(1400, 640, 400, 460, '#8a94a8', '#f4f6fa')}${snowPeak(1900, 640, 300, 360, '#7a8498', '#f4f6fa')}</g>
+    ${summit ? `${R(-96, 620, LW, 200, '#9ab87a')}<g filter="url(#b3)">${blobs(241, 30, [-96, 2016], [620, 760], [20, 50], '#7a9a5a')}</g><path d="M200,700 C600,680 900,740 1400,700 S1900,720 2016,710" stroke="#9ac0d0" stroke-width="10" fill="none" opacity=".8"/>` : ''}`;
+  const rock = storm ? '#5a5a64' : '#7a7068', snowC = storm ? '#d8dce4' : '#f6f8fc';
+  const mid = summit
+    ? `<path d="M-96,1200 L-96,820 C300,780 700,860 1000,900 C1300,860 1600,800 2016,840 L2016,1200 Z" fill="${rock}"/><path d="M-96,840 C300,800 700,880 1000,920 C1300,880 1600,820 2016,860 L2016,900 C1600,870 1300,930 1000,960 C700,920 300,850 -96,880 Z" fill="${snowC}"/>
+       ${R(-96, 960, LW, 240, snowC)}`
+    : `<path d="M-96,-60 L-96,980 L1100,980 C900,900 760,760 700,640 L640,640 C600,500 560,300 480,120 L420,-60 Z" fill="${rock}" opacity="${storm ? 0.75 : 1}"/>
+       <path d="M420,-60 L480,120 C560,300 600,500 640,640 L600,640 C560,500 520,300 440,140 L380,-60 Z" fill="${snowC}" opacity=".85"/>
+       ${R(-96, 640, 760, 26, snowC)}${R(-96, 666, 740, 16, '#000', 'opacity=".12"')}
+       <path d="M1100,980 L2016,980 L2016,820 C1800,800 1600,860 1400,900 Z" fill="${rock}" opacity=".85"/>
+       ${blobs(242, 12, [-96, 600], [100, 900], [40, 110], '#000').replaceAll('<circle', '<circle opacity=".07"')}
+       ${R(-96, 940, LW, 260, snowC)}<path d="M-96,940 C400,920 1200,960 2016,930 L2016,960 C1200,990 400,950 -96,970 Z" fill="#c8d0dc"/>
+       ${mode === 'rock' ? `<path d="M1180,960 C1160,760 1260,640 1420,620 C1580,600 1700,700 1720,820 C1740,900 1700,960 1660,970 Z" fill="#6a6058" stroke="#3a3430" stroke-width="6"/><path d="M1300,700 L1380,800 L1340,880 M1500,660 L1480,760 L1560,860" stroke="#3a3430" stroke-width="6" fill="none"/>` : ''}
+       ${today ? `${R(-96, 930, LW, 20, '#8a7a6a')}${R(1500, 760, 12, 180, '#5a4a3a')}${R(1440, 760, 140, 60, '#e8c040', 'rx="6"')}` : ''}`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'mid', depth: 0.75, svg: mid }, 'ACTORS'],
+    tint: storm ? { color: '#4a5468', op: 0.22 } : { color: '#e8eef8', op: 0.06 },
+    lights: storm ? [] : [{ x: 1600, y: 150, r: 1000, color: '#fff4dc', op: 0.25 }],
+    fx: storm ? { dust: 140, fog: 0.45 } : { dust: today ? 10 : 30, fog: 0.08 }, shadows: !storm,
+  };
+}
+function ancientHall({ kind = 'carthage' } = {}) { // Carthage: temple with an altar flame / Rome: senate with white columns
+  const carth = kind === 'carthage';
+  const wall = carth ? '#7a4a3a' : '#e8e0d0', col = carth ? '#c8a878' : '#f6f2ea', drape = carth ? '#5a2a6a' : '#a8282a';
+  const back = `${R(-96, -54, LW, 1260, wall)}${Array.from({ length: 6 }, (_, i) => { const x = 80 + i * 360; return `${R(x, 60, 110, 860, col)}${R(x - 20, 40, 150, 40, col)}${R(x - 20, 900, 150, 40, col)}${Array.from({ length: 4 }, (_, j) => R(x + 14 + j * 24, 90, 8, 800, '#000', 'opacity=".06"')).join('')}`; }).join('')}
+    ${(carth ? [260, 980, 1700] : [260, 1700]).map((x) => `<path d="M${x - 130},0 Q${x},120 ${x + 130},0 L${x + 120},400 Q${x},300 ${x - 120},400 Z" fill="${drape}" opacity=".9"/>`).join('')}
+    ${carth ? `<path d="M960,200 l-60,40 l60,40 l60,-40 Z" fill="#d9a531"/><circle cx="960" cy="180" r="30" fill="none" stroke="#d9a531" stroke-width="10"/>` : `${FONT()}${T(960, 210, 90, '#a8282a', 'SPQR', 'text-anchor="middle" letter-spacing="12"')}`}
+    ${R(-96, 940, LW, 260, carth ? '#5a3a2a' : '#c8bca8')}${Array.from({ length: 12 }, (_, i) => R(-96 + i * 180, 940, 2, 260, '#000', 'opacity=".15"')).join('')}`;
+  const front = carth ? `${R(860, 820, 200, 140, '#8a6a4a')}${R(840, 800, 240, 30, '#a8885a')}<path d="M960,800 C910,770 910,700 950,640 C955,690 980,700 975,620 C1020,690 1020,770 960,800 Z" fill="#ff8a2a"/><path d="M960,800 C935,780 940,740 960,710 C970,740 990,760 960,800 Z" fill="#ffe06a"/>` : '';
+  return {
+    layers: [{ id: 'back', depth: 0.7, svg: back }, ...(front ? [{ id: 'altar', depth: 0.8, svg: front }] : []), 'ACTORS'],
+    tint: carth ? { color: '#3a1a10', op: 0.18 } : { color: '#f0e8d8', op: 0.05 },
+    lights: carth ? [{ id: 'fire', x: 960, y: 720, r: 700, color: '#ff9a4a', op: 0.35, flicker: 0.3 }] : [{ x: 960, y: 200, r: 1000, color: '#fff4dc', op: 0.2 }],
+    fx: { dust: 25 }, shadows: true,
+  };
+}
+function rhone({ raft = false } = {}) { // the broad Rhone: far bank with Gaulish warriors' woods, rafts in mid-river
+  const far = `${grad('sky', [[0, '#8fa8c0'], [1, '#e8e4d8']])}${FULL('url(#sky)')}
+    <g filter="url(#b3)">${Array.from({ length: 16 }, (_, i) => pine(-60 + i * 135, 520, 160 + (i % 3) * 40, '#3a5a44')).join('')}${R(-96, 500, LW, 40, '#4a6a4a')}</g>`;
+  const water = `${grad('rw', [[0, '#7aa0b0'], [1, '#4a7888']])}${R(-96, 520, LW, 420, 'url(#rw)')}
+    ${Array.from({ length: 22 }, (_, i) => `<path d="M${-60 + (i % 8) * 270},${560 + Math.floor(i / 8) * 120} q40,-10 80,0" stroke="#e8f0f0" stroke-width="4" fill="none" opacity=".45"/>`).join('')}
+    ${raft ? `${R(420, 820, 1080, 60, '#8a6a3a')}${Array.from({ length: 22 }, (_, i) => R(420 + i * 49, 820, 4, 60, '#5a3a20')).join('')}${R(440, 800, 1040, 24, '#7a8a4a')}` : ''}
+    ${grad('bank', [[0, '#a89a6a'], [1, '#7a6a44']])}<path d="M-96,960 C400,940 1200,980 2016,950 L2016,1200 L-96,1200 Z" fill="url(#bank)"/>`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'water', depth: 0.85, svg: water }, 'ACTORS'],
+    tint: { color: '#f0dcc0', op: 0.05 }, lights: [{ x: 1600, y: 200, r: 900, color: '#fff0d0', op: 0.22 }], fx: { dust: 20 }, shadows: true,
+  };
+}
+function italyPlain({ mode = 'winter' } = {}) { // north Italian river valley: winter (snowy Alps behind) / fog (lake mist) / summer (dry plain)
+  const fog = mode === 'fog', summer = mode === 'summer';
+  const far = `${grad('sky', fog ? [[0, '#9aa4b0'], [1, '#d8dce0']] : summer ? [[0, '#8fb0d0'], [1, '#f2e4c4']] : [[0, '#8a9ab0'], [1, '#e4e8ec']])}${FULL('url(#sky)')}
+    <g filter="url(#b3)" opacity="${fog ? 0.3 : 0.85}">${summer ? ridge(251, 520, 60, '#9a9a7a') : `${snowPeak(400, 560, 420, 300, '#8a94a8', '#f4f6fa')}${snowPeak(1200, 560, 520, 360, '#7a8498', '#f4f6fa')}${snowPeak(1850, 560, 380, 280, '#8a94a8', '#f4f6fa')}`}</g>`;
+  const g1 = summer ? '#c8b070' : mode === 'winter' ? '#c8ccc0' : '#7a8a6a', g2 = summer ? '#a89050' : mode === 'winter' ? '#a8b0a0' : '#5a6a4a';
+  const ground = `${grad('gr', [[0, g1], [1, g2]])}${R(-96, 560, LW, 640, 'url(#gr)')}
+    ${fog ? `${grad('lk', [[0, '#a8b8c0'], [1, '#8aa0a8']])}<path d="M-96,560 L2016,560 L2016,700 C1400,720 600,690 -96,720 Z" fill="url(#lk)"/>` : `<path d="M-96,760 C400,700 900,800 1400,700 S1900,640 2016,660 L2016,700 C1900,690 1500,750 1400,750 C900,850 400,750 -96,810 Z" fill="${mode === 'winter' ? '#9ab0c0' : '#7aa0b0'}"/>`}
+    ${[120, 380, 1560, 1840].map((x, i) => `<path d="M${x},${640 + (i % 2) * 20} L${x},${520 + (i % 2) * 20} M${x},${560 + (i % 2) * 20} l-30,-40 M${x},${580 + (i % 2) * 20} l34,-44" stroke="${summer ? '#5a4a2a' : '#4a3a2a'}" stroke-width="10" stroke-linecap="round"/>${summer ? `<circle cx="${x}" cy="${510 + (i % 2) * 20}" r="60" fill="#6a7a3a"/>` : ''}`).join('')}`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'ground', depth: 0.8, svg: ground }, 'ACTORS'],
+    tint: fog ? { color: '#a0a8b0', op: 0.2 } : mode === 'winter' ? { color: '#c8d4e4', op: 0.12 } : { color: '#f0dcc0', op: 0.06 },
+    lights: [{ x: 1600, y: 150, r: 900, color: '#fff2d8', op: fog ? 0.08 : 0.2 }],
+    fx: fog ? { dust: 10, fog: 0.6 } : mode === 'winter' ? { dust: 80, fog: 0.15 } : { dust: 40 }, shadows: !fog,
+  };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -1876,4 +1983,21 @@ export const LOCATIONS = {
   rice_sticky: () => riceTable({ kind: 'sticky' }),
   rice_steamed: () => riceTable({ kind: 'steamed' }),
   rice_both: () => riceTable({ kind: 'both' }),
+  med: () => mapMed(),
+  med_rome: () => mapMed({ cities: ['carthage', 'rome'] }),
+  med_route: () => mapMed({ cities: ['carthage', 'rome', 'cartagena', 'saguntum', 'rhone'] }),
+  med_italy: () => mapMed({ cities: ['carthage', 'rome', 'trebia', 'trasimene', 'cannae'] }),
+  med_zama: () => mapMed({ cities: ['carthage', 'rome', 'zama', 'cannae'] }),
+  alps: () => alps({ mode: 'climb' }),
+  alps_snow: () => alps({ mode: 'snow' }),
+  alps_summit: () => alps({ mode: 'summit' }),
+  alps_rock: () => alps({ mode: 'rock' }),
+  alps_today: () => alps({ mode: 'today' }),
+  carthage_hall: () => ancientHall({ kind: 'carthage' }),
+  senate: () => ancientHall({ kind: 'rome' }),
+  rhone: () => rhone(),
+  rhone_raft: () => rhone({ raft: true }),
+  italy_winter: () => italyPlain({ mode: 'winter' }),
+  italy_fog: () => italyPlain({ mode: 'fog' }),
+  italy_summer: () => italyPlain({ mode: 'summer' }),
 };
