@@ -2545,6 +2545,37 @@ function songkhla({ mode = 'bay' } = {}) { // bay (beach + rat & cat islands + h
   };
 }
 
+
+// ---- EP41 Nazca kit ----
+const NZ_BIRD = 'M0,-600 L0,-340 M-34,-300 A34,34 0 1 1 34,-300 A34,34 0 1 1 -34,-300 M-40,-270 C-60,-150 -50,0 0,60 C50,0 60,-150 40,-270 M-45,-210 L-330,-340 L-370,-270 L-300,-240 L-350,-190 L-270,-170 L-310,-120 L-50,-130 M45,-210 L330,-340 L370,-270 L300,-240 L350,-190 L270,-170 L310,-120 L50,-130 M-25,40 L-100,270 L-45,235 L0,310 L45,235 L100,270 L25,40';
+const NZ_MONKEY = 'M-200,40 C-260,-60 -180,-160 -80,-120 C-20,-100 20,-40 80,-60 C160,-90 200,-20 160,40 C120,100 40,90 0,60 C-60,20 -120,120 -200,40 Z M80,-60 C100,-160 200,-200 260,-140 C320,-80 280,0 220,-20 C180,-40 200,-100 240,-100 M-200,40 l-40,90 M-140,70 l-20,100 M120,60 l20,100 M160,40 l60,80';
+const NZ_SPIDER = 'M0,-120 C60,-120 80,-40 60,0 C80,40 60,120 0,120 C-60,120 -80,40 -60,0 C-80,-40 -60,-120 0,-120 Z M-60,-60 L-200,-180 L-240,-100 M-60,-20 L-240,-40 M-60,30 L-240,60 M-60,70 L-200,180 M60,-60 L200,-180 L240,-100 M60,-20 L240,-40 M60,30 L240,60 M60,70 L200,180';
+function nazca({ mode = 'ground' } = {}) { // ground (eye level) / aerial (top-down bird) / aerial2 (monkey+spider+lines) / tower (viewing tower) / dusk / dig (researchers + drone)
+  const aerial = mode === 'aerial' || mode === 'aerial2', dusk = mode === 'dusk', tower = mode === 'tower', dig = mode === 'dig';
+  if (aerial) {
+    const two = mode === 'aerial2';
+    const far = `${grad('ds', [[0, '#c08a5a'], [1, '#a8724a']])}${FULL('url(#ds)')}${Array.from({ length: 220 }, (_, i) => `<circle cx="${(i * 137) % 2112 - 96}" cy="${(i * 263) % 1188 - 54}" r="${3 + (i % 4)}" fill="#7a4a2a" opacity=".5"/>`).join('')}
+      ${[[-96, 200, 2016, 900], [200, -54, 1500, 1134], [-96, 1000, 2016, 100]].map(([a, b, c, d]) => `<path d="M${a},${b} L${c},${d}" stroke="#e8c8a0" stroke-width="22" opacity=".75"/>`).join('')}
+      <path d="M1400,-54 L1900,1134 L1700,1134 Z" fill="#e0bc90" opacity=".45"/>`;
+    const fig = two
+      ? `<g transform="translate(620,560) scale(1.25)"><path d="${NZ_MONKEY}" fill="none" stroke="#f6e6cc" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(1440,420) scale(.9)"><path d="${NZ_SPIDER}" fill="none" stroke="#f6e6cc" stroke-width="16" stroke-linejoin="round"/></g>`
+      : `<g transform="translate(960,580) scale(0.95)"><path d="${NZ_BIRD}" fill="none" stroke="#f6e6cc" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/></g>`;
+    return { layers: [{ id: 'far', depth: 0.95, svg: far }, { id: 'mid', depth: 1.0, svg: fig }, 'ACTORS'], tint: { color: '#f0c080', op: 0.06 }, lights: [{ x: 960, y: 400, r: 1100, color: '#fff0d0', op: 0.15 }], fx: { dust: 25 }, shadows: false };
+  }
+  const far = `${grad('sky', dusk ? [[0, '#3a2a5a'], [0.6, '#d0705a'], [1, '#f2b070']] : [[0, '#5aa0e0'], [1, '#f0e8d8']])}${FULL('url(#sky)')}
+    <g filter="url(#b3)">${ridge(151, 560, 140, dusk ? '#6a4a5a' : '#b08a6a')}</g>`;
+  const ground = `${grad('gd', dusk ? [[0, '#9a6a4a'], [1, '#6a4a30']] : [[0, '#c89a6a'], [1, '#a8744a']])}${R(-96, 600, LW, 600, 'url(#gd)')}
+    ${Array.from({ length: 160 }, (_, i) => `<ellipse cx="${(i * 137) % 2112 - 96}" cy="${640 + (i * 71) % 560}" rx="${6 + (i % 5) * 2}" ry="${3 + (i % 3)}" fill="#6a3a1e" opacity=".6"/>`).join('')}
+    <path d="M700,1200 L930,620 L990,620 L1220,1200 Z" fill="#ecd0a8" opacity=".85"/><path d="M-96,900 L600,640 L620,646 L-96,940 Z" fill="#ecd0a8" opacity=".6"/>
+    ${tower ? `<g transform="translate(1500,1060)">${R(-12, -620, 24, 620, '#8a8a8a')}${R(-130, -620, 24, 620, '#8a8a8a')}${R(-160, -640, 200, 26, '#6a6a6a')}${R(-160, -400, 200, 18, '#6a6a6a')}${R(-160, -180, 200, 18, '#6a6a6a')}<path d="M-118,-180 L-24,-400 M-118,-400 L-24,-620" stroke="#7a7a7a" stroke-width="10"/></g>` : ''}
+    ${dig ? `${R(200, 860, 260, 80, '#e8e0cc')}<path d="M220,860 L330,800 L440,860" fill="#e8e0cc" stroke="#8a8478" stroke-width="4"/><g transform="translate(1300,380)">${R(-50, -14, 100, 28, '#2a2a2a')}${[[-90, -40], [90, -40], [-90, 40], [90, 40]].map(([x, y]) => `<path d="M0,0 L${x},${y}" stroke="#2a2a2a" stroke-width="8"/><ellipse cx="${x}" cy="${y}" rx="44" ry="10" fill="#4a4a4a" opacity=".6"/>`).join('')}<circle r="10" fill="#c84a2a"/></g>` : ''}`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'ground', depth: 0.8, svg: ground }, 'ACTORS'],
+    tint: dusk ? { color: '#4a2030', op: 0.14 } : { color: '#f0c080', op: 0.06 },
+    lights: [{ x: 1600, y: dusk ? 460 : 150, r: 900, color: dusk ? '#ffb060' : '#fff0d0', op: 0.24 }], fx: { dust: 35 }, shadows: true,
+  };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -2861,4 +2892,10 @@ export const LOCATIONS = {
   sk_bay_today: () => songkhla({ mode: 'today' }),
   sk_deck: () => songkhla({ mode: 'deck' }),
   sk_swim: () => songkhla({ mode: 'swim' }),
+  nz_ground: () => nazca(),
+  nz_dusk: () => nazca({ mode: 'dusk' }),
+  nz_tower: () => nazca({ mode: 'tower' }),
+  nz_dig: () => nazca({ mode: 'dig' }),
+  nz_bird: () => nazca({ mode: 'aerial' }),
+  nz_monkey: () => nazca({ mode: 'aerial2' }),
 };
