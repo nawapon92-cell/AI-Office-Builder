@@ -2061,9 +2061,9 @@ function mapGreece({ cities = [] } = {}) {
   const CRETE = [[23.5, 35.6], [24.5, 35.3], [26.3, 35.2], [26.2, 34.9], [24.5, 34.8], [23.5, 35.2]];
   const poly = (a) => `<polygon points="${P3(a)}" fill="#e6d3a8" stroke="#6a5232" stroke-width="5" stroke-linejoin="round"/>`;
   const sea = `${grad('sea', [[0, '#a9c3c0'], [1, '#8fb0ae']])}${FULL('url(#sea)')}`;
-  const CT = { athens: [23.73, 37.98, 'เอเธนส์'], sparta: [22.43, 37.07, 'สปาร์ตา'], thermo: [22.53, 38.8, 'เทอร์มอพิลี'], salamis: [23.48, 37.9, 'ซาลามิส'], sardis: [28.04, 38.49, 'ซาร์ดิส'], hellespont: [26.4, 40.2, 'ช่องแคบเฮลเลสปอนต์'] };
+  const CT = { athens: [23.73, 37.98, 'เอเธนส์'], sparta: [22.43, 37.07, 'สปาร์ตา'], thermo: [22.53, 38.8, 'เทอร์มอพิลี'], salamis: [23.48, 37.9, 'ซาลามิส'], sardis: [28.04, 38.49, 'ซาร์ดิส'], hellespont: [26.4, 40.2, 'ช่องแคบเฮลเลสปอนต์'], troy: [26.24, 39.96, 'ทรอย'], mycenae: [22.75, 37.73, 'ไมซีนี'] };
   const lab = `${FONT()}${T(...GR(21.6, 39.6), 50, '#5a3a24', 'กรีซ', 'opacity=".75"')}${T(...GR(28.4, 39.6), 46, '#5a3a24', 'จักรวรรดิเปอร์เซีย', 'opacity=".75" text-anchor="middle"')}${T(...GR(25.2, 37.4), 36, '#3a5a5a', 'ทะเลอีเจียน', 'opacity=".8"')}
-    ${cities.map((k) => { const [lo, la, th] = CT[k]; const [x, y] = GR(lo, la); const col = k === 'sardis' ? '#6a3a8a' : k === 'thermo' ? '#b23a2a' : '#3a2a1e';
+    ${cities.map((k) => { const [lo, la, th] = CT[k]; const [x, y] = GR(lo, la); const col = k === 'sardis' ? '#6a3a8a' : k === 'thermo' || k === 'troy' ? '#b23a2a' : '#3a2a1e';
       return `<circle cx="${x}" cy="${y}" r="13" fill="${col}" stroke="#f6ecd2" stroke-width="4"/><text x="${x + (k === 'salamis' ? -20 : 22)}" y="${y + (k === 'salamis' ? 40 : 12)}" font-family="Kanit" font-weight="700" font-size="34" fill="#2a1a10" stroke="#f6ecd2" stroke-width="8" paint-order="stroke" text-anchor="${k === 'salamis' ? 'end' : 'start'}">${th}</text>`; }).join('')}`;
   const land = `${poly(MAIN)}${poly(PELO)}${poly(EUB)}${poly(CRETE)}<rect x="-80" y="-40" width="2080" height="1160" fill="none" stroke="#4a3220" stroke-width="16" opacity=".6"/>`;
   return {
@@ -2319,6 +2319,43 @@ function tableTop({ mode = 'spoonfork' } = {}) { // top-down view of a meal: spo
   return {
     layers: [{ id: 'far', depth: 0.6, svg: wood }, { id: 'mid', depth: 0.9, svg: mid }, 'ACTORS'],
     tint: { color: '#f0d8b0', op: 0.06 }, lights: [{ x: 960, y: 400, r: 900, color: '#fff0d0', op: 0.08 }], fx: { dust: 8 }, shadows: false,
+  };
+}
+
+
+// ---- EP34 Troy kit ----
+function woodHorse(x, y, k, o = {}) { // big wooden horse on a wheeled platform, facing right, base at y
+  const w = o.color || '#a8743a', d = '#6a4424';
+  return `<g transform="translate(${x},${y}) scale(${k})">${R(-260, -60, 520, 40, d)}${[-200, -70, 70, 200].map((cx) => `<circle cx="${cx}" cy="-14" r="34" fill="#5a3a1e" stroke="#3a2210" stroke-width="6"/><circle cx="${cx}" cy="-14" r="8" fill="#3a2210"/>`).join('')}
+    ${[-180, -100, 110, 190].map((lx) => R(lx - 22, -360, 44, 300, w, `stroke="${d}" stroke-width="5"`)).join('')}
+    <path d="M-240,-380 C-250,-470 -150,-520 40,-510 C180,-505 240,-470 250,-400 L240,-330 C120,-300 -120,-300 -240,-330 Z" fill="${w}" stroke="${d}" stroke-width="6"/>
+    ${Array.from({ length: 6 }, (_, i) => `<path d="M${-220 + i * 80},-500 L${-220 + i * 80},-310" stroke="${d}" stroke-width="4" opacity=".6"/>`).join('')}
+    <path d="M170,-470 C200,-580 230,-680 300,-720 L380,-700 C400,-660 390,-620 360,-600 L300,-590 C280,-540 270,-480 250,-420 Z" fill="${w}" stroke="${d}" stroke-width="6"/>
+    <path d="M300,-722 C260,-700 220,-640 190,-560 L170,-520 C200,-600 230,-680 280,-730 Z" fill="#5a3a1e"/><circle cx="330" cy="-680" r="10" fill="#1a1a10"/>
+    <path d="M-240,-440 C-300,-430 -330,-380 -320,-320" stroke="#5a3a1e" stroke-width="22" fill="none" stroke-linecap="round"/>
+    ${o.door ? `${R(-60, -360, 120, 60, '#2a1a0c')}<path d="M-60,-300 L-110,-200" stroke="#c8a060" stroke-width="6"/>` : ''}</g>`;
+}
+function troyCity({ mode = 'day' } = {}) { // the walls of Troy on a hill above the plain; night / horse (the horse at the gate) / beach (Greek camp gone) / ruins (Hisarlik today)
+  const night = mode === 'night' || mode === 'horse_night', ruins = mode === 'ruins', beach = mode === 'beach';
+  const sky = night ? [[0, '#070a18'], [1, '#1e2238']] : beach ? [[0, '#e8a87a'], [1, '#f8e0c0']] : [[0, '#7aa8d8'], [1, '#eef0e8']];
+  const far = `${grad('sky', sky)}${FULL('url(#sky)')}${night ? `<circle cx="1600" cy="160" r="50" fill="#f2ecd0"/>` : ''}
+    ${beach ? `${grad('sea', [[0, '#7a9ab8'], [1, '#4a6a8a']])}${R(-96, 520, LW, 200, 'url(#sea)')}${R(-96, 700, LW, 500, '#e8d0a0')}${Array.from({ length: 7 }, (_, i) => `<path d="M${100 + i * 280},${820 + (i % 2) * 60} l30,-60 l30,60 Z" fill="#3a2a1e" opacity=".5"/><circle cx="${130 + i * 280}" cy="${840 + (i % 2) * 60}" r="14" fill="#5a5a5a" opacity=".5"/>`).join('')}` : `<g filter="url(#b3)">${ridge(53, 520, 70, night ? '#1a2230' : '#9aa88a')}</g>`}`;
+  let mid = '';
+  if (!beach) {
+    const st = night ? '#4a4450' : ruins ? '#b8a888' : '#c8b490', st2 = night ? '#2e2a34' : '#a89470';
+    mid = `${grad('hill', night ? [[0, '#2a3020'], [1, '#141810']] : [[0, '#a8a870'], [1, '#8a8a58']])}<path d="M-96,700 C300,560 1500,540 2016,680 L2016,1200 L-96,1200 Z" fill="url(#hill)"/>`;
+    if (ruins) mid += `${[[200, 620, 300, 90], [600, 590, 420, 120], [1150, 600, 360, 100], [1550, 640, 300, 70]].map(([x, y, w, h]) => `${R(x, y, w, h, st, `stroke="${st2}" stroke-width="6"`)}${Array.from({ length: Math.floor(w / 60) }, (_, i) => `<path d="M${x + i * 60},${y} l0,${h}" stroke="${st2}" stroke-width="3"/>`).join('')}`).join('')}<path d="M500,720 L1400,720 L1300,860 L600,860 Z" fill="#8a7a5a" opacity=".6"/>${R(400, 900, 1100, 14, '#6a5a40')}`;
+    else mid += `<path d="M120,640 L240,320 L1680,320 L1800,640 Z" fill="${st}" stroke="${st2}" stroke-width="8"/>${Array.from({ length: 22 }, (_, i) => R(240 + i * 66, 290, 40, 40, st)).join('')}
+      ${[300, 760, 1160, 1620].map((x) => `${R(x - 70, 200, 140, 440, st, `stroke="${st2}" stroke-width="6"`)}${Array.from({ length: 3 }, (_, i) => R(x - 70 + i * 52, 170, 36, 34, st)).join('')}`).join('')}
+      ${Array.from({ length: 8 }, (_, r) => `<path d="M${200 + r * 8},${360 + r * 36} L${1720 - r * 8},${360 + r * 36}" stroke="${st2}" stroke-width="2" opacity=".5"/>`).join('')}
+      <path d="M880,640 L880,470 Q960,400 1040,470 L1040,640 Z" fill="${mode === 'horse' || mode === 'horse_night' ? '#1a1410' : '#5a3a1e'}"/>${night ? [520, 1400].map((x) => `<circle cx="${x}" cy="300" r="10" fill="#ffb040"/>`).join('') : ''}`;
+    if (mode === 'horse' || mode === 'horse_night') mid += woodHorse(1000, 900, 0.95, { color: night ? '#6a4a2a' : '#a8743a', door: mode === 'horse_night' });
+  } else mid = woodHorse(1100, 940, 0.9);
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'mid', depth: 0.8, svg: mid }, 'ACTORS'],
+    tint: night ? { color: '#0a1428', op: 0.3 } : beach ? { color: '#f0b080', op: 0.08 } : { color: '#f0e0c0', op: 0.05 },
+    lights: night ? [{ x: 1600, y: 160, r: 700, color: '#c8d8ff', op: 0.2 }, { x: 520, y: 300, r: 300, color: '#ffb040', op: 0.15, flicker: 0.2 }] : [{ x: 1600, y: 150, r: 900, color: '#fff0d0', op: 0.22 }],
+    fx: { dust: night ? 15 : 35 }, shadows: !night,
   };
 }
 
@@ -2600,4 +2637,11 @@ export const LOCATIONS = {
   tt_hands: () => tableTop({ mode: 'hands' }),
   tt_knife: () => tableTop({ mode: 'knife' }),
   tt_chop: () => tableTop({ mode: 'chopsticks' }),
+  greece_troy: () => mapGreece({ cities: ['mycenae', 'athens', 'troy'] }),
+  troy: () => troyCity(),
+  troy_night: () => troyCity({ mode: 'night' }),
+  troy_horse: () => troyCity({ mode: 'horse' }),
+  troy_horse_night: () => troyCity({ mode: 'horse_night' }),
+  troy_beach: () => troyCity({ mode: 'beach' }),
+  troy_ruins: () => troyCity({ mode: 'ruins' }),
 };
