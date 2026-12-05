@@ -117,6 +117,13 @@ function hat(c) {
       return `<path d="M-60,-262 Q0,-282 60,-262 L54,-236 Q0,-252 -54,-236 Z" fill="${c.skin || '#e2b48c'}" opacity=".9"/><path d="M-14,-262 C-16,-300 -4,-318 6,-318 L40,-312 C46,-306 44,-298 36,-296 L10,-298 C8,-288 12,-276 14,-262 Z" fill="${c.hairColor || '#1a1414'}"/><path d="M-12,-282 L14,-282" stroke="#f2efe6" stroke-width="4"/>`;
     case 'jingasa': // flat conical lacquered war hat (ashigaru)
       return `<path d="M-130,-232 Q0,-330 130,-232 Q0,-250 -130,-232 Z" fill="${c.hatColor || '#2a2a2a'}" stroke="#111" stroke-width="3"/><circle cx="0" cy="-272" r="10" fill="#d9a531"/>`;
+    case 'jp_cap': // WW2 field cap with a star and neck flaps
+      return `<path d="M-92,-230 C-92,-300 92,-300 92,-230 Z" fill="${c.hatColor || '#7a7448'}"/><path d="M-96,-232 Q0,-246 96,-232 L120,-222 Q0,-234 -120,-222 Z" fill="${c.hatColor || '#7a7448'}" stroke="#000" stroke-opacity=".2" stroke-width="3"/>
+        <path d="M0,-284 l6,14 l15,0 l-12,9 l5,15 l-14,-9 l-14,9 l5,-15 l-12,-9 l15,0 Z" fill="#e0b13a"/><path d="M-96,-228 L-104,-150 L-80,-150 L-74,-226 M96,-228 L104,-150 L80,-150 L74,-226" fill="${c.hatColor || '#7a7448'}" opacity=".85"/>`;
+    case 'helmet_ww2': // round steel helmet with a brim
+      return `<path d="M-100,-226 C-100,-320 100,-320 100,-226 Z" fill="${c.hatColor || '#5a6a4a'}" stroke="#2a3020" stroke-width="3"/><path d="M-124,-224 Q0,-246 124,-224 L118,-212 Q0,-232 -118,-212 Z" fill="${c.hatColor || '#5a6a4a'}" stroke="#2a3020" stroke-width="3"/>`;
+    case 'peaked': // officer's peaked cap with a badge
+      return `<path d="M-100,-262 C-100,-300 100,-300 100,-262 L92,-236 L-92,-236 Z" fill="${c.hatColor || '#6a6a4a'}"/><path d="M-92,-240 L92,-240 L92,-226 L-92,-226 Z" fill="#2a2a1a"/><path d="M-70,-226 Q0,-200 70,-226 Z" fill="#1a1a14"/><circle cx="0" cy="-262" r="13" fill="#e0b13a"/>`;
     case 'helmet_thai': // conical lacquered helmet
       return `<path d="M-96,-232 C-90,-310 -40,-330 0,-372 C40,-330 90,-310 96,-232 Q0,-256 -96,-232 Z" fill="${c.hatColor || '#5a2a22'}" stroke="#2a1410" stroke-width="3"/><path d="M-96,-234 Q0,-258 96,-234" stroke="#d9a531" stroke-width="7" fill="none"/>`;
     default: return '';
@@ -149,6 +156,7 @@ function eyes(c, s) {
   }
 }
 
+const R2 = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="3" rx="3"/>`;
 function mouth(c, s) {
   const L = s.line, y = -170;
   switch (c.mouth) {
@@ -221,6 +229,11 @@ function outfit(c, s, patId) {
     case 'burmese': // high-collared jacket, gold buttons, sash
       out += `<path d="${top}" fill="${o}"/><path d="M-22,-148 L0,-128 L22,-148" stroke="#000" stroke-opacity=".25" stroke-width="4" fill="none"/>
         ${[-118, -98, -78].map((y) => `<circle cx="-14" cy="${y}" r="4.5" fill="#d9a531"/>`).join('')}<path d="M-72,-66 L72,-66" stroke="${c.innerColor || '#a8302a'}" stroke-width="12"/>`;
+      break;
+    case 'khaki': // military shirt: buttons, two chest pockets, belt, optional medals (innerColor)
+      out += `<path d="${top}" fill="${o || '#8a8458'}"/><path d="M0,-146 L0,-72" stroke="#000" stroke-opacity=".2" stroke-width="3"/>${[-128, -108, -88].map((y) => `<circle cx="0" cy="${y}" r="4" fill="#d9c070"/>`).join('')}
+        ${R2(-46, -128, 30, 26)}${R2(16, -128, 30, 26)}<path d="M-72,-70 L72,-70" stroke="#4a3a1e" stroke-width="12"/><rect x="-10" y="-78" width="20" height="16" fill="#d9c070"/>
+        ${c.innerColor ? `<path d="M-46,-136 L-16,-136" stroke="${c.innerColor}" stroke-width="8"/><path d="M-46,-144 L-16,-144" stroke="#d9a531" stroke-width="6"/>` : ''}`;
       break;
     case 'kimono': // crossed-collar robe with a wide obi, optional crest
       out += `<path d="${top}" fill="${o}"/><path d="M-30,-148 L22,-80 M30,-148 L-8,-100" stroke="${c.innerColor || '#efe9dc'}" stroke-width="10"/>

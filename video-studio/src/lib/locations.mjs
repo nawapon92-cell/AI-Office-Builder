@@ -1169,6 +1169,91 @@ function exitDoor() { // side corridor with a glowing green exit sign and a heav
   };
 }
 
+// ---- EP13 WW2 1941 kit ----
+export const GM = (lon, lat) => [Math.round((lon - 93) * 120), Math.round((14.8 - lat) * 120)];
+const GULF = [[97.6, 15.4], [98.0, 14.6], [98.2, 13.5], [98.5, 12.5], [98.7, 11.4], [98.6, 10.5], [98.4, 9.9], [98.3, 9.0], [98.4, 8.1], [98.6, 7.8], [99.2, 7.3], [99.6, 6.6], [100.1, 6.4], [100.3, 5.5], [100.4, 4.6],
+  [103.4, 4.6], [103.4, 5.3], [103.1, 5.4], [102.3, 6.1], [101.3, 6.9], [100.6, 7.2], [100.4, 7.8], [100.3, 8.5], [100.2, 9.2], [99.4, 9.3], [99.2, 10.2], [99.2, 10.6], [99.6, 11.2], [99.8, 11.8], [99.95, 12.5], [100.05, 12.9],
+  [100.0, 13.4], [100.5, 13.5], [100.95, 13.35], [100.9, 12.7], [101.3, 12.65], [102.1, 12.5], [102.6, 12.1], [102.9, 11.4], [103.0, 11.0], [103.5, 10.6], [104.4, 10.4], [104.9, 9.6], [105.0, 8.6], [106.0, 9.3], [106.6, 10.4], [107.5, 10.5], [109.2, 11.4], [109.3, 13], [109.0, 15.4]];
+export const GULF_CITY = { bangkok: [[100.5, 13.75], 'กรุงเทพฯ'], bangpu: [[100.66, 13.52], 'บางปู'], prachuap: [[99.8, 11.81], 'ประจวบคีรีขันธ์'], chumphon: [[99.18, 10.49], 'ชุมพร'],
+  surat: [[99.33, 9.14], 'สุราษฎร์ธานี'], nakhon: [[99.96, 8.43], 'นครศรีธรรมราช'], songkhla: [[100.6, 7.2], 'สงขลา'], pattani: [[101.25, 6.87], 'ปัตตานี'], kotabharu: [[102.24, 6.13], 'โกตาบารู (มลายา)'] };
+function mapGulf({ cities = Object.keys(GULF_CITY) } = {}) { // Gulf of Thailand 1941: landing sites along the coast
+  const P = (arr) => arr.map(([lo, la]) => GM(lo, la).join(',')).join(' ');
+  const sea = `${grad('sea', [[0, '#a9c3c0'], [1, '#8fb0ae']])}${FULL('url(#sea)')}
+    ${Array.from({ length: 30 }, (_, i) => `<path d="M${-96 + (i % 6) * 380 + (i % 2) * 120},${-20 + Math.floor(i / 6) * 240} q30,-14 60,0 t60,0" stroke="#7a9e9c" stroke-width="3" fill="none" opacity=".6"/>`).join('')}`;
+  const T = (x, y, size, fill, text) => `<text x="${x}" y="${y}" font-family="Kanit" font-weight="600" font-size="${size}" fill="${fill}" text-anchor="middle" opacity=".75">${text}</text>`;
+  const land = `<polygon points="${P(GULF)}" fill="#e6d3a8" stroke="#6a5232" stroke-width="5" stroke-linejoin="round"/>
+    ${T(...GM(101.6, 14.3), 50, '#5a3a24', 'ประเทศไทย (สยาม)')}${T(...GM(101.6, 10.0), 46, '#3a5a5a', 'อ่าวไทย')}${T(...GM(96.4, 11.0), 40, '#3a5a5a', 'ทะเลอันดามัน')}${T(...GM(105.6, 13.2), 38, '#5a3a24', 'อินโดจีนฝรั่งเศส')}
+    ${cities.map((k) => { const [[lo, la], name] = GULF_CITY[k]; const [x, y] = GM(lo, la); const cap = k === 'bangkok';
+      const left = ['chumphon', 'surat', 'nakhon', 'prachuap'].includes(k);
+      return `<circle cx="${x}" cy="${y}" r="${cap ? 15 : 10}" fill="${cap ? '#b23a2a' : '#3a2a1e'}" stroke="#f6ecd2" stroke-width="4"/>
+        <text x="${left ? x - 22 : x + 22}" y="${y + 12}" font-family="Kanit" font-weight="700" font-size="${cap ? 38 : 30}" fill="#2a1a10" stroke="#f6ecd2" stroke-width="8" paint-order="stroke" text-anchor="${left ? 'end' : 'start'}">${name}</text>`; }).join('')}
+    <rect x="-80" y="-40" width="2080" height="1160" fill="none" stroke="#4a3220" stroke-width="16" opacity=".6"/>`;
+  return {
+    layers: [{ id: 'sea', depth: 0.98, svg: sea }, { id: 'land', depth: 1.0, svg: FONT() + land }, 'ACTORS'],
+    tint: { color: '#5a3a20', op: 0.08 }, lights: [{ x: 960, y: 540, r: 1100, color: '#fff0d0', op: 0.12 }], fx: { dust: 15 }, shadows: false,
+  };
+}
+const ship = (x, y, k, c = '#1a1e26') => `<g transform="translate(${x},${y}) scale(${k})" fill="${c}"><path d="M-260,0 L260,0 L220,50 L-230,50 Z"/>${R(-120, -70, 160, 70, c)}${R(-60, -130, 60, 60, c)}${R(60, -40, 120, 40, c)}<path d="M-20,-130 L-20,-210 M120,-40 L120,-150" stroke="${c}" stroke-width="10"/></g>`;
+function landingBeach({ time = 'night' } = {}) { // dark beach before dawn, transport ships offshore, rough sea
+  const dawn = time === 'dawn';
+  const far = `${grad('sky', dawn ? [[0, '#2a2a4a'], [0.6, '#7a5a6a'], [1, '#d89a7a']] : [[0, '#05070e'], [1, '#1a2232']])}${FULL('url(#sky)')}
+    ${dawn ? '' : blobs(351, 40, [-96, 2016], [-40, 400], [1, 3], '#e8ecff')}`;
+  const sea = `${grad('sw', dawn ? [[0, '#4a4a6a'], [1, '#2a2a40']] : [[0, '#141c2a'], [1, '#0a0e16']])}${R(-96, 520, LW, 700, 'url(#sw)')}
+    ${ship(380, 560, 0.7)}${ship(1180, 540, 0.55)}${ship(1720, 570, 0.8)}
+    ${Array.from({ length: 22 }, (_, i) => `<path d="M${-80 + (i % 8) * 270},${620 + Math.floor(i / 8) * 130} q40,-14 80,0" stroke="#8a9ab8" stroke-width="4" fill="none" opacity=".35"/>`).join('')}
+    <path d="M-96,960 C400,930 900,980 1300,950 L2016,970 L2016,1200 L-96,1200 Z" fill="${dawn ? '#6a5a4a' : '#2a2620'}"/>`;
+  return {
+    layers: [{ id: 'far', depth: 0.25, svg: far }, { id: 'sea', depth: 0.8, svg: sea }, 'ACTORS'],
+    tint: dawn ? { color: '#3a2a4a', op: 0.15 } : { color: '#0a1028', op: 0.35 },
+    lights: dawn ? [{ x: 1600, y: 500, r: 900, color: '#ffb080', op: 0.25 }] : [{ x: 960, y: 300, r: 900, color: '#8aa0d0', op: 0.1 }], fx: { dust: 10, rain: dawn ? 0 : 0.4 }, shadows: false,
+  };
+}
+const plane = (x, y, k, c = '#7a8a6a') => `<g transform="translate(${x},${y}) scale(${k})"><path d="M-200,0 C-180,-40 160,-40 200,-10 L200,10 C160,30 -180,30 -200,0 Z" fill="${c}"/><path d="M-60,-6 L80,-6 L60,60 L-40,60 Z" fill="${c}" opacity=".85"/><path d="M-200,-10 L-230,-70 L-170,-12 Z" fill="${c}"/><circle cx="-10" cy="4" r="16" fill="#c0332a"/><circle cx="-10" cy="4" r="9" fill="#f2efe6"/><circle cx="-10" cy="4" r="4" fill="#2a3a8a"/><path d="M200,-40 L200,40" stroke="#3a3a3a" stroke-width="8"/></g>`;
+function airbase({ time = 'dawn' } = {}) { // 1941 coastal air base: hangar, parked fighters, mountain behind
+  const dawn = time === 'dawn';
+  const far = `${grad('sky', dawn ? [[0, '#3a3a6a'], [0.6, '#b07a7a'], [1, '#f0b07a']] : [[0, '#7fa6d0'], [1, '#e8e4d8']])}${FULL('url(#sky)')}
+    <path d="M-96,640 L200,420 L420,560 L640,380 L900,600 L-96,640 Z" fill="${dawn ? '#4a3a4a' : '#6a7a5a'}"/>`;
+  const base = `${R(1100, 420, 700, 260, dawn ? '#5a5a5a' : '#9a9a8a')}<path d="M1080,430 Q1450,280 1820,430 Z" fill="${dawn ? '#4a4a4a' : '#8a8a7a'}"/>${R(1300, 520, 300, 160, '#1a1a1a')}
+    ${grad('gr', dawn ? [[0, '#6a6a4a'], [1, '#4a4a34']] : [[0, '#a0a070'], [1, '#7a7a54']])}${R(-96, 680, LW, 520, 'url(#gr)')}${R(-96, 780, LW, 120, dawn ? '#5a5a54' : '#8a8a84')}
+    ${plane(400, 740, 0.9)}${plane(900, 760, 0.8)}`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'base', depth: 0.7, svg: base }, 'ACTORS'],
+    tint: dawn ? { color: '#3a2a4a', op: 0.12 } : { color: '#f0dcc0', op: 0.05 },
+    lights: [{ x: 1600, y: 300, r: 900, color: dawn ? '#ffb080' : '#fff6e0', op: 0.25 }], fx: { dust: 20, smoke: dawn ? 0.3 : 0 }, shadows: true,
+  };
+}
+function bridgeTha() { // a steel railway bridge over a river at dawn (Chumphon)
+  const far = `${grad('sky', [[0, '#4a4a7a'], [0.6, '#c08a8a'], [1, '#f2c08a']])}${FULL('url(#sky)')}${blobs(361, 30, [-96, 2016], [520, 620], [30, 70], '#3a4a3a')}`;
+  const br = `${grad('rv', [[0, '#7a7a9a'], [1, '#4a4a6a']])}${R(-96, 700, LW, 500, 'url(#rv)')}
+    ${R(-96, 520, LW, 30, '#3a3a3a')}${Array.from({ length: 12 }, (_, i) => `<path d="M${-96 + i * 180},550 L${-6 + i * 180},430 L${84 + i * 180},550" stroke="#3a3a3a" stroke-width="12" fill="none"/>`).join('')}${R(-96, 425, LW, 14, '#3a3a3a')}
+    ${[200, 960, 1720].map((x) => R(x - 30, 550, 60, 200, '#5a5048')).join('')}
+    <path d="M-96,900 C500,860 1200,920 2016,880 L2016,1200 L-96,1200 Z" fill="#5a5a3a"/>`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'br', depth: 0.75, svg: br }, 'ACTORS'],
+    tint: { color: '#3a2a4a', op: 0.1 }, lights: [{ x: 1600, y: 500, r: 900, color: '#ffb080', op: 0.25 }], fx: { dust: 15, smoke: 0.25 }, shadows: true,
+  };
+}
+function govRoom() { // 1940s government meeting room: long table, ceiling fan, telephone, tall windows
+  const back = `${R(-96, -54, LW, 1200, '#e8dcc0')}${R(-96, 620, LW, 600, '#7a5a3a')}${Array.from({ length: 4 }, (_, i) => `${R(140 + i * 460, 120, 240, 400, '#9ab8c8', 'rx="6"')}${R(140 + i * 460, 120, 240, 400, 'none', 'stroke="#6a4a2a" stroke-width="14" rx="6"')}${R(256 + i * 460, 120, 8, 400, '#6a4a2a')}`).join('')}
+    ${R(956, -54, 8, 100, '#3a3a3a')}<ellipse cx="960" cy="50" rx="120" ry="12" fill="#4a4a4a"/>
+    ${R(200, 760, 1520, 60, '#5a3a20', 'rx="10"')}${R(240, 820, 40, 200, '#4a2a14')}${R(1640, 820, 40, 200, '#4a2a14')}
+    ${R(1300, 720, 70, 40, '#1a1a1a', 'rx="8"')}<path d="M1300,720 Q1335,690 1370,720" stroke="#1a1a1a" stroke-width="10" fill="none"/>${R(500, 735, 160, 26, '#f2efe6')}`;
+  return {
+    layers: [{ id: 'back', depth: 0.75, svg: back }, 'ACTORS'],
+    tint: { color: '#2a1a10', op: 0.1 }, lights: [{ x: 960, y: 200, r: 1100, color: '#fff0d0', op: 0.2 }], fx: { dust: 25 }, shadows: true,
+  };
+}
+function memorialWW() { // a soldier memorial at a coastal base today, with wreaths
+  const far = `${grad('sky', [[0, '#7fa6d0'], [1, '#e8e4d8']])}${FULL('url(#sky)')}<path d="M-96,620 L300,380 L560,560 L860,360 L1200,620 Z" fill="#6a7a5a"/>`;
+  const mon = `${grad('gr', [[0, '#8aa05a'], [1, '#6a8044']])}${R(-96, 700, LW, 500, 'url(#gr)')}${R(760, 600, 400, 120, '#b8b0a0')}${R(820, 540, 280, 70, '#c8c0b0')}
+    ${R(900, 240, 120, 310, '#a8a090')}<path d="M900,240 L960,180 L1020,240 Z" fill="#a8a090"/>
+    ${[700, 1220].map((x) => `<circle cx="${x}" cy="690" r="50" fill="#3a6a3a"/><circle cx="${x}" cy="690" r="30" fill="#e8d060"/>`).join('')}`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'mon', depth: 0.7, svg: mon }, 'ACTORS'],
+    tint: { color: '#f0d0a0', op: 0.06 }, lights: [{ x: 1600, y: 150, r: 800, color: '#ffd8a0', op: 0.2 }], fx: { dust: 20 }, shadows: true,
+  };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -1278,4 +1363,12 @@ export const LOCATIONS = {
   screen_self: () => cinemaScreen({ film: 'self' }),
   screen_off: () => cinemaScreen({ film: 'off' }),
   exit_door: () => exitDoor(),
+  map_gulf: () => mapGulf(),
+  beach_night: () => landingBeach(),
+  beach_dawn: () => landingBeach({ time: 'dawn' }),
+  airbase: () => airbase(),
+  airbase_day: () => airbase({ time: 'day' }),
+  bridge: () => bridgeTha(),
+  gov_room: () => govRoom(),
+  memorial: () => memorialWW(),
 };
