@@ -1286,6 +1286,52 @@ function silkCanal() { // a canal-side weaving community with bright silk drying
   };
 }
 
+// ---- EP15 river ferry kit ----
+function pier({ time = 'night' } = {}) { // wooden ferry pier: lamp post, notice board, temple lights across the river
+  const day = time === 'day';
+  const far = `${grad('sky', day ? [[0, '#8ab8d8'], [1, '#f0ecdc']] : [[0, '#04060c'], [1, '#141a2a']])}${FULL('url(#sky)')}${day ? '' : '<circle cx="1620" cy="150" r="46" fill="#f2ecd8" opacity=".9"/>'}
+    <g fill="${day ? '#8a7a6a' : '#0e1018'}">${thaiTemple(1300, 470, 260, day ? '#a8785a' : '#12141c')}${R(1000, 400, 700, 70, day ? '#8a6a5a' : '#0e1018')}${R(-96, 430, 700, 40, day ? '#6a7a5a' : '#0a0c10')}</g>
+    ${day ? '' : [1060, 1180, 1420, 1560].map((x) => `<circle cx="${x}" cy="430" r="5" fill="#ffd890"/>`).join('')}`;
+  const water = `${grad('rv', day ? [[0, '#7a9aa8'], [1, '#4a6a7a']] : [[0, '#121a28'], [1, '#05080e']])}${R(-96, 470, LW, 730, 'url(#rv)')}
+    ${day ? '' : [1060, 1180, 1420, 1560].map((x) => `<path d="M${x},${490} L${x},${600}" stroke="#ffd890" stroke-width="5" opacity=".25" stroke-dasharray="10 14"/>`).join('')}
+    ${Array.from({ length: 16 }, (_, i) => `<path d="M${-60 + (i % 8) * 260},${540 + Math.floor(i / 8) * 120} q40,-10 80,0" stroke="${day ? '#c8d8e0' : '#3a4a6a'}" stroke-width="4" fill="none" opacity=".5"/>`).join('')}`;
+  const deck = `${R(-96, 820, 1500, 380, day ? '#8a6a48' : '#2a2018')}${Array.from({ length: 16 }, (_, i) => R(-96 + i * 95, 820, 4, 380, '#000', 'opacity=".2"')).join('')}
+    ${[100, 700, 1300].map((x) => R(x, 820, 30, 380, day ? '#5a4030' : '#1a140e')).join('')}${R(-96, 800, 1500, 26, day ? '#6a4a30' : '#1e1610')}
+    ${R(300, 340, 18, 480, '#2a2a2a')}<path d="M270,340 L350,340 L330,380 L290,380 Z" fill="#3a3a3a"/>${day ? '' : '<circle cx="310" cy="370" r="14" fill="#fff2c0"/>'}
+    ${R(520, 560, 260, 180, day ? '#e8dcc0' : '#cfc4a8', 'rx="6"')}${R(640, 740, 16, 80, '#3a2a1a')}${[590, 620, 650, 680, 710].map((y) => R(545, y, 210, 8, '#5a4a3a', 'opacity=".5"')).join('')}`;
+  return {
+    layers: [{ id: 'far', depth: 0.25, svg: far }, { id: 'water', depth: 0.6, svg: water }, { id: 'deck', depth: 0.85, svg: deck }, 'ACTORS'],
+    tint: day ? { color: '#f0e0c8', op: 0.05 } : { color: '#0a1028', op: 0.15 },
+    lights: day ? [{ x: 1500, y: 200, r: 1000, color: '#fff2d0', op: 0.25 }] : [{ id: 'lamp', x: 310, y: 380, r: 900, color: '#ffe0a0', op: 0.5, flicker: 0.05 }, { x: 960, y: 900, r: 700, color: '#ffe0a0', op: 0.2 }],
+    fx: { dust: day ? 0 : 15, fog: day ? 0 : 0.25 }, shadows: true,
+  };
+}
+function ferryDeck({ mode = 'night' } = {}) { // on the ferry: benches facing camera, roof posts, dark river behind
+  const red = mode === 'chant';
+  const far = `${grad('sky', [[0, '#04060c'], [1, '#141a2a']])}${FULL('url(#sky)')}${R(-96, 430, LW, 40, '#0a0c10')}${grad('rv', [[0, '#121a28'], [1, '#05080e']])}${R(-96, 470, LW, 730, 'url(#rv)')}
+    ${red ? '<ellipse cx="960" cy="520" rx="260" ry="30" fill="#ffd890" opacity=".25" filter="url(#b12)"/>' : ''}`;
+  const boat = `${R(-96, 120, LW, 40, '#3a2a1e')}${[60, 660, 1260, 1860].map((x) => R(x, 120, 26, 760, '#3a2a1e')).join('')}
+    ${R(-96, 560, LW, 24, '#5a3a24')}${R(-96, 860, LW, 340, '#4a3424')}${Array.from({ length: 8 }, (_, i) => R(-96 + i * 300, 860, 6, 340, '#000', 'opacity=".2"')).join('')}
+    ${R(120, 760, 1680, 30, '#6a4a30', 'rx="6"')}${R(160, 790, 24, 70, '#3a2a1a')}${R(1740, 790, 24, 70, '#3a2a1a')}
+    ${R(1500, 600, 120, 120, '#e8a020', 'rx="60" opacity=".95"')}${R(1530, 630, 60, 60, '#2a2018', 'rx="30"')}`;
+  const front = `${R(-96, 980, LW, 220, '#2a1e14')}${R(-96, 960, LW, 30, '#5a3a24')}`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'boat', depth: 0.8, svg: boat }, 'ACTORS', { id: 'front', depth: 1.05, svg: front }],
+    tint: { color: '#0a1028', op: 0.3 }, lights: [{ id: 'lamp', x: 960, y: 150, r: 700, color: '#ffe0a0', op: 0.3, flicker: 0.05 }, ...(red ? [{ x: 960, y: 520, r: 600, color: '#ffd890', op: 0.25 }] : [])],
+    fx: { dust: 15, fog: 0.3 }, shadows: false,
+  };
+}
+function riverSurface({ extra = false } = {}) { // looking down at dark water: the boat rail and the passengers' rippling reflections
+  const water = `${grad('rv', [[0, '#162234'], [1, '#05080e']])}${FULL('url(#rv)')}
+    ${Array.from({ length: 30 }, (_, i) => `<path d="M${-80 + (i % 6) * 360},${120 + Math.floor(i / 6) * 200} q60,-14 120,0 t120,0" stroke="#4a5a7a" stroke-width="4" fill="none" opacity=".4"/>`).join('')}
+    <g filter="url(#b6)" opacity=".55" fill="#8a9ac8">${(extra ? [300, 560, 820, 1080, 1340, 1600] : [560, 1080, 1340]).map((x, i) => `<circle cx="${x}" cy="${560 + (i % 2) * 20}" r="60"/><path d="M${x - 80},${900} C${x - 80},${700} ${x - 50},${640} ${x},${640} C${x + 50},${640} ${x + 80},${700} ${x + 80},${900} Z"/>`).join('')}</g>`;
+  const rail = `${R(-96, -54, LW, 120, '#3a2a1e')}${R(-96, 60, LW, 20, '#5a3a24')}`;
+  return {
+    layers: [{ id: 'water', depth: 0.5, svg: water }, { id: 'rail', depth: 0.9, svg: rail }, 'ACTORS'],
+    tint: { color: '#0a1028', op: 0.3 }, lights: [{ x: 960, y: 200, r: 800, color: '#ffe0a0', op: 0.15, flicker: 0.05 }], fx: { dust: 10, fog: 0.2 }, shadows: false,
+  };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -1406,4 +1452,10 @@ export const LOCATIONS = {
   cottage: () => cottage(),
   cottage_dusk: () => cottage({ time: 'dusk' }),
   silk_canal: () => silkCanal(),
+  pier: () => pier(),
+  pier_day: () => pier({ time: 'day' }),
+  ferry: () => ferryDeck(),
+  ferry_chant: () => ferryDeck({ mode: 'chant' }),
+  water: () => riverSurface(),
+  water_extra: () => riverSurface({ extra: true }),
 };
