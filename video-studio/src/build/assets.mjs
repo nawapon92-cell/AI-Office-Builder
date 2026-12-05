@@ -86,6 +86,21 @@ export function propSvg(p) {
         <path d="M-70,0 C-80,-60 -40,-90 -46,-140 C-20,-110 -10,-90 -4,-60 C0,-110 20,-150 10,-196 C50,-150 70,-100 60,-60 C70,-80 76,-90 74,-110 C90,-70 86,-20 70,0 Z" fill="#e8602a"/>
         <path d="M-46,0 C-50,-40 -20,-60 -24,-96 C0,-70 6,-50 8,-30 C14,-60 30,-80 28,-110 C50,-80 56,-40 46,0 Z" fill="#f6b23a"/>
         <path d="M-20,0 C-20,-24 0,-36 -2,-56 C16,-40 22,-20 18,0 Z" fill="#fff0a8"/></svg>`;
+    case 'croc': { // big cartoon crocodile facing right, belly baseline y=0; p.crown adds a gold crest (Chalawan)
+      const g = p.color || '#4a6a3a', d = '#34502a', b = '#c8c890';
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="-300 -180 600 200">
+        <path d="M-120,-40 C-200,-40 -250,-20 -296,-4 C-250,-8 -190,0 -120,0 Z" fill="${g}" stroke="${d}" stroke-width="4"/>
+        <path d="M-130,-60 C-120,-100 120,-100 160,-70 L170,-10 C120,0 -100,4 -130,-4 Z" fill="${g}" stroke="${d}" stroke-width="5"/>
+        <path d="M-120,-8 C-60,4 100,4 160,-10" stroke="${b}" stroke-width="10" fill="none"/>
+        ${Array.from({ length: 8 }, (_, i) => `<path d="M${-110 + i * 32},-84 l12,-16 l12,16 Z" fill="${d}"/>`).join('')}
+        ${[-90, 90].map((x) => `<path d="M${x - 18},-16 L${x - 26},14 L${x + 18},14 L${x + 12},-16 Z" fill="${g}" stroke="${d}" stroke-width="4"/>`).join('')}
+        <path d="M150,-74 C190,-84 250,-70 296,-46 L296,-30 C250,-24 200,-20 160,-14 Z" fill="${g}" stroke="${d}" stroke-width="5"/>
+        <path d="M160,-14 C210,-16 260,-20 294,-26 L292,-8 C250,-2 200,0 166,-2 Z" fill="${g}" stroke="${d}" stroke-width="5"/>
+        ${Array.from({ length: 6 }, (_, i) => `<path d="M${190 + i * 17},-28 l6,10 l6,-10 Z" fill="#fff"/>`).join('')}
+        <circle cx="196" cy="-86" r="18" fill="${g}" stroke="${d}" stroke-width="4"/><circle cx="200" cy="-88" r="10" fill="${p.eye || '#f2d040'}"/><ellipse cx="202" cy="-88" rx="3" ry="8" fill="#1a1a10"/>
+        ${p.crown ? `<path d="M170,-100 L178,-136 L192,-112 L204,-146 L214,-112 L228,-134 L232,-100 Z" fill="#e0b13a" stroke="#8a6a1a" stroke-width="3"/><circle cx="204" cy="-118" r="6" fill="#b8282a"/>` : ''}
+      </svg>`;
+    }
     case 'elephant': { // war elephant facing right, feet baseline y=0; rider sits at local (90,-220)
       const g = p.gray || '#85818e', d = '#615d6a', cap = p.color || '#b8282a', gold = '#e0b13a';
       return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="860" viewBox="-320 -420 640 430">

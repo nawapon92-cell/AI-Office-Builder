@@ -2103,6 +2103,53 @@ function persianCamp({ time = 'day' } = {}) { // the vast Persian camp on the pl
   };
 }
 
+
+// ---- EP30 Krai Thong & Chalawan kit ----
+function crocCave({ mode = 'palace' } = {}) { // the crocodile king's cave under the river: palace (crystal lit, human form) / dark / dive (looking down through water)
+  const dark = mode === 'dark', dive = mode === 'dive';
+  if (dive) {
+    const far = `${grad('uw', [[0, '#5aa0a8'], [0.5, '#2a6a78'], [1, '#0e2a3a']])}${FULL('url(#uw)')}
+      ${Array.from({ length: 7 }, (_, i) => `<path d="M${100 + i * 280},-60 L${40 + i * 280},1200 L${140 + i * 280},1200 Z" fill="#e8ffff" opacity=".07"/>`).join('')}
+      ${Array.from({ length: 30 }, (_, i) => `<circle cx="${(i * 233) % 1980}" cy="${(i * 157) % 1100}" r="${4 + (i % 4) * 3}" fill="none" stroke="#dff" stroke-width="2" opacity=".35"/>`).join('')}`;
+    const mid = `<path d="M-96,980 C300,940 700,1000 1100,960 C1500,930 1800,990 2016,960 L2016,1200 L-96,1200 Z" fill="#1a3030"/>
+      ${[[200, 980], [520, 1000], [1600, 970], [1820, 990]].map(([x, y]) => `<path d="M${x},${y} q-20,-120 10,-240 q-30,120 30,240" fill="#2a5a3a"/>`).join('')}
+      <path d="M1200,1000 C1200,860 1500,820 1640,1000 Z" fill="#081418"/><ellipse cx="1420" cy="960" rx="120" ry="60" fill="#3affc8" opacity=".25" filter="url(#b12)"/>`;
+    return { layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'mid', depth: 0.8, svg: mid }, 'ACTORS'],
+      tint: { color: '#0a3a4a', op: 0.2 }, lights: [{ x: 600, y: 0, r: 900, color: '#bbffff', op: 0.2 }, { x: 1420, y: 940, r: 400, color: '#3affc8', op: 0.3 }], fx: { dust: 60 }, shadows: false };
+  }
+  const far = `${grad('cv', dark ? [[0, '#0a1414'], [1, '#050a0a']] : [[0, '#1a3a3a'], [1, '#0e2222']])}${FULL('url(#cv)')}
+    <path d="M-96,-60 L2016,-60 L2016,200 C1700,320 1400,160 1100,260 C800,360 500,180 200,300 C60,350 -40,300 -96,320 Z" fill="#0a1818"/>
+    ${Array.from({ length: 9 }, (_, i) => `<path d="M${40 + i * 230},${200 + (i % 3) * 40} l26,${120 + (i % 2) * 60} l26,-${120 + (i % 2) * 60} Z" fill="#0a1818"/>`).join('')}`;
+  const mid = `${grad('flr', [[0, '#2a4a40'], [1, '#14241e']])}${R(-96, 860, LW, 340, 'url(#flr)')}
+    ${[300, 1620].map((x) => `${R(x - 40, 380, 80, 500, '#5a6a5a')}${R(x - 60, 360, 120, 40, '#d9a531')}${R(x - 60, 860, 120, 30, '#d9a531')}`).join('')}
+    <path d="M700,860 L1220,860 L1180,780 L740,780 Z" fill="#d9a531"/><path d="M760,780 L1160,780 L1120,560 L800,560 Z" fill="#3a6a4a" stroke="#d9a531" stroke-width="8"/>
+    ${dark ? '' : `<g transform="translate(960,470)"><circle r="120" fill="#3affc8" opacity=".25" filter="url(#b12)"/><path d="M0,-70 L46,0 L0,70 L-46,0 Z" fill="#bfffee" stroke="#fff" stroke-width="4"/><path d="M0,-70 L0,70 M-46,0 L46,0" stroke="#7affd8" stroke-width="3"/></g>`}
+    ${Array.from({ length: 16 }, (_, i) => `<circle cx="${(i * 271) % 1980}" cy="${(i * 173) % 700}" r="${3 + (i % 3) * 3}" fill="none" stroke="#9ff" stroke-width="2" opacity=".3"/>`).join('')}`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'mid', depth: 0.8, svg: mid }, 'ACTORS'],
+    tint: { color: '#0a3a3a', op: dark ? 0.35 : 0.15 },
+    lights: dark ? [{ x: 960, y: 500, r: 400, color: '#3affc8', op: 0.1 }] : [{ x: 960, y: 470, r: 700, color: '#3affc8', op: 0.35, flicker: 0.1 }],
+    fx: { dust: 40 }, shadows: false,
+  };
+}
+function phichitPark({ time = 'day' } = {}) { // a riverside park today with a giant crocodile statue and a sign
+  const dusk = time === 'dusk';
+  const far = `${grad('sky', dusk ? [[0, '#3d2a4a'], [0.5, '#c46a4a'], [1, '#f2b27a']] : [[0, '#7ab0e0'], [1, '#eef4f0']])}${FULL('url(#sky)')}
+    <g filter="url(#b3)">${blobs(77, 30, [-96, 2016], [470, 540], [40, 80], dusk ? '#3a3a30' : '#4f8a4a')}</g>`;
+  const croc = (x, y, k) => `<g transform="translate(${x},${y}) scale(${k})"><path d="M-300,-20 C-200,-40 -150,-90 0,-100 C120,-104 200,-90 260,-70 C300,-60 330,-50 360,-36 L360,-20 C300,-12 200,0 -300,-4 Z" fill="#5a8a4a" stroke="#2a4a2a" stroke-width="6"/>
+    ${Array.from({ length: 10 }, (_, i) => `<path d="M${-200 + i * 40},${-74 - (i > 2 && i < 8 ? 20 : 0)} l14,-22 l14,22 Z" fill="#3a6a32"/>`).join('')}<circle cx="250" cy="-96" r="22" fill="#5a8a4a" stroke="#2a4a2a" stroke-width="5"/><circle cx="254" cy="-98" r="10" fill="#f2d040"/>
+    ${Array.from({ length: 6 }, (_, i) => `<path d="M${280 + i * 13},-40 l5,10 l5,-10 Z" fill="#fff"/>`).join('')}</g>`;
+  const ground = `${grad('gr', dusk ? [[0, '#5a6a3a'], [1, '#3a4a2a']] : [[0, '#8ac06a'], [1, '#5a9a4a']])}${R(-96, 560, LW, 640, 'url(#gr)')}
+    ${grad('rw', [[0, '#7ab0c0'], [1, '#4a8090']])}<path d="M-96,600 C400,620 900,590 1300,610 L1300,680 C900,660 400,690 -96,670 Z" fill="url(#rw)"/>
+    ${R(1050, 760, 640, 140, '#c8c0b0', 'stroke="#8a8270" stroke-width="5"')}${croc(1370, 760, 1.0)}
+    ${R(300, 700, 14, 200, '#5a4a3a')}${R(180, 640, 260, 90, '#2a6a8a', 'rx="10"')}${FONT()}${T(310, 700, 40, '#fff', 'บึงสีไฟ', 'text-anchor="middle"')}`;
+  return {
+    layers: [{ id: 'far', depth: 0.3, svg: far }, { id: 'ground', depth: 0.8, svg: ground }, 'ACTORS'],
+    tint: dusk ? { color: '#4a2030', op: 0.14 } : { color: '#f0e0c0', op: 0.04 },
+    lights: [{ x: 1600, y: dusk ? 450 : 150, r: 900, color: dusk ? '#ffb060' : '#fff0d0', op: 0.22 }], fx: { dust: 20 }, shadows: true,
+  };
+}
+
 export const LOCATIONS = {
   field_night: () => field({ time: 'night' }),
   field_dawn: () => field({ time: 'dawn' }),
@@ -2350,4 +2397,9 @@ export const LOCATIONS = {
   thermo_today: () => thermoPass({ mode: 'today' }),
   persian_camp: () => persianCamp(),
   persian_camp_dusk: () => persianCamp({ time: 'dusk' }),
+  croc_cave: () => crocCave(),
+  croc_cave_dark: () => crocCave({ mode: 'dark' }),
+  croc_dive: () => crocCave({ mode: 'dive' }),
+  phichit_park: () => phichitPark(),
+  phichit_park_dusk: () => phichitPark({ time: 'dusk' }),
 };
