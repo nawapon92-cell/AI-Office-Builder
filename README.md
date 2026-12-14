@@ -1,73 +1,58 @@
-# React + TypeScript + Vite
+# AI Office Builder + Reel Studio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## 🎬 Reel Studio: ทำคลิปรีวิวสั้นสำหรับ TikTok / Reels / Shorts
 
-Currently, two official plugins are available:
+**แบบที่ 1: ตัดต่อจากคลิปของฉัน**
+1. แปะลิงก์สินค้า → ระบบดึงชื่อ ราคา รายละเอียด รูป (แก้ไขเองได้)
+2. อัปโหลดคลิปที่ถ่ายสินค้า (หลายไฟล์ เรียงตามลำดับ)
+3. เลือกโหมดรีวิว: รีวิวจริงใจ · ป้ายยา ขายแรง · สายฮา · แกะกล่อง · สอนใช้งาน · ก่อน/หลัง · ASMR เงียบๆ
+4. ได้คลิป 1080×1920 พร้อมซับไทย ฮุคหัวคลิป เสียงพากย์ไทย (เสียงคลิปเดิมเบาลงใต้เสียงพากย์)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**แบบที่ 2: AI เจนวิดีโอจากลิงก์**
+1. แปะลิงก์ → เลือกรูปสินค้า (หรืออัปโหลดเอง)
+2. เลือกฉาก: ถือสินค้าในโกดัง · แกะกล่อง · โต๊ะมินิมอล · ใช้งานจริง · หมุนโชว์ 360° (เพิ่มได้ใน `shared/presets.ts`)
+3. AI วางสินค้าลงในฉากใหม่ → ทำเป็นวิดีโอช็อตละ 5 วิ → ต่อกัน + ซับ + เสียงพากย์
 
-## React Compiler
+ทั้งสองแบบมีปุ่ม **ดาวน์โหลดคลิป** และ **คัดลอก** ชื่อคลิป / รายละเอียด / แฮชแท็ก / ทั้งหมด เพื่อเอาไปโพสต์ได้ทันที
+และกด "ให้ AI เขียนก่อน" เพื่อดูและแก้สคริปต์ก่อนสร้างคลิปได้
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### ติดตั้ง
 
-## Expanding the ESLint configuration
+ต้องมี Node.js 22+ และ **ffmpeg** (`brew install ffmpeg`, `sudo apt install ffmpeg`, หรือ `winget install ffmpeg`)
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+cp .env.example .env   # ใส่คีย์
+npm run dev            # เปิด http://localhost:5173
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+### คีย์ (ใส่ใน `.env`)
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| คีย์ | ใช้ทำอะไร | ถ้าไม่ใส่ |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | Claude เขียนสคริปต์ ชื่อคลิป แคปชั่น แฮชแท็ก (ดูรูปสินค้าด้วย) | ใช้สคริปต์แม่แบบ |
+| `ELEVENLABS_API_KEY` (+ `ELEVENLABS_VOICE_ID`) | เสียงพากย์ไทย และจังหวะซับให้ตรงเสียง | มีซับ ไม่มีเสียงพากย์ |
+| `FAL_KEY` | แบบที่ 2: เจนฉาก + วิดีโอ AI (ค่าเริ่มต้น nano-banana edit → Kling 2.1) | ทำภาพเคลื่อนไหว (ซูม/แพน) จากรูปสินค้า |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+เปลี่ยนโมเดลวิดีโอได้ที่ `FAL_VIDEO_MODEL` / `FAL_IMAGE_MODEL`.
+ค่าเจนวิดีโอคิดตามจำนวนช็อต (คลิป 30 วิ = 6 ช็อต)
+
+### หมายเหตุ
+- Shopee และบางหน้าของ Lazada / TikTok Shop โหลดข้อมูลด้วย JavaScript หรือกันบอท ถ้าดึงได้ไม่ครบให้กรอกเองในช่องที่แสดง
+- ไฟล์อัปโหลดและคลิปที่ทำเสร็จอยู่ใน `server/data/` (ไม่ถูก commit)
+- ฟอนต์ซับ: Kanit Bold (SIL OFL) ใน `server/fonts/`
+
+### โครงสร้าง
 ```
+shared/presets.ts         โหมดรีวิว + สไตล์ฉาก + types (ใช้ร่วม UI/เซิร์ฟเวอร์)
+server/index.ts           API (Express)
+server/lib/scrape.ts      ดึงข้อมูลสินค้า (JSON-LD, Open Graph)
+server/lib/copywriter.ts  Claude เขียนสคริปต์/โพสต์
+server/lib/tts.ts         ElevenLabs เสียงพากย์ + เวลาซับ
+server/lib/videogen.ts    fal.ai เจนฉาก/วิดีโอ
+server/lib/ffmpeg.ts      9:16, ต่อคลิป, ซับ ASS, มิกซ์เสียง
+server/lib/pipelines.ts   ขั้นตอนแบบที่ 1 / แบบที่ 2
+src/reel/                 หน้า Reel Studio
+```
+
+`npm run build && npm start` เพื่อรันแบบ production (เซิร์ฟเวอร์เสิร์ฟหน้าเว็บจาก `dist/` ที่พอร์ต 8787)

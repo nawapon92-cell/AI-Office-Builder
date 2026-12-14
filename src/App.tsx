@@ -7,6 +7,7 @@ import AgentSidebar from './components/AgentSidebar';
 import IsometricOffice from './components/IsometricOffice';
 import ConfigPanel from './components/ConfigPanel/index';
 import HireAgentModal from './components/HireAgentModal';
+import ReelStudio from './reel/ReelStudio';
 
 const STATUS_COLORS: Record<string, string> = {
   working: '#4ade80',
@@ -123,7 +124,48 @@ function WorkflowView({
   );
 }
 
+type Section = 'reel' | 'office';
+
+function SectionSwitch({ section, onChange }: { section: Section; onChange: (s: Section) => void }) {
+  const tabs: { id: Section; label: string }[] = [
+    { id: 'reel', label: '🎬 Reel Studio' },
+    { id: 'office', label: '🏢 AI Office' },
+  ];
+  return (
+    <div className="flex items-center gap-1 px-3 h-9 flex-shrink-0 border-b" style={{ background: '#11151f', borderColor: '#2a3045' }}>
+      {tabs.map(t => (
+        <button
+          key={t.id}
+          onClick={() => onChange(t.id)}
+          className="px-3 py-1 rounded-md text-xs transition-all"
+          style={{
+            background: section === t.id ? '#7c3aed33' : 'transparent',
+            color: section === t.id ? '#d8b4fe' : '#6b7280',
+          }}
+        >
+          {t.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function App() {
+  const [section, setSection] = useState<Section>('reel');
+  if (section === 'reel') {
+    return (
+      <div className="flex flex-col h-screen" style={{ background: '#0f1117' }}>
+        <SectionSwitch section={section} onChange={setSection} />
+        <div className="flex-1 overflow-hidden">
+          <ReelStudio />
+        </div>
+      </div>
+    );
+  }
+  return <Office section={section} onSection={setSection} />;
+}
+
+function Office({ section, onSection }: { section: Section; onSection: (s: Section) => void }) {
   const [agents, setAgents] = useState<Agent[]>(INITIAL_AGENTS);
   const [selectedAgent, setSelectedAgent] = useState<Agent | null>(agents[0]);
   const [showHireModal, setShowHireModal] = useState(false);
@@ -144,6 +186,7 @@ function App() {
 
   return (
     <div className="flex flex-col h-screen" style={{ background: '#0f1117' }}>
+      <SectionSwitch section={section} onChange={onSection} />
       <TopBar
         agentCount={agents.length}
         activeCount={activeCount}
