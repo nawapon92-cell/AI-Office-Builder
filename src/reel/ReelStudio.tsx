@@ -399,7 +399,7 @@ function ModeTab({ active, onClick, icon, title, desc }: { active: boolean; onCl
 }
 
 function KeyChips({ health }: { health: Health | null }) {
-  if (!health) return <span className="text-[11px] text-red-400">เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ — รัน npm run dev</span>;
+  if (!health) return <span className="text-[11px] text-red-400">เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ — รัน npm run dev:all หรือตั้ง VITE_API_URL</span>;
   const chip = (on: boolean, label: string) => (
     <span
       key={label}

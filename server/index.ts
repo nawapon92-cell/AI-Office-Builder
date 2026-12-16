@@ -13,6 +13,16 @@ import { listVoices } from './lib/tts.ts';
 const app = express();
 app.use(express.json({ limit: '5mb' }));
 
+// The page may be hosted elsewhere (e.g. Lovable), so allow cross-origin calls.
+// Set CORS_ORIGIN to your site's address to allow only that site.
+app.use((req, res, next) => {
+  res.setHeader('access-control-allow-origin', process.env.CORS_ORIGIN || '*');
+  res.setHeader('access-control-allow-methods', 'GET,POST,OPTIONS');
+  res.setHeader('access-control-allow-headers', 'content-type');
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
+
 const upload = multer({
   storage: multer.diskStorage({
     destination: UPLOAD_DIR,

@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Check, Copy, Download, Loader2, AlertTriangle } from 'lucide-react';
 import type { JobState, PostCopy, ProductInfo } from '../../shared/presets';
-import { fullPost, hashtagLine } from './api';
+import { apiUrl, fullPost, hashtagLine } from './api';
 import { C, inputCls, inputStyle } from './theme';
 
 
@@ -272,12 +272,12 @@ export function ResultPanel({ job }: { job: JobState }) {
     <div className="space-y-3">
       {job.videoUrl && (
         <div className="mx-auto rounded-2xl overflow-hidden" style={{ width: 270, aspectRatio: '9 / 16', background: '#000', border: `1px solid ${C.line}` }}>
-          <video key={job.videoUrl} src={job.videoUrl} controls playsInline className="w-full h-full object-contain" />
+          <video key={job.videoUrl} src={apiUrl(job.videoUrl)} controls playsInline className="w-full h-full object-contain" />
         </div>
       )}
       {job.videoUrl && (
         <a
-          href={`/download/${fileName}`}
+          href={apiUrl(`/download/${fileName}`)}
           className="flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-white"
           style={{ background: 'linear-gradient(135deg, #059669, #10b981)' }}
         >
